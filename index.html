@@ -1031,6 +1031,12 @@ function renderSales(){
         btns += ` <button class="danger sm" onclick="voidInvoice('${esc(s.invoiceId)}')">Void invoice</button>`;
       }
     }
+    if(isAdmin()){
+      btns += ` <button class="sm" style="background:#7f1d1d;border-color:#7f1d1d" onclick="deleteSale('${esc(s.id)}')">🗑 Delete</button>`;
+      if(s.invoiceId && state.sales.filter(x => x.invoiceId === s.invoiceId).length > 1){
+        btns += ` <button class="sm" style="background:#7f1d1d;border-color:#7f1d1d" onclick="deleteInvoice('${esc(s.invoiceId)}')">🗑 Delete invoice</button>`;
+      }
+    }
     return `<tr class="${s.voided ? 'voided' : ''}">
       <td>${esc(s.date)}</td>
       <td>${esc(invLabel(s.invoiceNo, s.id))}</td>
@@ -1649,6 +1655,40 @@ window.voidSale = async id => {
   if(reason === null) return;
   const { error } = await sb.rpc('void_sale', { p_sale_id: id, p_reason: reason });
   if(error){ alert('Could not void: ' + error.message); return; }
+  await loadProductsOnline();
+};
+
+
+// Permanently delete a sale (Admin). A live sale is voided first so its stock goes back, then the records are removed.
+async function removeSaleRows(lines){
+  for(const l of lines){
+    if(!l.voided){
+      const { error: ve } = await sb.rpc('void_sale', { p_sale_id: l.id, p_reason: 'Deleted by admin' });
+      if(ve) throw ve;
+    }
+    const { error: pe } = await sb.from('sale_payments').delete().eq('sale_id', l.id);
+    if(pe) throw pe;
+    const { error: de } = await sb.from('sales').delete().eq('id', l.id);
+    if(de) throw de;
+  }
+}
+window.deleteSale = async id => {
+  if(!isAdmin()){ alert('Only Admin can delete sales.'); return; }
+  const s = state.sales.find(x => x.id === id);
+  if(!s) return;
+  if(!confirm('PERMANENTLY delete this sale: "' + s.name + '" (' + s.qty + ' items, ' + money(s.total) + ')?\n' + (s.voided ? '' : 'Stock will be returned. ') + 'This cannot be undone.')) return;
+  try{ await removeSaleRows([s]); alert('Sale deleted.'); }
+  catch(err){ alert('Could not delete: ' + (err.message || err)); }
+  await loadProductsOnline();
+};
+window.deleteInvoice = async invoiceId => {
+  if(!isAdmin()){ alert('Only Admin can delete sales.'); return; }
+  const lines = state.sales.filter(x => x.invoiceId === invoiceId);
+  if(!lines.length) return;
+  const total = r2(lines.filter(x => !x.voided).reduce((a, x) => a + x.total, 0));
+  if(!confirm('PERMANENTLY delete all ' + lines.length + ' items of this invoice (' + money(total) + ')?\nStock of live items will be returned. This cannot be undone.')) return;
+  try{ await removeSaleRows(lines); alert('Invoice deleted.'); }
+  catch(err){ alert('Could not delete: ' + (err.message || err)); }
   await loadProductsOnline();
 };
 
