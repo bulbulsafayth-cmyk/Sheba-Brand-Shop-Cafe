@@ -8,7 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Sheba Brand Shop Cafe | Management v1.7</title>
+<title>Sheba Brand Shop Cafe | Management v1.8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#14213d;--blue:#2563eb;--bg:#f4f7fb;--white:#fff;--muted:#64748b;--green:#15803d;--red:#b91c1c;--orange:#c2410c}
 *{box-sizing:border-box}
@@ -100,6 +101,79 @@ tr.voided td:last-child{text-decoration:none}
 .inv tr.voidrow td{text-decoration:line-through;color:#666}
 .cart-wrap{margin:8px 0 12px;overflow-x:auto}
 .card .value.dueval{color:var(--red)}
+
+/* ===== UI upgrade v1.8 ===== */
+body{font-family:'Inter','Hind Siliguri','Noto Sans Bengali',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header{border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 4px 24px rgba(0,0,0,.25)}
+header h1{letter-spacing:.2px}
+.card,.panel,.sidebar,.toolbar{border-radius:16px;box-shadow:0 6px 22px rgba(15,23,42,.10);transition:transform .15s,box-shadow .15s}
+.card{position:relative;overflow:hidden;border:none;border-left:5px solid var(--ac,#2563eb);padding:16px 16px 16px 18px}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.16)}
+.card::after{content:var(--em,'📈');position:absolute;right:12px;top:10px;font-size:26px;opacity:.18}
+.card .label{font-weight:600;letter-spacing:.2px}
+.card .value{font-size:26px;letter-spacing:-.3px}
+.cards .card:nth-child(1){--ac:#2563eb;--em:'🛍️'}
+.cards .card:nth-child(2){--ac:#7c3aed;--em:'📊'}
+.cards .card:nth-child(3){--ac:#0891b2;--em:'📦'}
+.cards .card:nth-child(4){--ac:#ea580c;--em:'🧾'}
+.cards .card:nth-child(5){--ac:#16a34a;--em:'💹'}
+.cards .card:nth-child(6){--ac:#d97706;--em:'⚠️'}
+.cards .card:nth-child(7){--ac:#dc2626;--em:'💰'}
+button{border-radius:10px;transition:transform .1s,filter .15s,box-shadow .15s}
+button:not(:disabled):hover{filter:brightness(1.08);box-shadow:0 4px 12px rgba(37,99,235,.28)}
+button:not(:disabled):active{transform:scale(.97)}
+select,input,textarea{border-radius:10px;transition:border-color .15s,box-shadow .15s}
+select:focus,input:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+.tabs button{border-radius:10px;transition:background .15s,transform .15s}
+.tabs button:hover{transform:translateX(3px)}
+.tabs button.active{background:linear-gradient(135deg,#2563eb,#4f46e5);box-shadow:0 6px 16px rgba(79,70,229,.35)}
+table th{position:sticky;top:0;background:#eef2f9;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+table tbody tr:nth-child(even){background:#f8fafc}
+table tbody tr:hover{background:#eaf1ff}
+.pill{font-weight:600}
+.panel h2{display:flex;align-items:center;gap:8px}
+.panel h2::before{content:'';width:5px;height:18px;border-radius:3px;background:linear-gradient(#2563eb,#7c3aed)}
+.modal{border-radius:18px;animation:popIn .18s ease-out}
+@keyframes popIn{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+/* login */
+#authPanel{background:rgba(255,255,255,.14)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.3)!important;border-radius:22px!important;padding:30px!important;color:#fff;box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
+#authPanel h2{margin:0 0 6px;font-size:26px}
+#authPanel .small,#authPanel #authStatus{color:#dbe7ff}
+#authPanel .formgrid{grid-template-columns:1fr;margin-top:14px}
+#authPanel input{background:rgba(255,255,255,.95);padding:13px 14px}
+#authPanel button[type=submit]{width:100%;padding:13px;font-size:16px;background:linear-gradient(135deg,#ef4444,#dc2626);border:none}
+.pw-wrap{position:relative}.pw-wrap input{width:100%;padding-right:46px}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent!important;border:none!important;color:#475569;font-size:18px;padding:6px 8px;box-shadow:none!important}
+/* charts */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+.chart-grid .panel{margin-bottom:0}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bars .b i{display:block;width:100%;max-width:46px;border-radius:8px 8px 3px 3px;background:linear-gradient(#60a5fa,#4f46e5);min-height:3px;transition:height .5s}
+.bars .b.t i{background:linear-gradient(#34d399,#059669)}
+.bars .b span{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap}
+.bars .b em{font-style:normal;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px}
+.hb{margin:9px 0}.hb div.r{display:flex;justify-content:space-between;font-size:13px;gap:8px}.hb div.r b{white-space:nowrap}
+.hb .tr{height:9px;background:#e8eef7;border-radius:6px;margin-top:4px;overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+/* toast */
+#toastBox{position:fixed;top:14px;right:14px;z-index:300;display:flex;flex-direction:column;gap:10px;max-width:min(380px,92vw)}
+.toast{display:flex;gap:10px;align-items:flex-start;background:#fff;color:#172033;border-left:5px solid #2563eb;padding:12px 14px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14px;line-height:1.45;animation:tIn .25s ease-out;cursor:pointer}
+.toast.ok{border-color:#16a34a}.toast.err{border-color:#dc2626}
+.toast.out{opacity:0;transform:translateX(30px);transition:.3s}
+@keyframes tIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+/* dark mode */
+body.dark .card,body.dark .panel,body.dark .sidebar,body.dark .toolbar,body.dark .modal{background:#111a2e;color:#e5edff;border-color:#1f2d4d}
+body.dark .card .value,body.dark .panel h2,body.dark .modal h3,body.dark .tabs button{color:#e5edff}
+body.dark table th{background:#17233f;color:#b6c4e4}
+body.dark th,body.dark td{border-color:#1f2d4d}
+body.dark table tbody tr:nth-child(even){background:#0f1830}
+body.dark table tbody tr:hover{background:#18264a}
+body.dark select,body.dark input,body.dark textarea,body.dark button.secondary{background:#0d162b;color:#e5edff;border-color:#2a3b66}
+body.dark .tabs button:hover{background:#18264a}
+body.dark .bars .b em{color:#cbd5e1}body.dark .hb .tr{background:#1f2d4d}
+body.dark .preview{background:#17233f;color:#e5edff}
+@media(max-width:600px){.chart-grid{grid-template-columns:1fr}.card .value{font-size:21px}#toastBox{left:10px;right:10px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -143,12 +217,31 @@ tr.voided td:last-child{text-decoration:none}
  <path d="M1005,1388 L930,1449" stroke="#ff4050" stroke-width="3" fill="none" opacity=".6"/>
 </svg>
 <div id="bgNames" aria-hidden="true"></div>
+<div id="toastBox"></div>
+<script>
+(function(){
+  const box=document.getElementById('toastBox');
+  window.alert=function(msg){
+    const m=String(msg==null?'':msg), low=m.toLowerCase();
+    const bad=/(only admin|error|fail|not found|invalid|cannot|can't|wrong|required|please|enough|exceed|missing|denied|select|enter)/.test(low);
+    const good=/(saved|added|success|done|updated|deleted|recorded|completed|sold|collected)/.test(low)&&!bad;
+    const d=document.createElement('div');
+    d.className='toast '+(bad?'err':good?'ok':'');
+    d.textContent=(bad?'⚠️ ':good?'✅ ':'ℹ️ ')+m;
+    const kill=()=>{d.classList.add('out');setTimeout(()=>d.remove(),300)};
+    d.onclick=kill; box.appendChild(d); setTimeout(kill,Math.min(9000,3500+m.length*45));
+  };
+  if(localStorage.getItem('shebaDark')==='1') document.body.classList.add('dark');
+})();
+</script>
+
 <header>
  <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.7</p>
+  <p>Mobile Showroom Management · Version 1.8</p>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+  <button type="button" id="darkBtn" class="secondary sm" title="Dark / Light">🌙</button>
   <span id="userBadge" class="pill hidden"></span>
   <span class="pill">Supabase Auth</span>
   <button id="logoutBtn" class="secondary hidden">Logout</button>
@@ -156,12 +249,12 @@ tr.voided td:last-child{text-decoration:none}
 </header>
 
 <section id="authPanel" style="max-width:520px;margin:24px auto;background:white;padding:20px;border:1px solid #e5eaf2;border-radius:12px">
- <h2>Login</h2>
+ <h2>🔐 Login</h2>
  <p class="small">Log in with your own user ID and password.</p>
  <form id="loginForm">
   <div class="formgrid">
    <input type="text" name="email" required placeholder="User ID" autocapitalize="none" autocomplete="username" spellcheck="false">
-   <input type="password" name="password" required placeholder="Password">
+   <div class="pw-wrap"><input type="password" name="password" required placeholder="Password" autocomplete="current-password"><button type="button" class="pw-eye" id="pwEye" tabindex="-1">👁️</button></div>
   </div>
   <button type="submit">Login</button>
  </form>
@@ -208,6 +301,10 @@ tr.voided td:last-child{text-decoration:none}
    <div class="card"><div class="label">Estimated profit*</div><div class="value" id="profit">৳0</div></div>
    <div class="card"><div class="label">Low stock (5 or less)</div><div class="value" id="lowStock">0</div></div>
    <div class="card"><div class="label">Total due</div><div class="value dueval" id="totalDue">৳0</div></div>
+  </div>
+  <div class="chart-grid">
+   <div class="panel"><h2>Last 7 days sales</h2><div id="chartWeek"></div></div>
+   <div class="panel"><h2>Top selling products</h2><div id="chartTop"></div></div>
   </div>
   <div class="panel">
    <h2>Stock summary of this branch</h2>
@@ -469,160 +566,6 @@ function renderBgNames(names){
   playBgIntro(list, ++bgToken);
 }
 
-// ---- glass-break sound (made in code, no audio file needed) ----
-let bgCtx = null;
-function bgAudioCtx(){
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if(!AC) return null;
-  if(!bgCtx){ try { bgCtx = new AC(); } catch(e){ return null; } }
-  return bgCtx;
-}
-// Browsers block sound until the first tap/click/key, so unlock audio on the first interaction
-['pointerdown','keydown','touchstart'].forEach(ev => window.addEventListener(ev, () => {
-  const c = bgAudioCtx();
-  if(c && c.state === 'suspended') c.resume().catch(() => {});
-}, { once: true, passive: true }));
-
-function playGlassBreak(){
-  const ctx = bgAudioCtx();
-  if(!ctx) return;
-  const go = () => {
-    if(ctx.state !== 'running') return;
-    const t0 = ctx.currentTime + 0.02;
-    const master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
-    const noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.6), ctx.sampleRate);
-    const d = noiseBuf.getChannelData(0);
-    for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const burst = (at, dur, freq, vol) => {
-      const src = ctx.createBufferSource(); src.buffer = noiseBuf;
-      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = freq;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(vol, at + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-      src.connect(hp); hp.connect(g); g.connect(master);
-      src.start(at, Math.random() * 0.2, dur + 0.05);
-    };
-    // sharp crack + small crackles
-    burst(t0, 0.35, 1800, 0.9);
-    for(let i = 0; i < 9; i++) burst(t0 + 0.03 + Math.random() * 0.45, 0.05 + Math.random() * 0.07, 3000 + Math.random() * 3000, 0.25 + Math.random() * 0.3);
-    // low thud of the impact
-    const th = ctx.createOscillator(), tg = ctx.createGain();
-    th.type = 'sine';
-    th.frequency.setValueAtTime(150, t0); th.frequency.exponentialRampToValueAtTime(45, t0 + 0.25);
-    tg.gain.setValueAtTime(0.9, t0); tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
-    th.connect(tg); tg.connect(master); th.start(t0); th.stop(t0 + 0.32);
-    // glass tinkles
-    for(let i = 0; i < 28; i++){
-      const at = t0 + 0.02 + Math.random() * 0.7;
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = Math.random() < 0.5 ? 'sine' : 'triangle';
-      o.frequency.value = 2200 + Math.random() * 7000;
-      const dur = 0.08 + Math.random() * 0.28;
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(0.04 + Math.random() * 0.09, at + 0.003);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-      o.connect(g); g.connect(master); o.start(at); o.stop(at + dur + 0.02);
-    }
-  };
-  if(ctx.state === 'suspended') ctx.resume().then(go).catch(() => {}); else go();
-}
-
-// ---- cracked-glass effect over the whole screen, spreading from the impact point ----
-function showGlassCrack(ix, iy){
-  const W = window.innerWidth, H = window.innerHeight, NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('width', W); svg.setAttribute('height', H);
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('aria-hidden', 'true');
-  svg.style.cssText = 'position:fixed;left:0;top:0;z-index:9998;pointer-events:none;filter:drop-shadow(0 0 3px rgba(170,215,255,.95))';
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const maxR = Math.hypot(Math.max(ix, W - ix), Math.max(iy, H - iy)) + 40;
-  const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-  const line = (d, width, opacity) => add('path', { d, fill: 'none', stroke: 'rgba(255,255,255,' + opacity + ')', 'stroke-width': width, 'stroke-linejoin': 'miter', pathLength: 1, 'stroke-dasharray': 1 });
-  const draw = (el, dur, delay) => el.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: dur, delay, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
-  const ptAt = (pts, r) => {
-    for(let j = 1; j < pts.length; j++){
-      if(pts[j][2] >= r){
-        const p = pts[j - 1], q = pts[j], t = (r - p[2]) / ((q[2] - p[2]) || 1);
-        return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-      }
-    }
-    return null;
-  };
-
-  // main cracks: jagged lines going out from the impact point
-  const N = 15, rays = [];
-  for(let i = 0; i < N; i++){
-    const ang = (i / N) * Math.PI * 2 + rnd(-0.18, 0.18);
-    const len = maxR * rnd(0.55, 1);
-    const pts = [[ix, iy, 0]];
-    let dist = 0, off = 0;
-    while(dist < len){
-      dist += rnd(26, 60);
-      off = Math.max(-14, Math.min(14, off + rnd(-9, 9)));
-      pts.push([ix + Math.cos(ang) * dist - Math.sin(ang) * off, iy + Math.sin(ang) * dist + Math.cos(ang) * off, dist]);
-    }
-    rays.push({ pts, ang, len });
-  }
-
-  // faint glass shards between the cracks near the centre
-  const bands = [[0, 70], [70, 150], [150, 250]];
-  bands.forEach(([r0, r1]) => {
-    for(let k = 0; k < N; k++){
-      const A = rays[k].pts, B = rays[(k + 1) % N].pts;
-      const a0 = r0 ? ptAt(A, r0) : [ix, iy], b0 = r0 ? ptAt(B, r0) : [ix, iy];
-      const a1 = ptAt(A, r1), b1 = ptAt(B, r1);
-      if(!a0 || !b0 || !a1 || !b1) continue;
-      const poly = add('polygon', { points: [a0, a1, b1, b0].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), fill: 'rgba(205,230,255,' + rnd(0.03, 0.11).toFixed(3) + ')' });
-      poly.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 120 + r1, fill: 'both' });
-    }
-  });
-
-  // web rings joining the cracks
-  [60, 130, 220, 340, 500].forEach((r, ri) => {
-    for(let k = 0; k < N; k++){
-      if(Math.random() < 0.22) continue;
-      const a = ptAt(rays[k].pts, r), b = ptAt(rays[(k + 1) % N].pts, r);
-      if(!a || !b) continue;
-      const mx = (a[0] + b[0]) / 2 + rnd(-7, 7), my = (a[1] + b[1]) / 2 + rnd(-7, 7);
-      draw(line(`M${a[0].toFixed(1)},${a[1].toFixed(1)} L${mx.toFixed(1)},${my.toFixed(1)} L${b[0].toFixed(1)},${b[1].toFixed(1)}`, rnd(0.8, 1.4), 0.75), 220, 90 + r * 0.6 + ri * 25);
-    }
-  });
-
-  // draw main cracks + small side branches
-  rays.forEach(({ pts, ang, len }) => {
-    const d = 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L');
-    draw(line(d, rnd(1.2, 2.4), 0.95), 160 + len * 0.3, 0);
-    const nb = 2 + Math.floor(Math.random() * 2);
-    for(let b = 0; b < nb; b++){
-      const idx = 2 + Math.floor(Math.random() * Math.max(1, pts.length - 3));
-      const s = pts[Math.min(idx, pts.length - 1)];
-      const ba = ang + (Math.random() < 0.5 ? -1 : 1) * rnd(0.4, 0.9);
-      const blen = rnd(50, 170);
-      let bd = 0, bo = 0, bp = `M${s[0].toFixed(1)},${s[1].toFixed(1)}`;
-      while(bd < blen){
-        bd += rnd(18, 34);
-        bo = Math.max(-8, Math.min(8, bo + rnd(-6, 6)));
-        bp += ` L${(s[0] + Math.cos(ba) * bd - Math.sin(ba) * bo).toFixed(1)},${(s[1] + Math.sin(ba) * bd + Math.cos(ba) * bo).toFixed(1)}`;
-      }
-      draw(line(bp, rnd(0.7, 1.1), 0.8), 160, 40 + s[2] * 0.35);
-    }
-  });
-
-  // bright impact point
-  const halo = add('circle', { cx: ix, cy: iy, r: 26, fill: 'rgba(255,255,255,.35)' });
-  halo.animate([{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(1.6)' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
-  halo.style.transformOrigin = ix + 'px ' + iy + 'px';
-  add('circle', { cx: ix, cy: iy, r: 6, fill: '#fff' });
-
-  document.body.appendChild(svg);
-  // the cracks stay for a moment, then fade away so the screen is usable again
-  setTimeout(() => {
-    svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1400, fill: 'forwards' }).onfinish = () => svg.remove();
-  }, 2800);
-}
-
 async function playBgIntro(list, token){
   const box = document.getElementById('bgNames');
   if(!box) return;
@@ -632,7 +575,7 @@ async function playBgIntro(list, token){
   box.innerHTML = '';
 
   const W = window.innerWidth, H = window.innerHeight;
-  const ix = W / 2, iy = H * 0.64;         // blast point (lower on the screen)
+  const ix = W / 2, iy = H - 56;            // blast point: the very bottom of the screen
 
   // Branch names as small bubbles (hidden until the blast)
   const n = list.length;
@@ -685,9 +628,6 @@ async function playBgIntro(list, token){
   fx.style.background = `radial-gradient(circle at ${ix}px ${iy}px,rgba(225,240,255,.95),rgba(225,240,255,0) 55%)`;
   box.appendChild(fx);
   fx.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' }).onfinish = () => fx.remove();
-
-  showGlassCrack(ix, iy);   // screen-crack effect
-  playGlassBreak();         // glass-breaking sound
 
   for(let i = 0; i < 28; i++){
     const sp = document.createElement('div');
@@ -1235,7 +1175,33 @@ function render(){
   updateSelects();
   renderCart();
   renderReport();
+  try{renderCharts(ss);}catch(e){console.warn(e);}
 }
+
+function renderCharts(ss){
+  const fmt=n=>'৳'+Math.round(n).toLocaleString('en-IN');
+  const days=[];
+  for(let i=6;i>=0;i--){const key=dateFmt.format(new Date(Date.now()-i*86400000));
+    days.push({key,label:key.slice(8,10)+'/'+key.slice(5,7),total:0,i});}
+  ss.forEach(x=>{const d=days.find(z=>z.key===String(x.date).slice(0,10)); if(d) d.total+=x.total;});
+  const max=Math.max(1,...days.map(d=>d.total));
+  const w=document.getElementById('chartWeek');
+  if(w) w.innerHTML='<div class="bars">'+days.map(d=>'<div class="b'+(d.i===0?' t':'')+'"><em>'+(d.total?(d.total>=1000?(d.total/1000).toFixed(1)+'k':Math.round(d.total)):'')+'</em><i style="height:'+Math.max(2,d.total/max*100)+'%"></i><span>'+(d.i===0?'Today':d.label)+'</span></div>').join('')+'</div>'
+    +'<p class="small" style="margin:10px 0 0">Week total: <b>'+fmt(days.reduce((a,d)=>a+d.total,0))+'</b></p>';
+  const map=new Map();
+  ss.forEach(x=>{const k=x.name||'?';const o=map.get(k)||{q:0,t:0};o.q+=x.qty;o.t+=x.total;map.set(k,o);});
+  const top=[...map.entries()].sort((a,b)=>b[1].t-a[1].t).slice(0,5);
+  const tm=Math.max(1,...top.map(t=>t[1].t));
+  const t=document.getElementById('chartTop');
+  if(t) t.innerHTML=top.length?top.map(([n,o])=>'<div class="hb"><div class="r"><span>'+esc(n)+' <span class="small">×'+o.q+'</span></span><b>'+fmt(o.t)+'</b></div><div class="tr"><i style="width:'+(o.t/tm*100)+'%"></i></div></div>').join(''):'<div class="empty">No sales yet</div>';
+}
+(function(){
+  const eye=document.getElementById('pwEye');
+  if(eye) eye.onclick=()=>{const i=eye.previousElementSibling;i.type=i.type==='password'?'text':'password';};
+  const db=document.getElementById('darkBtn');
+  const sync=()=>{db.textContent=document.body.classList.contains('dark')?'☀️':'🌙'};
+  if(db){sync();db.onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('shebaDark',document.body.classList.contains('dark')?'1':'0');sync();};}
+})();
 
 // ========== PRODUCT CRUD (Admin) ==========
 document.getElementById('productFilter').addEventListener('input', renderProducts);
