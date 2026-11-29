@@ -174,6 +174,48 @@ body.dark .tabs button:hover{background:#18264a}
 body.dark .bars .b em{color:#cbd5e1}body.dark .hb .tr{background:#1f2d4d}
 body.dark .preview{background:#17233f;color:#e5edff}
 @media(max-width:600px){.chart-grid{grid-template-columns:1fr}.card .value{font-size:21px}#toastBox{left:10px;right:10px}}
+
+/* ===== New sale (POS) ===== */
+.pos-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.pos-left{display:flex;flex-direction:column;gap:16px}
+.pos-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px}
+.pos-sticky{position:sticky;top:12px;background:#fff;box-shadow:0 8px 26px rgba(37,99,235,.12);border-color:#c7d7f5}
+.pos-step{font-weight:700;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.pos-step b{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.pos-search{position:relative;margin-bottom:10px}.pos-search span{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.6}
+.pos-search input{width:100%;padding-left:38px}
+.pos-card select{width:100%}
+.pos-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.pos-row input{width:100%}
+.lbl{display:block;font-size:12px;font-weight:600;color:#64748b;margin:0 0 5px;text-transform:uppercase;letter-spacing:.04em}
+.prod-info{margin-top:10px;padding:11px 13px;border-radius:12px;background:#eef4ff;border:1px dashed #b6ccf5;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.prod-info .pn{font-weight:700;width:100%}.prod-info .pr{color:#1d4ed8;font-weight:700}
+.prod-info .st{padding:2px 9px;border-radius:99px;background:#dcfce7;color:#166534;font-size:12px;font-weight:700}
+.prod-info .st.low{background:#fee2e2;color:#991b1b}
+.prod-info .st.imei{background:#ede9fe;color:#5b21b6}
+.stepper{display:flex;align-items:stretch}
+.stepper input{text-align:center;border-radius:0;width:100%;min-width:0;border-left:none;border-right:none}
+.stepper button{width:42px;padding:0;font-size:20px;background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1;box-shadow:none!important}
+.stepper button:first-child{border-radius:10px 0 0 10px}.stepper button:last-child{border-radius:0 10px 10px 0}
+.wide{width:100%;padding:12px;font-size:15px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#fff;color:#334155;border:1.5px solid #cbd5e1;padding:9px 14px;border-radius:99px;font-weight:600;box-shadow:none!important}
+.chips button.active{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(79,70,229,.35)!important}
+.paid-row{display:flex;gap:8px;margin-bottom:12px}.paid-row input{flex:1;min-width:0}
+.cart-table{width:100%;font-size:13px}
+.cart-table td,.cart-table th{padding:8px 6px}
+.cart-table .qb{display:inline-block;min-width:26px;text-align:center;padding:2px 8px;border-radius:99px;background:#e0e7ff;color:#3730a3;font-weight:700}
+#cartBox .empty{padding:22px 10px;text-align:center;color:#94a3b8;border:2px dashed #dbe3f0;border-radius:12px;font-size:15px;line-height:1.7}
+#salePreview{background:linear-gradient(135deg,#f0f6ff,#f5f0ff);border:1px solid #d6e0f7;padding:12px 14px}
+#salePreview .sum{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}
+#salePreview .sum.big{font-size:20px;font-weight:800;border-top:1px dashed #b6c4e4;margin-top:6px;padding-top:9px;color:#1d4ed8}
+#salePreview .sum.due{color:#dc2626;font-weight:700}
+.big{width:100%;padding:15px;font-size:17px;font-weight:800;border-radius:14px;background:linear-gradient(135deg,#16a34a,#059669);border:none;letter-spacing:.2px}
+body.dark .pos-card{background:#0f1830;border-color:#1f2d4d}body.dark .pos-sticky{background:#111a2e}
+body.dark .prod-info{background:#14233f;border-color:#2a3b66}body.dark .chips button{background:#0d162b;color:#cbd5e1;border-color:#2a3b66}
+body.dark .stepper button{background:#1b2a4a;color:#e5edff;border-color:#2a3b66}body.dark #salePreview{background:#14203a;border-color:#2a3b66}
+body.dark .lbl{color:#94a3b8}body.dark #cartBox .empty{border-color:#2a3b66}
+@media(max-width:860px){.pos-grid{grid-template-columns:1fr}.pos-sticky{position:static}.pos-row{grid-template-columns:1fr}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -377,25 +419,46 @@ body.dark .preview{background:#17233f;color:#e5edff}
 
  <!-- SALES (cart) -->
  <section id="sales" class="tabcontent hidden">
-  <div class="panel">
+  <div class="panel pos-panel">
    <h2>New sale</h2>
    <form id="saleForm">
-    <input id="saleSearch" placeholder="Type product name or IMEI to search" style="width:100%;max-width:420px;margin-bottom:10px" autocomplete="off">
-    <div class="formgrid">
-     <select name="product" id="saleProduct"></select>
-     <input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1">
-     <input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="Discount for this product (৳, optional)">
-     <button type="button" class="success" id="addCartBtn">+ Add to cart</button>
+    <div class="pos-grid">
+     <div class="pos-left">
+      <div class="pos-card">
+       <div class="pos-step"><b>1</b> Choose product</div>
+       <div class="pos-search"><span>🔍</span><input id="saleSearch" placeholder="Type product name or IMEI to search" autocomplete="off"></div>
+       <select name="product" id="saleProduct"></select>
+       <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
+       <div class="pos-row">
+        <div><label class="lbl">Quantity</label><div class="stepper"><button type="button" id="qMinus">−</button><input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1"><button type="button" id="qPlus">+</button></div></div>
+        <div><label class="lbl">Discount (৳, optional)</label><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0"></div>
+       </div>
+       <button type="button" class="success wide" id="addCartBtn">+ Add to cart</button>
+      </div>
+      <div class="pos-card">
+       <div class="pos-step"><b>2</b> Customer &amp; payment</div>
+       <div class="pos-row">
+        <input name="customer" placeholder="👤 Customer name (optional)">
+        <input name="phone" type="tel" placeholder="📞 Phone number (optional)">
+       </div>
+       <label class="lbl">Payment method</label>
+       <div class="chips" id="payChips">
+        <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="bKash">📱 bKash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Other">⋯ Other</button>
+       </div>
+       <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Other</option></select>
+      </div>
+     </div>
+     <div class="pos-right">
+      <div class="pos-card pos-sticky">
+       <div class="pos-step"><b>3</b> Order summary</div>
+       <div id="cartBox" class="cart-wrap"></div>
+       <label class="lbl">Received now (৳)</label>
+       <div class="paid-row"><input name="paid" id="salePaid" type="number" min="0" step="0.01" placeholder="Blank = full amount"><button type="button" class="secondary sm" id="payFull">Full amount</button></div>
+       <div class="preview" id="salePreview">Add products to the cart.</div>
+       <button type="submit" id="saveSaleBtn" class="success big">✓ Save sale</button>
+      </div>
+     </div>
     </div>
-    <div id="cartBox" class="cart-wrap"></div>
-    <div class="formgrid">
-     <input name="customer" placeholder="Customer name (optional)">
-     <input name="phone" type="tel" placeholder="Phone number (optional)">
-     <select name="payment"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Other</option></select>
-     <input name="paid" id="salePaid" type="number" min="0" step="0.01" placeholder="Received now (৳) — leave blank for full amount">
-    </div>
-    <div class="preview" id="salePreview">Add products to the cart.</div>
-    <button type="submit">Save sale</button>
    </form>
    <p class="small">Prices are taken from the server. Several products in one cart produce a single invoice. If the full amount is not received, the remainder is saved as due and can be collected from the <strong>Collect due</strong> tab.</p>
   </div>
@@ -1486,12 +1549,12 @@ function renderCart(){
     if(!p) return;
     const line = r2(p.price * c.qty - c.discount);
     rows.push(`<tr><td>${nm(p.name)}${p.imei ? '<div class="small">IMEI: ' + esc(p.imei) + '</div>' : ''}</td>
-      <td>${c.qty}</td><td>${money(p.price)}</td><td>${money(c.discount)}</td><td>${money(line)}</td>
+      <td><span class="qb">${c.qty}</span></td><td>${money(p.price)}</td><td>${money(c.discount)}</td><td>${money(line)}</td>
       <td><button type="button" class="danger sm" onclick="removeFromCart(${i})">×</button></td></tr>`);
   });
   box.innerHTML = rows.length
-    ? '<table class="bulk-table"><thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Discount</th><th>Total</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table>'
-    : '<div class="empty">Cart is empty.</div>';
+    ? '<table class="bulk-table cart-table"><thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Discount</th><th>Total</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table>'
+    : '<div class="empty">🛒<br>Cart is empty<br><span class="small">Search a product and press “Add to cart”</span></div>';
   updateSalePreview();
 }
 window.removeFromCart = i => { cart.splice(i, 1); renderCart(); };
@@ -1524,14 +1587,40 @@ function addToCart(){
 
 function updateSalePreview(){
   const box = document.getElementById('salePreview');
-  if(!cart.length){ box.textContent = 'Add products to the cart.'; return; }
+  const sbtn = document.getElementById('saveSaleBtn');
+  try{ refreshProdInfo(); }catch(e){}
+  if(!cart.length){ box.textContent = 'Add products to the cart.'; if(sbtn) sbtn.textContent = '✓ Save sale'; return; }
   const t = cartTotals();
   const paidRaw = String(document.getElementById('salePaid').value || '').trim();
   const paid = paidRaw === '' ? t.total : parseNum(paidRaw);
   const due = Number.isFinite(paid) ? Math.max(0, r2(t.total - paid)) : 0;
-  box.innerHTML = `Total price: <strong>${money(t.gross)}</strong> · Discount: ${money(t.disc)} · Payable: <strong>${money(t.total)}</strong>` +
-    (due > 0 ? ` · <span class="due">Due will be: ${money(due)}</span>` : '');
+  box.innerHTML = `<div class="sum"><span>Subtotal (${cart.reduce((a,c)=>a+c.qty,0)} items)</span><b>${money(t.gross)}</b></div>` +
+    `<div class="sum"><span>Discount</span><b>− ${money(t.disc)}</b></div>` +
+    `<div class="sum big"><span>Payable</span><span>${money(t.total)}</span></div>` +
+    (due > 0 ? `<div class="sum"><span>Received</span><b>${money(Number.isFinite(paid) ? paid : 0)}</b></div><div class="sum due"><span>Due will be</span><span>${money(due)}</span></div>` : '');
+  if(sbtn) sbtn.textContent = '✓ Save sale · ' + money(t.total);
 }
+
+function refreshProdInfo(){
+  const box = document.getElementById('prodInfo');
+  if(!box) return;
+  const p = selectedSaleProduct();
+  if(!p || p.branch !== branch()){ box.textContent = 'Select a product to see its price and stock.'; return; }
+  const inCart = (cart.find(c => c.productId === p.id) || {}).qty || 0;
+  const left = p.qty - inCart;
+  box.innerHTML = `<span class="pn">${nm(p.name)}</span><span class="pr">${money(p.price)}</span>` +
+    `<span class="st ${left <= 2 ? 'low' : ''}">${left} in stock</span>` + (p.imei ? `<span class="st imei">IMEI: ${esc(p.imei)}</span>` : '');
+}
+
+// POS helpers: qty stepper, payment chips, full-amount button
+document.getElementById('qMinus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; q.value = Math.max(1, (parseInt(q.value) || 1) - 1); };
+document.getElementById('qPlus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; const mx = parseInt(q.max) || Infinity; q.value = Math.min(mx, (parseInt(q.value) || 0) + 1); };
+function syncPayChips(){ const v = document.getElementById('salePayment').value; document.querySelectorAll('#payChips button').forEach(b => b.classList.toggle('active', b.dataset.v === v)); }
+document.querySelectorAll('#payChips button').forEach(b => b.onclick = () => { document.getElementById('salePayment').value = b.dataset.v; syncPayChips(); });
+document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { syncPayChips(); updateSalePreview(); }, 0));
+document.getElementById('payFull').onclick = () => { if(!cart.length) return; document.getElementById('salePaid').value = cartTotals().total; updateSalePreview(); };
+document.getElementById('saleProduct').addEventListener('change', refreshProdInfo);
+document.getElementById('saleSearch').addEventListener('input', () => setTimeout(refreshProdInfo, 0));
 
 document.getElementById('addCartBtn').addEventListener('click', addToCart);
 ['saleQty', 'saleDiscount'].forEach(id => document.getElementById(id).addEventListener('keydown', e => {
