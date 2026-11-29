@@ -216,6 +216,19 @@ body.dark .prod-info{background:#14233f;border-color:#2a3b66}body.dark .chips bu
 body.dark .stepper button{background:#1b2a4a;color:#e5edff;border-color:#2a3b66}body.dark #salePreview{background:#14203a;border-color:#2a3b66}
 body.dark .lbl{color:#94a3b8}body.dark #cartBox .empty{border-color:#2a3b66}
 @media(max-width:860px){.pos-grid{grid-template-columns:1fr}.pos-sticky{position:static}.pos-row{grid-template-columns:1fr}}
+
+.chips.qr{margin-top:6px}
+.chips.qr button{border-color:#a5b4fc;background:#eef2ff;font-size:13px}
+.chips.qr button.active{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border-color:transparent}
+#splitBox{margin-top:12px;border:1.5px dashed #a5b4fc;border-radius:14px;padding:12px;background:#f5f7ff}
+.sp-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;margin:7px 0}
+.sp-row .sn{font-weight:600;font-size:14px}
+.sp-row select{grid-column:1 / -1;font-size:13px}
+.sp-row input{width:100%;min-width:0}
+.sp-info{margin-top:10px;font-size:13px;font-weight:600;padding:8px 10px;border-radius:10px;background:#e0e7ff;color:#3730a3}
+.sp-info.bad{background:#fee2e2;color:#991b1b}.sp-info.ok{background:#dcfce7;color:#166534}
+body.dark #splitBox{background:#0f1830;border-color:#2a3b66}body.dark .chips.qr button{background:#14203a}
+@media(max-width:520px){.sp-row{grid-template-columns:90px minmax(0,1fr) auto}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -443,9 +456,12 @@ body.dark .lbl{color:#94a3b8}body.dark #cartBox .empty{border-color:#2a3b66}
        </div>
        <label class="lbl">Payment method</label>
        <div class="chips" id="payChips">
-        <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="bKash">📱 bKash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Other">⋯ Other</button>
+        <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="bKash">📱 bKash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Other">⋯ Other</button>
        </div>
-       <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Other</option></select>
+       <div class="chips qr hidden" id="qrBanks"><span class="lbl" style="width:100%;margin:8px 0 0">Bangla QR — received in which account?</span></div>
+       <button type="button" class="secondary sm" id="splitToggle" style="margin-top:12px">✂ Split payment (e.g. Cash + bKash + Card)</button>
+       <div id="splitBox" class="hidden"></div>
+       <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR</option><option>Other</option></select>
       </div>
      </div>
      <div class="pos-right">
@@ -573,7 +589,7 @@ body.dark .lbl{color:#94a3b8}body.dark #cartBox .empty{border-color:#2a3b66}
   <form id="payForm">
    <div class="formgrid">
     <input required name="amount" type="number" min="0.01" step="0.01" placeholder="Amount received">
-    <select name="payment"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Other</option></select>
+    <select name="payment"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR (One Bank)</option><option>Bangla QR (UCBL Sheba BS Cafe)</option><option>Bangla QR (DBBL Sheba BS Cafe)</option><option>Other</option></select>
     <input name="note" placeholder="Note (optional)">
    </div>
    <div class="modal-actions">
@@ -1588,7 +1604,7 @@ function addToCart(){
 function updateSalePreview(){
   const box = document.getElementById('salePreview');
   const sbtn = document.getElementById('saveSaleBtn');
-  try{ refreshProdInfo(); }catch(e){}
+  try{ refreshProdInfo(); splitUpdateInfo(); }catch(e){}
   if(!cart.length){ box.textContent = 'Add products to the cart.'; if(sbtn) sbtn.textContent = '✓ Save sale'; return; }
   const t = cartTotals();
   const paidRaw = String(document.getElementById('salePaid').value || '').trim();
@@ -1615,9 +1631,85 @@ function refreshProdInfo(){
 // POS helpers: qty stepper, payment chips, full-amount button
 document.getElementById('qMinus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; q.value = Math.max(1, (parseInt(q.value) || 1) - 1); };
 document.getElementById('qPlus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; const mx = parseInt(q.max) || Infinity; q.value = Math.min(mx, (parseInt(q.value) || 0) + 1); };
-function syncPayChips(){ const v = document.getElementById('salePayment').value; document.querySelectorAll('#payChips button').forEach(b => b.classList.toggle('active', b.dataset.v === v)); }
-document.querySelectorAll('#payChips button').forEach(b => b.onclick = () => { document.getElementById('salePayment').value = b.dataset.v; syncPayChips(); });
-document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { syncPayChips(); updateSalePreview(); }, 0));
+const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe'];
+const PAY_METHODS = [['Cash','💵'],['bKash','📱'],['Nagad','📲'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Other','⋯']];
+let qrBank = QR_BANKS[0], splitOn = false;
+const $id = i => document.getElementById(i);
+
+function syncPayChips(){
+  const v = $id('salePayment').value;
+  document.querySelectorAll('#payChips button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  $id('qrBanks').classList.toggle('hidden', v !== 'Bangla QR' || splitOn);
+  document.querySelectorAll('#qrBanks button').forEach(b => b.classList.toggle('active', b.dataset.b === qrBank));
+}
+QR_BANKS.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.b = n; b.textContent = '🏦 ' + n; b.onclick = () => { qrBank = n; syncPayChips(); }; $id('qrBanks').appendChild(b); });
+document.querySelectorAll('#payChips button').forEach(b => b.onclick = () => { $id('salePayment').value = b.dataset.v; syncPayChips(); });
+
+// ---- split payment ----
+function readSplit(){
+  const parts = [];
+  document.querySelectorAll('#splitBox .sp-row').forEach(r => {
+    const a = r2(parseNum(r.querySelector('input').value) || 0);
+    if(a > 0){
+      let m = r.dataset.m;
+      if(m === 'Bangla QR') m += ' (' + r.querySelector('select').value + ')';
+      parts.push({ m, a });
+    }
+  });
+  return parts;
+}
+window.getSalePaymentMethod = () => {
+  if(splitOn){
+    const parts = readSplit();
+    return parts.length ? parts.map(x => x.m + ' ৳' + x.a).join(' + ') : 'Cash';
+  }
+  const v = $id('salePayment').value;
+  return v === 'Bangla QR' ? 'Bangla QR (' + qrBank + ')' : v;
+};
+function splitUpdateInfo(){
+  const box = $id('splitInfo'); if(!box) return;
+  const sum = r2(readSplit().reduce((a, x) => a + x.a, 0));
+  const total = cart.length ? cartTotals().total : 0;
+  const rest = r2(total - sum);
+  box.className = 'sp-info ' + (rest < 0 ? 'bad' : rest === 0 && total > 0 ? 'ok' : '');
+  box.textContent = !cart.length ? 'Add products to the cart first.' :
+    rest < 0 ? 'Entered ' + money(sum) + ' — ' + money(-rest) + ' more than payable!' :
+    rest === 0 ? 'Entered ' + money(sum) + ' — fully paid ✓' :
+    'Entered ' + money(sum) + ' of ' + money(total) + ' — remaining ' + money(rest) + ' will be saved as due';
+}
+function splitSync(){
+  if(!splitOn) return;
+  $id('salePaid').value = String(r2(readSplit().reduce((a, x) => a + x.a, 0)));
+  updateSalePreview();
+}
+function buildSplit(){
+  const box = $id('splitBox');
+  box.innerHTML = '<div class="lbl">Enter the amount received through each method</div>' + PAY_METHODS.map(([m, ic]) =>
+    '<div class="sp-row" data-m="' + m + '"><span class="sn">' + ic + ' ' + m + '</span><input type="number" min="0" step="0.01" placeholder="0"><button type="button" class="secondary sm">Rest</button>' +
+    (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
+  box.querySelectorAll('.sp-row').forEach(r => {
+    r.querySelector('input').addEventListener('input', splitSync);
+    r.querySelector('button').onclick = () => {
+      const inp = r.querySelector('input'); inp.value = '';
+      const others = r2(readSplit().reduce((a, x) => a + x.a, 0));
+      inp.value = Math.max(0, r2((cart.length ? cartTotals().total : 0) - others)) || '';
+      splitSync();
+    };
+  });
+}
+function setSplit(on){
+  splitOn = on;
+  const sp = $id('splitBox'), paid = $id('salePaid');
+  if(on){ buildSplit(); }
+  sp.classList.toggle('hidden', !on);
+  document.querySelectorAll('#payChips').forEach(c => c.classList.toggle('hidden', on));
+  $id('splitToggle').textContent = on ? '↩ Back to single payment method' : '✂ Split payment (e.g. Cash + bKash + Card)';
+  paid.readOnly = on; $id('payFull').classList.toggle('hidden', on);
+  paid.value = on ? '0' : '';
+  syncPayChips(); updateSalePreview();
+}
+$id('splitToggle').onclick = () => setSplit(!splitOn);
+document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; if(splitOn) setSplit(false); syncPayChips(); updateSalePreview(); }, 0));
 document.getElementById('payFull').onclick = () => { if(!cart.length) return; document.getElementById('salePaid').value = cartTotals().total; updateSalePreview(); };
 document.getElementById('saleProduct').addEventListener('change', refreshProdInfo);
 document.getElementById('saleSearch').addEventListener('input', () => setTimeout(refreshProdInfo, 0));
@@ -1659,7 +1751,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
       p_branch_id: br.id,
       p_items: cart.map(c => ({ product_id: c.productId, quantity: c.qty, discount: c.discount })),
       p_paid_amount: paid,
-      p_payment_method: String(f.get('payment')),
+      p_payment_method: getSalePaymentMethod(),
       p_customer_name: customer || null,
       p_customer_phone: String(f.get('phone') || '').trim() || null
     });
@@ -1751,14 +1843,8 @@ window.voidSale = async id => {
 // Permanently delete a sale (Admin). A live sale is voided first so its stock goes back, then the records are removed.
 async function removeSaleRows(lines){
   for(const l of lines){
-    if(!l.voided){
-      const { error: ve } = await sb.rpc('void_sale', { p_sale_id: l.id, p_reason: 'Deleted by admin' });
-      if(ve) throw ve;
-    }
-    const { error: pe } = await sb.from('sale_payments').delete().eq('sale_id', l.id);
-    if(pe) throw pe;
-    const { error: de } = await sb.from('sales').delete().eq('id', l.id);
-    if(de) throw de;
+    const { error } = await sb.rpc('delete_sale', { p_sale_id: l.id });
+    if(error) throw error;
   }
 }
 window.deleteSale = async id => {
@@ -1965,7 +2051,13 @@ function renderReport(){
   });
 
   const byPay = new Map();
-  sales.forEach(s => byPay.set(s.payment || '—', r2((byPay.get(s.payment || '—') || 0) + s.total)));
+  const addPay = (k, v) => byPay.set(k, r2((byPay.get(k) || 0) + v));
+  sales.forEach(s => {
+    const parts = String(s.payment || '').split(' + ').map(x => x.match(/^(.*) ৳([\d.]+)$/)).filter(Boolean);
+    const sum = parts.reduce((a, m) => a + Number(m[2]), 0);
+    if(parts.length && sum > 0) parts.forEach(m => addPay(m[1], s.total * Number(m[2]) / sum));
+    else addPay(s.payment || '—', s.total);
+  });
   const payRows = Array.from(byPay.entries()).sort((a, b) => b[1] - a[1])
     .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${money(v)}</td></tr>`);
 
