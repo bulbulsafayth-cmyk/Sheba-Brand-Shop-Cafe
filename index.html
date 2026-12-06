@@ -367,7 +367,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.28</p>
+  <p>Mobile Showroom Management · Version 1.29</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -816,7 +816,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.28 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.29 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2552,6 +2552,9 @@ window.receiveDelivery = async (deliveryId, btn) => {
   if(!br){ alert('Branch ID not found.'); return; }
   if(btn) btn.disabled = true;
   const fromName = branchName(rows[0].from);
+  // The manager's screen cannot see the sending branch's name, so without
+  // this the purchase history would record the supplier as '—'.
+  const supplierName = fromName === '—' ? 'Admin' : fromName;
   const me = (currentUser && (currentUser.full_name || currentUser.email)) || '';
   let step = 'claim';
   try {
@@ -2567,7 +2570,7 @@ window.receiveDelivery = async (deliveryId, btn) => {
         step = 'product';
         const pid = await ensureDeliveryProduct(row, br);
         step = 'purchase';
-        await rpcData('record_purchase', { p_branch_id: br.id, p_product_id: pid, p_quantity: row.qty, p_unit_cost: row.unitPrice, p_supplier_name: fromName });
+        await rpcData('record_purchase', { p_branch_id: br.id, p_product_id: pid, p_quantity: row.qty, p_unit_cost: row.unitPrice, p_supplier_name: supplierName });
       } catch(err){
         // Roll the claim back so the row shows up again and can be retried.
         await sb.from('showroom_receipts').update({ received_at: null, received_by: null }).eq('id', row.id);
@@ -2640,7 +2643,6 @@ window.undoDelivery = async (deliveryId, btn) => {
   if(!br){ alert('Branch ID not found.'); return; }
   const toId = rows[0].to;
   const toName = branchName(toId);
-  const fromName = branchName(rows[0].from);
   const total = r2(rows.reduce((a, r) => a + r.total, 0));
   const items = rows.map(r => `${r.name}${r.variant ? ' ' + r.variant : ''}${r.color ? ' ' + r.color : ''} × ${r.qty}`).join(', ');
   if(!confirm(`Undo this delivery?\n\nTo: ${toName} · ${rows[0].date} · ${money(total)}\n${items}\n\nThe sale will be voided, the stock will come out of the showroom, and the delivery will be removed. This cannot be undone.`)) return;
@@ -2666,12 +2668,14 @@ window.undoDelivery = async (deliveryId, btn) => {
         pid = found.id; curQty = Number(found.quantity || 0);
       }
       if(curQty < row.qty) throw new Error(row.name + ': showroom stock is ' + curQty + ', but the delivery was ' + row.qty + ' — some of it has already been sold, so Undo is blocked.');
-      // The purchase Receive created: same product + supplier + qty + cost,
-      // created just after the Receive moment (latest match wins).
-      const { data: plist, error: pErr } = await sb.from('purchases').select('id,product_id,quantity,unit_cost,supplier_name,created_at,voided').eq('branch_id', toId).eq('product_id', pid).eq('supplier_name', fromName);
+      // The purchase Receive created: same product + qty + cost, created
+      // around the Receive moment (latest match wins). NOTE: supplier_name
+      // is NOT matched — Receive records it from the manager's screen,
+      // where the sending branch's name is not visible, so it can be '—'.
+      const { data: plist, error: pErr } = await sb.from('purchases').select('id,product_id,quantity,unit_cost,supplier_name,created_at,voided').eq('branch_id', toId).eq('product_id', pid);
       if(pErr) throw pErr;
       const recvAt = new Date(row.receivedAt).getTime();
-      const match = (plist || []).filter(p => Number(p.quantity) === row.qty && Number(p.unit_cost) === Number(row.unitPrice) && new Date(p.created_at).getTime() >= recvAt - 5*60*1000 && new Date(p.created_at).getTime() <= recvAt + 30*60*1000).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+      const match = (plist || []).filter(p => Number(p.quantity) === row.qty && Number(p.unit_cost) === Number(row.unitPrice) && new Date(p.created_at).getTime() >= recvAt - 2*60*60*1000 && new Date(p.created_at).getTime() <= recvAt + 2*60*60*1000).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
       if(!match) throw new Error('Purchase record not found for ' + row.name + ' in ' + toName + ' — Undo is blocked.');
       plan.push({ row, pid, purchase: match });
     }
