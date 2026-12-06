@@ -433,7 +433,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.45</p>
+  <p>Mobile Showroom Management · Version 1.46</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -643,12 +643,16 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        <div id="cartBox" class="cart-wrap"></div>
        <label class="lbl">Payment method</label>
        <div class="chips" id="payChips">
-        <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="bKash">📱 bKash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Other">⋯ Other</button>
+        <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="Bkash">📱 Bkash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Other">⋯ Other</button>
        </div>
        <div class="chips qr hidden" id="qrBanks"><span class="lbl" style="width:100%;margin:8px 0 0">Bangla QR — received in which account?</span></div>
-       <button type="button" class="secondary sm" id="splitToggle" style="margin-top:12px">✂ Split payment (e.g. Cash + bKash + Card)</button>
+       <div id="bankRow" class="hidden" style="margin-top:8px">
+        <label class="lbl">Bank — received in which account?</label>
+        <select id="bankAccountSel" style="width:100%"><option>Dutch Bangla Bank</option><option>DBBL 1994</option><option>DBBL 5451</option><option>Dhaka Bank Telecom</option><option>City Bank Telecom</option><option>One Bank Distribution</option></select>
+       </div>
+       <button type="button" class="secondary sm" id="splitToggle" style="margin-top:12px">✂ Split payment (e.g. Cash + Bkash + Card)</button>
        <div id="splitBox" class="hidden"></div>
-       <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR</option><option>Other</option></select>
+       <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR</option><option>Other</option></select>
        <label class="lbl">Received now (৳)</label>
        <div class="paid-row"><input name="paid" id="salePaid" type="number" min="0" step="0.01" placeholder="Blank = full amount"><button type="button" class="secondary sm" id="payFull">Full amount</button></div>
        <div class="preview" id="salePreview">Add products to the cart.</div>
@@ -850,7 +854,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <form id="payForm">
    <div class="formgrid">
     <input required name="amount" type="number" min="0.01" step="0.01" placeholder="Amount received">
-    <select name="payment"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR (One Bank)</option><option>Bangla QR (UCBL Sheba BS Cafe)</option><option>Bangla QR (DBBL Sheba BS Cafe)</option><option>Other</option></select>
+    <select name="payment"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR (One Bank)</option><option>Bangla QR (UCBL Sheba BS Cafe)</option><option>Bangla QR (DBBL Sheba BS Cafe)</option><option>Other</option></select>
     <input name="note" placeholder="Note (optional)">
    </div>
    <div class="modal-actions">
@@ -902,7 +906,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.45 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.46 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1373,7 +1377,7 @@ async function loadTransactionsOnline(br, seq){
       imei: x.product_imei || '',
       qty, unitPrice: price, discount, total, paidInitial, due,
       profit: r2(total - qty * cost),
-      payment: x.payment_method, customer: x.customer_name || '', phone: x.customer_phone || '',
+      payment: (x.payment_method || '').replace(/\bbkash\b/gi, 'Bkash'), customer: x.customer_name || '', phone: x.customer_phone || '',
       date: dateOf(x.created_at), createdAt: x.created_at,
       voided: !!x.voided, voidReason: x.void_reason || '',
       invoiceId: x.invoice_id || null,
@@ -2125,7 +2129,8 @@ function refreshProdInfo(){
 document.getElementById('qMinus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; q.value = Math.max(1, (parseInt(q.value) || 1) - 1); };
 document.getElementById('qPlus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; const mx = parseInt(q.max) || Infinity; q.value = Math.min(mx, (parseInt(q.value) || 0) + 1); };
 const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe'];
-const PAY_METHODS = [['Cash','💵'],['bKash','📱'],['Nagad','📲'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Other','⋯']];
+const BANK_ACCOUNTS = ['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution'];
+const PAY_METHODS = [['Cash','💵'],['Bkash','📱'],['Nagad','📲'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Other','⋯']];
 let qrBank = QR_BANKS[0], splitOn = false;
 const $id = i => document.getElementById(i);
 
@@ -2133,6 +2138,7 @@ function syncPayChips(){
   const v = $id('salePayment').value;
   document.querySelectorAll('#payChips button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
   $id('qrBanks').classList.toggle('hidden', v !== 'Bangla QR' || splitOn);
+  $id('bankRow').classList.toggle('hidden', v !== 'Bank' || splitOn);
   document.querySelectorAll('#qrBanks button').forEach(b => b.classList.toggle('active', b.dataset.b === qrBank));
 }
 QR_BANKS.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.b = n; b.textContent = '🏦 ' + n; b.onclick = () => { qrBank = n; syncPayChips(); }; $id('qrBanks').appendChild(b); });
@@ -2146,6 +2152,7 @@ function readSplit(){
     if(a > 0){
       let m = r.dataset.m;
       if(m === 'Bangla QR') m += ' (' + r.querySelector('select').value + ')';
+      if(m === 'Bank') m += ' (' + r.querySelector('select').value + ')';
       parts.push({ m, a });
     }
   });
@@ -2157,7 +2164,9 @@ window.getSalePaymentMethod = () => {
     return parts.length ? parts.map(x => x.m + ' ৳' + x.a).join(' + ') : 'Cash';
   }
   const v = $id('salePayment').value;
-  return v === 'Bangla QR' ? 'Bangla QR (' + qrBank + ')' : v;
+  if(v === 'Bangla QR') return 'Bangla QR (' + qrBank + ')';
+  if(v === 'Bank') return 'Bank (' + $id('bankAccountSel').value + ')';
+  return v;
 };
 function splitUpdateInfo(){
   const box = $id('splitInfo'); if(!box) return;
@@ -2179,7 +2188,8 @@ function buildSplit(){
   const box = $id('splitBox');
   box.innerHTML = '<div class="lbl">Enter the amount received through each method</div>' + PAY_METHODS.map(([m, ic]) =>
     '<div class="sp-row" data-m="' + m + '"><span class="sn">' + ic + ' ' + m + '</span><input type="number" min="0" step="0.01" placeholder="0"><button type="button" class="secondary sm">Rest</button>' +
-    (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
+    (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
+    (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
   box.querySelectorAll('.sp-row').forEach(r => {
     r.querySelector('input').addEventListener('input', splitSync);
     r.querySelector('button').onclick = () => {
@@ -2196,13 +2206,13 @@ function setSplit(on){
   if(on){ buildSplit(); }
   sp.classList.toggle('hidden', !on);
   document.querySelectorAll('#payChips').forEach(c => c.classList.toggle('hidden', on));
-  $id('splitToggle').textContent = on ? '↩ Back to single payment method' : '✂ Split payment (e.g. Cash + bKash + Card)';
+  $id('splitToggle').textContent = on ? '↩ Back to single payment method' : '✂ Split payment (e.g. Cash + Bkash + Card)';
   paid.readOnly = on; $id('payFull').classList.toggle('hidden', on);
   paid.value = on ? '0' : '';
   syncPayChips(); updateSalePreview();
 }
 $id('splitToggle').onclick = () => setSplit(!splitOn);
-document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; if(splitOn) setSplit(false); syncPayChips(); updateSalePreview(); }, 0));
+document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; if(splitOn) setSplit(false); syncPayChips(); updateSalePreview(); }, 0));
 document.getElementById('payFull').onclick = () => { if(!cart.length) return; document.getElementById('salePaid').value = cartTotals().total; updateSalePreview(); };
 document.getElementById('saleProduct').addEventListener('change', refreshProdInfo);
 document.getElementById('saleSearch').addEventListener('input', () => setTimeout(refreshProdInfo, 0));
