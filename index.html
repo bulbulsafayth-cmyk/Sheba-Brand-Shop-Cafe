@@ -100,8 +100,50 @@ tr.voided td:last-child{text-decoration:none}
 .inv table{min-width:0;width:100%}.inv th,.inv td{padding:4px 2px;font-size:13px;border-bottom:1px dashed #999}
 .inv .r{text-align:right}.inv hr{border:none;border-top:1px dashed #000;margin:8px 0}
 .inv tr.voidrow td{text-decoration:line-through;color:#666}
-.inv.challan{max-width:640px}
-.inv.challan th,.inv.challan td{font-size:12px}
+/* Delivery challan (v1.33 — demo design, Teal green). Printed via #invoiceArea. */
+.challan-paper{position:relative;max-width:820px;margin:0 auto;background:#fff;color:#111;font-family:Arial,"Noto Sans Bengali",sans-serif;padding:38px 40px 30px;border-radius:6px;box-shadow:0 8px 30px rgba(15,23,42,.12);-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+.challan-paper .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-weight:800;font-size:150px;letter-spacing:.08em;color:#0f766e;opacity:.045;transform:rotate(-18deg)}
+.ch-top{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #0f766e;padding-bottom:14px}
+.ch-brand{display:flex;gap:12px;align-items:flex-start}
+.ch-mark{width:52px;height:52px;border-radius:8px;background:#0f766e;color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;flex:none}
+.ch-brand h2{margin:0;font-size:21px;color:#0b3d38}
+.ch-brand .sub{font-size:12.5px;color:#5a5a5a;margin-top:3px}
+.ch-meta{text-align:right;font-size:13px;line-height:1.7}
+.ch-pill{display:inline-block;background:#0f766e;color:#fff;font-weight:700;font-size:14px;letter-spacing:.14em;padding:6px 14px;border-radius:5px}
+.ch-copy{font-size:12px;font-weight:600;color:#0f766e;letter-spacing:.06em;margin-top:6px}
+.ch-route{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:18px}
+.ch-box{border:1.5px solid #d8d8d8;border-radius:8px;padding:11px 14px}
+.ch-box .tag{font-size:11px;font-weight:700;color:#0f766e;letter-spacing:.12em;text-transform:uppercase}
+.ch-box .name{font-size:15px;font-weight:700;margin-top:4px}
+.ch-box .sub2{font-size:12.5px;color:#555;margin-top:2px}
+.ch-arrow{color:#0f766e;font-size:30px;font-weight:700}
+.challan-paper table.items{width:100%;border-collapse:collapse;font-size:14px;margin-top:18px}
+.challan-paper table.items th{background:#0f766e;color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:9px 8px;text-align:left}
+.challan-paper table.items th.r,.challan-paper table.items td.r{text-align:right}
+.challan-paper table.items th.c,.challan-paper table.items td.c{text-align:center}
+.challan-paper table.items td{padding:9px 8px;border-bottom:1px solid #e3e3e3;vertical-align:top}
+.challan-paper table.items tr:nth-child(even) td{background:#fafafa}
+.challan-paper .imei{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#334155}
+.challan-paper .psmall{font-size:12px;color:#64748b}
+.ch-tick{width:15px;height:15px;border:1.8px solid #9a9a9a;border-radius:3px;display:inline-block}
+.ch-totals{width:248px;margin:16px 0 0 auto;border:1.5px solid #d8d8d8;border-radius:8px;padding:6px 12px;font-size:14px}
+.ch-totals .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #cbd5e1}
+.ch-totals .row:last-child{border-bottom:none}
+.ch-totals .row.grand{background:#e6f4f1;font-weight:700;font-size:15px;color:#0b3d38;border-radius:6px;padding:8px 10px}
+.ch-totals .due{color:#b3261e;font-weight:700}
+.ch-words{border:1.5px dashed #c9c9c9;border-radius:8px;padding:10px 13px;font-size:13.5px;margin-top:16px}
+.ch-note{font-size:12.5px;color:#555;margin-top:10px;line-height:1.6}
+.ch-signs{display:flex;justify-content:space-between;gap:16px;margin-top:44px;font-size:13px}
+.ch-signs .sig{flex:1;text-align:center}
+.ch-signs .sig .lbl{font-weight:600}
+.ch-signs .sig .line{border-top:1.8px solid #333;margin-top:36px;padding-top:6px}
+.ch-signs .sig .sub{font-size:11.5px;color:#777;margin-top:2px}
+.ch-foot{font-size:11.5px;color:#888;margin-top:26px;text-align:center}
+.ch-barcode{text-align:right;margin-top:18px}
+.ch-barcode .bars{display:inline-flex;gap:2px;height:34px;align-items:stretch}
+.ch-barcode .bars i{display:block;background:#222}
+.ch-barcode .no{font-size:11px;letter-spacing:.18em;margin-top:4px}
+@media print{ @page{margin:12mm} .challan-paper{box-shadow:none;border-radius:0;max-width:none;padding:0} .challan-paper .wm{opacity:.05} }
 .cart-wrap{margin:8px 0 12px;overflow-x:auto}
 .card .value.dueval{color:var(--red)}
 
@@ -369,7 +411,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.32</p>
+  <p>Mobile Showroom Management · Version 1.33</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -707,7 +749,8 @@ td{font-variant-numeric:tabular-nums}
        </div>
       </div>
       <div class="modal-actions" style="justify-content:flex-start">
-       <button type="button" class="secondary" id="sellPrintBtn">🖨️ Print delivery note</button>
+       <select id="sellCopySel" aria-label="Challan copy"><option value="Office Copy">Office Copy</option><option value="Showroom Copy">Showroom Copy</option></select>
+       <button type="button" class="secondary" id="sellPrintBtn">🖨️ Print challan</button>
        <button type="button" class="success" id="sellNewBtn">+ New delivery</button>
       </div>
      </div>
@@ -818,7 +861,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.32 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.33 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2642,30 +2685,72 @@ function renderPendingDeliveries(){
 // Challan No. + date, From (warehouse) + To (showroom), items with IMEI,
 // total + due (all showroom sales go on credit), and signature lines for
 // the person who delivers and the showroom who receives.
+// Amount in words (Bangladeshi system: lakh / crore) — the demo hard-coded
+// its words string; the live challan computes it from the real total.
+function amountInWords(n){
+  const ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const two = x => x < 20 ? ones[x] : tens[Math.floor(x / 10)] + (x % 10 ? '-' + ones[x % 10] : '');
+  const three = x => x > 99 ? ones[Math.floor(x / 100)] + ' hundred' + (x % 100 ? ' ' + two(x % 100) : '') : two(x);
+  const amt = Math.round(Math.abs(n) * 100) / 100;
+  const taka = Math.floor(amt), paisa = Math.round((amt - taka) * 100);
+  if(!taka && !paisa) return 'Zero taka only';
+  const parts = [];
+  const crore = Math.floor(taka / 10000000), lakh = Math.floor((taka % 10000000) / 100000), thou = Math.floor((taka % 100000) / 1000), rest = taka % 1000;
+  if(crore) parts.push(three(crore) + ' crore');
+  if(lakh) parts.push(three(lakh) + ' lakh');
+  if(thou) parts.push(three(thou) + ' thousand');
+  if(rest) parts.push(three(rest));
+  let s = (parts.length ? parts.join(' ') : 'zero') + ' taka';
+  if(paisa) s += ' and ' + three(paisa) + ' paisa';
+  return s.charAt(0).toUpperCase() + s.slice(1) + ' only';
+}
+function challanDateStr(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  const date = d.toLocaleDateString('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' });
+  const time = d.toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
+  return date + ' • ' + time;
+}
+// Decorative barcode bars for the challan number (same look as the demo —
+// a visual, not a scannable symbology).
+function challanBarcodeHtml(no){
+  const digits = String(no).replace(/\D/g, '') + '2026';
+  const bars = digits.split('').map(d => `<i style="width:${2 + (Number(d) % 4)}px"></i>`).join('');
+  return `<div class="ch-barcode"><div class="bars">${bars}</div><div class="no">${esc(no)}</div></div>`;
+}
 function deliveryChallanHtml(o){
-  const rows = o.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${nm(l.name)}${l.variant ? ' ' + esc(l.variant) : ''}${l.color ? ' ' + esc(l.color) : ''}${l.brand ? '<div class="small">' + esc(l.brand) + '</div>' : ''}</td><td>${esc(l.imei || '')}</td><td class="r">${l.qty}</td><td class="r">${money(l.price)}</td><td class="r">${money(r2(l.price * l.qty))}</td></tr>`).join('');
-  return `<div class="inv challan">
-   <h2>Sheba Brand Shop Cafe</h2>
-   <div class="c"><strong>Delivery Challan</strong></div>
-   <hr>
-   <div>Challan No: <strong>${esc(o.challanNo)}</strong></div>
-   <div>Date: ${esc(o.date)}</div>
-   <div>From: <strong>${nm(o.fromName)}</strong></div>
-   <div>To: <strong>${nm(o.toName)}</strong></div>
-   <hr>
-   <table><thead><tr><th>SL</th><th>Product</th><th>IMEI</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
-   <table>
-    <tr><td>Total quantity</td><td class="r">${o.totalQty} pcs</td></tr>
-    <tr><td><strong>Total amount</strong></td><td class="r"><strong>${money(o.total)}</strong></td></tr>
-    <tr><td>Received now</td><td class="r">${money(0)}</td></tr>
-    <tr><td><strong>Due</strong></td><td class="r"><strong>${money(o.total)}</strong></td></tr>
-   </table>
-   <hr>
-   <div class="c" style="font-size:11px">Please check the items on delivery. Sign below after checking.</div>
-   <div style="display:flex;justify-content:space-between;margin-top:36px;font-size:13px">
-    <div>Delivered by<br><br>__________________</div>
-    <div>Received by<br><br>__________________</div>
+  const copy = o.copy || 'Office Copy';
+  const toBrand = brandFromBranchName(o.toName);
+  const toSub = toBrand ? toBrand + ' Brand Shop showroom' : 'Multi-brand showroom';
+  const rows = o.lines.map((l, i) => `<tr><td class="c">${i + 1}</td><td>${nm(l.name)}<div class="psmall">${esc(l.brand || '')}${l.variant ? ' • ' + esc(l.variant) : ''}${l.color ? ' • ' + esc(l.color) : ''}</div></td><td class="imei">${esc(l.imei || '—')}</td><td class="c">${l.qty}</td><td class="r">${money(l.price)}</td><td class="r">${money(r2(l.price * l.qty))}</td><td class="c"><span class="ch-tick"></span></td></tr>`).join('');
+  return `<div class="challan-paper">
+   <div class="wm">SHEBA</div>
+   <div class="ch-top">
+    <div class="ch-brand"><div class="ch-mark">S</div><div><h2>Sheba Brand Shop Cafe</h2><div class="sub">Central Warehouse • Cox's Bazar, Bangladesh</div></div></div>
+    <div class="ch-meta"><span class="ch-pill">DELIVERY CHALLAN</span><div class="ch-copy">${esc(copy.toUpperCase())}</div><div>Challan No: <strong>${esc(o.challanNo)}</strong></div><div>Date: ${esc(o.date)}</div></div>
    </div>
+   <div class="ch-route">
+    <div class="ch-box"><div class="tag">From — পাঠানো হচ্ছে</div><div class="name">${nm(o.fromName)}</div><div class="sub2">Central stock, Cox's Bazar</div></div>
+    <div class="ch-arrow">→</div>
+    <div class="ch-box"><div class="tag">To — শোরুম</div><div class="name">${nm(o.toName)}</div><div class="sub2">${esc(toSub)}</div></div>
+   </div>
+   <table class="items"><thead><tr><th class="c" style="width:5%">SL</th><th style="width:30%">Product</th><th style="width:23%">IMEI</th><th class="c" style="width:7%">Qty</th><th class="r" style="width:12%">Unit Price</th><th class="r" style="width:13%">Amount</th><th class="c" style="width:10%">Check</th></tr></thead><tbody>${rows}</tbody></table>
+   <div class="ch-totals">
+    <div class="row"><span>Total Quantity</span><span>${o.totalQty} pcs</span></div>
+    <div class="row grand"><span>Total Amount</span><span>${money(o.total)}</span></div>
+    <div class="row"><span>Received Now</span><span>${money(0)}</span></div>
+    <div class="row"><span>Due</span><span class="due">${money(o.total)}</span></div>
+   </div>
+   <div class="ch-words"><strong>Amount in words:</strong> ${esc(amountInWords(o.total))}.</div>
+   <div class="ch-note"><strong>Note:</strong> Please check every item and IMEI at the time of delivery and tick the Check box. Any mismatch must be reported the same day. Goods are sent on credit — full amount will remain due from the showroom.</div>
+   <div class="ch-signs">
+    <div class="sig"><div class="lbl">Delivered By</div><div class="line"></div><div class="sub">Name, signature &amp; date</div></div>
+    <div class="sig"><div class="lbl">Checked By</div><div class="line"></div><div class="sub">Warehouse</div></div>
+    <div class="sig"><div class="lbl">Received By</div><div class="line"></div><div class="sub">Showroom — name, signature, date &amp; time</div></div>
+   </div>
+   ${challanBarcodeHtml(o.challanNo)}
+   <div class="ch-foot">This is a system-generated delivery challan of Sheba Brand Shop Cafe. Keep the signed copy with the delivery — it is the proof that the showroom received these products.</div>
   </div>`;
 }
 function printChallanHtml(html){
@@ -2685,8 +2770,9 @@ window.printDeliveryChallan = deliveryId => {
   printChallanHtml(deliveryChallanHtml({
     fromName: branchName(rows[0].from),
     toName: branchName(rows[0].to),
-    date: rows[0].date,
+    date: challanDateStr(rows[0].createdAt) || rows[0].date,
     challanNo,
+    copy: 'Office Copy',
     lines: rows.map(r => ({ name: r.name, brand: r.brand, variant: r.variant, color: r.color, imei: r.imei, qty: r.qty, price: r.salePrice })),
     totalQty: rows.reduce((a, r) => a + r.qty, 0),
     total: r2(rows.reduce((a, r) => a + r.total, 0)),
@@ -3125,8 +3211,9 @@ document.getElementById('sellSendBtn').addEventListener('click', async () => {
     lastSellChallan = {
       fromName: br.name,
       toName: sentTo,
-      date: sellToday(),
+      date: (sale && sale.createdAt ? challanDateStr(sale.createdAt) : '') || sellToday(),
       challanNo: sale && sale.invoiceNo ? invLabel(sale.invoiceNo, sale.invoiceId) : 'CH-' + String(invId || '').slice(0, 8).toUpperCase(),
+      copy: 'Office Copy',
       lines: sentLines.map(l => ({ name: l.name, brand: l.brand, variant: l.variant, color: l.color, imei: l.imei, qty: l.qty, price: l.salePrice })),
       totalQty: sentLines.reduce((a, l) => a + l.qty, 0),
       total: sentTotal,
@@ -3145,7 +3232,9 @@ document.getElementById('sellSendBtn').addEventListener('click', async () => {
 });
 
 document.getElementById('sellPrintBtn').addEventListener('click', () => {
-  if(lastSellChallan) printChallanHtml(deliveryChallanHtml(lastSellChallan));
+  if(!lastSellChallan) return;
+  const copy = (document.getElementById('sellCopySel') || {}).value || 'Office Copy';
+  printChallanHtml(deliveryChallanHtml({ ...lastSellChallan, copy }));
 });
 document.getElementById('sellNewBtn').addEventListener('click', () => {
   lastSellSaleId = null;
