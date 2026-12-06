@@ -410,7 +410,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.35</p>
+  <p>Mobile Showroom Management · Version 1.36</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -860,7 +860,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.35 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.36 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3059,7 +3059,7 @@ async function lookupSellImei(){
   if(!/^\d{15}$/.test(imei)){ status.textContent = 'Type, paste or scan a 15-digit IMEI — if the phone was entered before, its details fill in automatically and the product is added to the list.'; return; }
   status.textContent = 'Looking up IMEI…';
   try {
-    const { data, error } = await sb.from('products').select('name,brand,category,variant,color,imei,selling_price').eq('imei', imei).maybeSingle();
+    const { data, error } = await sb.from('products').select('name,brand,category,variant,color,imei,selling_price,branch_id').eq('imei', imei).maybeSingle();
     if(error) throw error;
     if(!data){ status.textContent = 'This IMEI is not in the software yet — type the details by hand this once.'; return; }
     document.getElementById('sellName').value = data.name || '';
@@ -3071,6 +3071,14 @@ async function lookupSellImei(){
     document.getElementById('sellCategory').value = data.category || 'Mobile';
     document.getElementById('sellPrice').value = (data.selling_price ?? '');
     document.getElementById('sellQty').value = '1';
+    const br = currentBranchRow();
+    if(data.branch_id && br && data.branch_id !== br.id){
+      // The phone lives in another branch (already sent to a showroom) —
+      // filling the details is fine, but do not add it to this delivery:
+      // the warehouse cannot send a phone it does not hold.
+      status.textContent = '✓ Found: ' + (data.name || 'product') + ' — but this phone is in ' + (branchName(data.branch_id) || 'another branch') + ', not the warehouse. Transfer it back to the warehouse first.';
+      return;
+    }
     const ok = addSellLine();
     status.textContent = ok ? '✓ Found: ' + (data.name || 'product') + ' — added to the list.' : 'This IMEI is already in the list.';
   } catch(err){ status.textContent = 'IMEI lookup failed: ' + friendlyError(err); }
@@ -3169,6 +3177,23 @@ document.getElementById('sellSendBtn').addEventListener('click', async () => {
           const { error } = await sb.from('products').update({ quantity: base + l.qty }).eq('id', productId);
           if(error) throw error;
           ensuredQty[productId] = base + l.qty;
+        }
+      }
+      if(l.imei && !productId){
+        // An IMEI phone may already have a row in this branch — e.g. an
+        // earlier delivery of this IMEI was cancelled or undone, and the
+        // row stays here with qty 0. Reuse that row instead of inserting
+        // a second row with the same IMEI, which the database refuses.
+        const { data: byImei, error: qErr } = await sb.from('products').select('id,branch_id,quantity').eq('imei', l.imei).maybeSingle();
+        if(qErr) throw qErr;
+        if(byImei){
+          if(byImei.branch_id !== br.id) throw new Error('This IMEI is already in ' + (branchName(byImei.branch_id) || 'another branch') + ' — it was already sent there. Transfer it back to the warehouse first.');
+          if(Number(byImei.quantity || 0) < l.qty){
+            const { error: uErr } = await sb.from('products').update({ quantity: l.qty }).eq('id', byImei.id);
+            if(uErr) throw uErr;
+          }
+          productId = byImei.id;
+          ensuredQty[productId] = l.qty;
         }
       }
       if(!productId){
