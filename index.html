@@ -333,7 +333,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.18</p>
+  <p>Mobile Showroom Management · Version 1.19</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -510,6 +510,22 @@ td{font-variant-numeric:tabular-nums}
         <div><label class="lbl">Discount (৳, optional)</label><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0"></div>
        </div>
        <button type="button" class="success wide" id="addCartBtn">+ Add to cart</button>
+       <div id="manualAddBox" class="hidden" style="margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px">
+        <div class="pos-step"><b>+</b> Add product (not in stock)</div>
+        <p class="small">Type the product details — it will be added to this branch and put straight into the cart.</p>
+        <div class="formgrid">
+         <input id="manualName" placeholder="Product name / model">
+         <input id="manualBrand" placeholder="Brand">
+         <input id="manualVariant" placeholder="Varient (e.g. 8/256)">
+         <input id="manualColor" placeholder="Color">
+         <select id="manualCategory"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
+         <input id="manualImei" placeholder="IMEI (for a single phone, quantity must be 1)">
+         <input id="manualCost" type="number" min="0" step="0.01" placeholder="Purchase price (৳)">
+         <input id="manualPrice" type="number" min="0" step="0.01" placeholder="Sale price (৳)">
+         <input id="manualQty" type="number" min="1" step="1" placeholder="Quantity" value="1">
+        </div>
+        <button type="button" class="success" id="manualAddBtn">+ Add product to cart</button>
+       </div>
       </div>
       <div class="pos-card">
        <div class="pos-step"><b>2</b> Customer &amp; payment</div>
@@ -689,7 +705,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.18 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.19 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1357,6 +1373,7 @@ function updateSelects(){
       if(Array.from(shEl.options).some(o => o.value === oldSh)) shEl.value = oldSh;
     }
   }
+  syncManualAddBox();
 
   syncSaleQty();
   updateSalePreview();
@@ -2047,6 +2064,67 @@ document.getElementById('saleShowroom').addEventListener('change', e => {
     cust.value = '';
     cust.readOnly = false;
   }
+  syncManualAddBox();
+});
+
+// The manual "Add product" box shows only for Admin selling to a showroom —
+// the distribution branch keeps no standing stock, products are typed in
+// at sale time. (Not the .adminOnly class: render() would unhide it.)
+function syncManualAddBox(){
+  const box = document.getElementById('manualAddBox');
+  if(!box) return;
+  box.classList.toggle('hidden', !(isAdmin() && document.getElementById('saleShowroom').value));
+}
+
+// Manual add: same fields as "Add new product", but the product goes straight
+// into the cart. Same product already in this branch? Add the quantity to it.
+document.getElementById('manualAddBtn').addEventListener('click', async () => {
+  if(!isAdmin()){ alert('Only Admin can add products.'); return; }
+  const br = currentBranchRow();
+  if(!br){ alert('Branch ID not found.'); return; }
+  const name = document.getElementById('manualName').value.trim();
+  const brand = document.getElementById('manualBrand').value.trim();
+  const variant = document.getElementById('manualVariant').value.trim();
+  const color = document.getElementById('manualColor').value.trim();
+  const category = document.getElementById('manualCategory').value;
+  const imei = document.getElementById('manualImei').value.trim();
+  const qty = parseNum(document.getElementById('manualQty').value);
+  const cost = parseNum(document.getElementById('manualCost').value);
+  const price = parseNum(document.getElementById('manualPrice').value);
+  if(!name){ alert('Enter the product name.'); return; }
+  if(!Number.isInteger(qty) || qty < 1){ alert('Enter a valid quantity.'); return; }
+  if(!Number.isFinite(cost) || cost < 0 || !Number.isFinite(price) || price < 0){ alert('Enter valid purchase and sale prices.'); return; }
+  if(imei && qty > 1){ alert('IMEI-tracked phone quantity must be 1.'); return; }
+  if(imei && state.products.some(p => p.imei && p.imei === imei)){ alert('This IMEI already exists.'); return; }
+  const btn = document.getElementById('manualAddBtn');
+  btn.disabled = true;
+  try {
+    let productId;
+    if(!imei){
+      const ex = state.products.find(p => !p.imei && p.name === name && (p.brand || '') === brand && (p.variant || '') === variant && (p.color || '') === color);
+      if(ex){
+        const { error } = await sb.from('products').update({ quantity: ex.qty + qty, purchase_price: cost, selling_price: price }).eq('id', ex.id);
+        if(error) throw error;
+        productId = ex.id;
+      }
+    }
+    if(!productId){
+      const { data: ins, error } = await sb.from('products').insert([{
+        branch_id: br.id, name, brand: brand || null, variant: variant || null, color: color || null,
+        category, imei: imei || null, purchase_price: cost, selling_price: price, quantity: qty
+      }]).select('id').single();
+      if(error) throw error;
+      productId = ins.id;
+    }
+    await loadProductsOnline();
+    document.getElementById('saleProduct').value = productId;
+    document.getElementById('saleQty').value = qty;
+    document.getElementById('saleDiscount').value = '';
+    addToCart();
+    ['manualName', 'manualBrand', 'manualVariant', 'manualColor', 'manualImei', 'manualCost', 'manualPrice'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('manualQty').value = '1';
+  } catch(err){ alert('Product could not be added: ' + friendlyError(err)); }
+  finally { btn.disabled = false; }
 });
 
 // After a sale to a showroom, create one pending receipt row per product line.
