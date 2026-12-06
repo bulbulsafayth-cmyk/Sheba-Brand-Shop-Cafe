@@ -356,7 +356,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.21</p>
+  <p>Mobile Showroom Management · Version 1.22</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -665,10 +665,7 @@ td{font-variant-numeric:tabular-nums}
       <label class="lbl">2. Add products</label>
       <div class="formgrid">
        <input id="sellName" placeholder="Product name / model">
-       <input id="sellBrand" list="sellBrandList" placeholder="Brand">
-       <datalist id="sellBrandList">
-        <option value="Vivo"></option><option value="Oppo"></option><option value="Realme"></option><option value="Honor"></option><option value="Samsung"></option><option value="Infinix"></option><option value="Nokia"></option><option value="Xiaomi"></option><option value="Apple"></option><option value="OnePlus"></option><option value="Tecno"></option><option value="Symphony"></option><option value="Walton"></option>
-       </datalist>
+       <select id="sellBrand"><option value="">— Select brand —</option><option>Vivo</option><option>Oppo</option><option>Realme</option><option>Honor</option><option>Samsung</option><option>Infinix</option><option>Nokia</option><option>Xiaomi</option><option>Apple</option><option>OnePlus</option><option>Tecno</option><option>Symphony</option><option>Walton</option></select>
        <input id="sellVariant" placeholder="Varient (e.g. 8/256)">
        <input id="sellColor" placeholder="Color">
        <select id="sellCategory"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
@@ -809,7 +806,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.21 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.22 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2665,6 +2662,8 @@ function brandFromBranchName(name){
   const hit = SELL_BRANDS.find(b => n.includes(b.toLowerCase()));
   return hit || '';
 }
+// Sheba Smartphone Cafe carries every brand — no single brand can be auto-set.
+function sellIsMultiBrand(){ return !brandFromBranchName(branchName(sellToId)); }
 function sellToday(){
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -2687,7 +2686,9 @@ function renderSellShowroom(){
 window.selectSellShowroom = id => {
   sellToId = id;
   const brand = brandFromBranchName(branchName(id));
-  if(brand) document.getElementById('sellBrand').value = brand;
+  // Single-brand showroom: brand auto-sets. Multi-brand showroom (Sheba
+  // Smartphone Cafe): leave the brand dropdown blank so Admin picks a brand.
+  document.getElementById('sellBrand').value = brand || '';
   renderSellShowroom();
 };
 
@@ -2756,6 +2757,7 @@ function addSellLine(){
   const salePrice = parseNum(document.getElementById('sellPrice').value);
   const qty = parseNum(document.getElementById('sellQty').value);
   if(!name){ alert('Enter the product name.'); return false; }
+  if(!brand && sellIsMultiBrand()){ alert('Brand select koren — ei showroom a sob brand er product jai.'); return false; }
   if(!Number.isFinite(salePrice) || salePrice < 0){ alert('Enter a valid sale price.'); return false; }
   if(!Number.isInteger(qty) || qty < 1){ alert('Enter a valid quantity.'); return false; }
   if(imei && !/^\d{15}$/.test(imei)){ alert('IMEI must be 15 digits.'); return false; }
@@ -2787,7 +2789,9 @@ async function lookupSellImei(){
     if(error) throw error;
     if(!data){ status.textContent = 'This IMEI is not in the software yet — type the details by hand this once.'; return; }
     document.getElementById('sellName').value = data.name || '';
-    document.getElementById('sellBrand').value = data.brand || '';
+    const brandSel = document.getElementById('sellBrand');
+    if(data.brand && !Array.from(brandSel.options).some(o => o.value === data.brand)) brandSel.add(new Option(data.brand, data.brand));
+    brandSel.value = data.brand || '';
     document.getElementById('sellVariant').value = data.variant || '';
     document.getElementById('sellColor').value = data.color || '';
     document.getElementById('sellCategory').value = data.category || 'Mobile';
