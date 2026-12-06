@@ -333,7 +333,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.19</p>
+  <p>Mobile Showroom Management · Version 1.20</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -385,6 +385,7 @@ td{font-variant-numeric:tabular-nums}
    <button data-tab="dues"><span class="ico">💰</span>Collect due</button>
    <button data-tab="purchases"><span class="ico">🧾</span>Purchases</button>
    <button data-tab="transfers" class="adminOnly"><span class="ico">🔁</span>Transfer</button>
+   <button data-tab="sellshowroom" class="adminOnly"><span class="ico">🏪</span>Sell to Showroom</button>
    <button data-tab="reports"><span class="ico">📊</span>Report</button>
   </nav>
  </aside>
@@ -626,6 +627,42 @@ td{font-variant-numeric:tabular-nums}
   <div class="panel"><h2>Transfer history (this branch)</h2><div id="transfersTable"></div></div>
  </section>
 
+ <!-- SELL TO SHOWROOM (Admin) -->
+ <section id="sellshowroom" class="tabcontent hidden">
+  <div class="panel">
+   <h2>Sell to a showroom</h2>
+   <p class="small">The distribution branch keeps no standing stock — pick the showroom, type the products, and send the delivery. The showroom manager must Receive it on login before they can use the app.</p>
+   <label class="lbl">1. Which showroom are you giving the products to?</label>
+   <select id="sellShowroom" style="width:100%;max-width:380px"></select>
+   <div id="sellFormWrap" class="hidden">
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0">
+    <label class="lbl">2. Add products</label>
+    <div class="formgrid">
+     <input id="sellName" placeholder="Product name / model">
+     <input id="sellBrand" placeholder="Brand">
+     <input id="sellVariant" placeholder="Varient (e.g. 8/256)">
+     <input id="sellColor" placeholder="Color">
+     <select id="sellCategory"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
+     <div style="display:flex;gap:8px">
+      <input id="sellImei" placeholder="IMEI No. (for a single phone)" style="flex:1">
+      <button type="button" class="secondary" id="sellScanBtn">📷 Scan</button>
+     </div>
+     <input id="sellPrice" type="number" min="0" step="0.01" placeholder="Sale price per unit (৳)">
+     <input id="sellQty" type="number" min="1" step="1" placeholder="Quantity" value="1">
+    </div>
+    <p class="small" id="sellImeiStatus">Type, paste or scan a 15-digit IMEI — if the phone was entered before, its details fill in automatically.</p>
+    <button type="button" class="success" id="sellAddBtn">+ Add to list</button>
+    <div id="sellLines" style="margin-top:14px"></div>
+    <div id="sellSummary" class="preview" style="margin-top:10px"></div>
+    <label class="lbl" style="margin-top:10px">Received now (৳, optional — blank = full amount due from the showroom)</label>
+    <input id="sellPaid" type="number" min="0" step="0.01" placeholder="Blank = nothing received yet" style="width:100%;max-width:220px">
+    <div class="modal-actions" style="justify-content:flex-start">
+     <button type="button" class="success big" id="sellSendBtn">✓ Confirm sale &amp; send to showroom</button>
+    </div>
+   </div>
+  </div>
+ </section>
+
  <!-- REPORTS -->
  <section id="reports" class="tabcontent hidden">
   <div class="panel">
@@ -703,9 +740,22 @@ td{font-variant-numeric:tabular-nums}
  </div>
 </div>
 
+<!-- IMEI SCAN MODAL -->
+<div id="scanModal" class="modal-overlay hidden" style="z-index:300">
+ <div class="modal" style="max-width:520px">
+  <h3>📷 Scan IMEI barcode</h3>
+  <p class="small">Point the camera at the barcode on the phone box. The 15-digit IMEI will fill in automatically.</p>
+  <video id="scanVideo" playsinline style="width:100%;border-radius:10px;background:#000"></video>
+  <p class="small" id="scanStatus">Starting camera…</p>
+  <div class="modal-actions">
+   <button type="button" class="secondary" id="scanCancelBtn">Cancel</button>
+  </div>
+ </div>
+</div>
+
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.19 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.20 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1414,6 +1464,7 @@ function render(){
   renderSales();
   renderPurchases();
   renderTransfers();
+  renderSellShowroom();
   renderDues();
   updateSelects();
   renderCart();
@@ -2543,6 +2594,207 @@ window.cancelDelivery = async (deliveryId, btn) => {
   } catch(err){ alert('Cancel kora jayni: ' + (err.message || '')); }
   finally { if(btn) btn.disabled = false; }
 };
+
+// ========== SELL TO SHOWROOM (Admin) ==========
+// The distribution branch keeps no standing stock: Admin picks a showroom,
+// types the products (IMEI can be scanned — details auto-fill when the phone
+// was entered before), and sends the delivery. The sale is recorded with the
+// showroom as the customer (blank Received = full amount due), and the
+// showroom manager must Receive it on login (v1.18 flow).
+let sellLines = []; // {key, name, brand, variant, color, category, imei, salePrice, qty}
+
+function sellShowroomId(){ return document.getElementById('sellShowroom').value; }
+
+function renderSellShowroom(){
+  if(!isAdmin()) return;
+  const sel = document.getElementById('sellShowroom');
+  const cur = currentBranchRow();
+  const old = sel.value;
+  sel.innerHTML = '<option value="">— Select a showroom —</option>' + branchRows.filter(b => !cur || b.id !== cur.id)
+    .map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+  if(Array.from(sel.options).some(o => o.value === old)) sel.value = old;
+  document.getElementById('sellFormWrap').classList.toggle('hidden', !sel.value);
+  renderSellLines();
+}
+
+function renderSellLines(){
+  const box = document.getElementById('sellLines');
+  if(!box) return;
+  if(!sellLines.length){ box.innerHTML = '<div class="empty">No products added yet.</div>'; document.getElementById('sellSummary').textContent = ''; return; }
+  const rows = sellLines.map((l, i) => `<tr><td>${nm(l.name)}${l.variant ? ' ' + esc(l.variant) : ''}${l.color ? ' ' + esc(l.color) : ''}${l.imei ? '<div class="small">IMEI: ' + esc(l.imei) + '</div>' : ''}<div class="small">${esc(l.brand || '')}</div></td><td>${l.qty}</td><td>${money(l.salePrice)}</td><td>${money(r2(l.salePrice * l.qty))}</td><td><button type="button" class="danger sm" onclick="removeSellLine(${i})">×</button></td></tr>`).join('');
+  box.innerHTML = '<table class="bulk-table"><thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Total</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
+  const totalQty = sellLines.reduce((a, l) => a + l.qty, 0);
+  const total = r2(sellLines.reduce((a, l) => a + l.salePrice * l.qty, 0));
+  document.getElementById('sellSummary').textContent = `Total: ${totalQty} items · ${money(total)}`;
+}
+window.removeSellLine = i => { sellLines.splice(i, 1); renderSellLines(); };
+
+document.getElementById('sellShowroom').addEventListener('change', () => {
+  document.getElementById('sellFormWrap').classList.toggle('hidden', !sellShowroomId());
+});
+
+// IMEI lookup: if the phone was entered before (any branch), fill its details.
+let sellImeiTimer = null;
+async function lookupSellImei(){
+  const imei = document.getElementById('sellImei').value.trim();
+  const status = document.getElementById('sellImeiStatus');
+  if(!/^\d{15}$/.test(imei)){ status.textContent = 'Type, paste or scan a 15-digit IMEI — if the phone was entered before, its details fill in automatically.'; return; }
+  status.textContent = 'Looking up IMEI…';
+  try {
+    const { data, error } = await sb.from('products').select('name,brand,category,variant,color,imei,selling_price').eq('imei', imei).maybeSingle();
+    if(error) throw error;
+    if(!data){ status.textContent = 'This IMEI is not in the software yet — type the details by hand this once.'; return; }
+    document.getElementById('sellName').value = data.name || '';
+    document.getElementById('sellBrand').value = data.brand || '';
+    document.getElementById('sellVariant').value = data.variant || '';
+    document.getElementById('sellColor').value = data.color || '';
+    document.getElementById('sellCategory').value = data.category || 'Mobile';
+    document.getElementById('sellPrice').value = (data.selling_price ?? '');
+    document.getElementById('sellQty').value = '1';
+    status.textContent = '✓ Found: ' + (data.name || 'product') + ' — details filled in.';
+  } catch(err){ status.textContent = 'IMEI lookup failed: ' + friendlyError(err); }
+}
+document.getElementById('sellImei').addEventListener('input', () => {
+  clearTimeout(sellImeiTimer);
+  sellImeiTimer = setTimeout(lookupSellImei, 400);
+});
+document.getElementById('sellImei').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); lookupSellImei(); }
+});
+
+// Camera scan (BarcodeDetector, Chrome/Android). Hardware wedge scanners just
+// type the IMEI + Enter, which the keydown handler above already covers.
+let sellScanStream = null, sellScanRaf = null;
+async function stopSellScan(){
+  if(sellScanRaf) cancelAnimationFrame(sellScanRaf);
+  sellScanRaf = null;
+  if(sellScanStream){ sellScanStream.getTracks().forEach(t => t.stop()); sellScanStream = null; }
+  const v = document.getElementById('scanVideo');
+  if(v) v.srcObject = null;
+}
+document.getElementById('sellScanBtn').addEventListener('click', async () => {
+  const modal = document.getElementById('scanModal');
+  const status = document.getElementById('scanStatus');
+  modal.classList.remove('hidden');
+  if(!('BarcodeDetector' in window)){ status.textContent = 'Camera scan does not work in this browser — use a USB barcode scanner, or type the IMEI.'; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    sellScanStream = stream;
+    const video = document.getElementById('scanVideo');
+    video.srcObject = stream;
+    await video.play();
+    status.textContent = 'Point the camera at the barcode on the phone box…';
+    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'qr_code'] });
+    const tick = async () => {
+      if(!sellScanStream) return;
+      try {
+        const codes = await detector.detect(video);
+        const code = (codes || []).map(c => c.rawValue).find(v => /^\d{15}$/.test(v));
+        if(code){
+          document.getElementById('sellImei').value = code;
+          await lookupSellImei();
+          await stopSellScan();
+          modal.classList.add('hidden');
+          return;
+        }
+      } catch(e){}
+      sellScanRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch(err){
+    status.textContent = 'Camera could not be started (' + (err.message || 'permission denied') + ') — use a USB barcode scanner, or type the IMEI.';
+  }
+});
+document.getElementById('scanCancelBtn').addEventListener('click', async () => {
+  await stopSellScan();
+  document.getElementById('scanModal').classList.add('hidden');
+});
+
+document.getElementById('sellAddBtn').addEventListener('click', () => {
+  if(!isAdmin()){ alert('Only Admin can sell to a showroom.'); return; }
+  const name = document.getElementById('sellName').value.trim();
+  const brand = document.getElementById('sellBrand').value.trim();
+  const variant = document.getElementById('sellVariant').value.trim();
+  const color = document.getElementById('sellColor').value.trim();
+  const category = document.getElementById('sellCategory').value;
+  const imei = document.getElementById('sellImei').value.trim();
+  const salePrice = parseNum(document.getElementById('sellPrice').value);
+  const qty = parseNum(document.getElementById('sellQty').value);
+  if(!name){ alert('Enter the product name.'); return; }
+  if(!Number.isFinite(salePrice) || salePrice < 0){ alert('Enter a valid sale price.'); return; }
+  if(!Number.isInteger(qty) || qty < 1){ alert('Enter a valid quantity.'); return; }
+  if(imei && !/^\d{15}$/.test(imei)){ alert('IMEI must be 15 digits.'); return; }
+  if(imei && qty > 1){ alert('IMEI-tracked phone quantity must be 1.'); return; }
+  if(imei && sellLines.some(l => l.imei === imei)){ alert('This IMEI is already in the list.'); return; }
+  const key = [name.toLowerCase(), brand.toLowerCase(), variant.toLowerCase(), color.toLowerCase()].join('|');
+  const ex = !imei ? sellLines.find(l => l.key === key) : null;
+  if(ex){ ex.qty += qty; }
+  else sellLines.push({ key, name, brand, variant, color, category, imei, salePrice, qty });
+  ['sellName', 'sellBrand', 'sellVariant', 'sellColor', 'sellImei', 'sellPrice'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('sellQty').value = '1';
+  document.getElementById('sellImeiStatus').textContent = 'Type, paste or scan a 15-digit IMEI — if the phone was entered before, its details fill in automatically.';
+  renderSellLines();
+});
+
+document.getElementById('sellSendBtn').addEventListener('click', async () => {
+  if(!isAdmin()){ alert('Only Admin can sell to a showroom.'); return; }
+  const toId = sellShowroomId();
+  if(!toId){ alert('Select a showroom first.'); return; }
+  if(!sellLines.length){ alert('Add at least one product.'); return; }
+  const br = currentBranchRow();
+  if(!br){ alert('Branch ID not found.'); return; }
+  const paidRaw = String(document.getElementById('sellPaid').value || '').trim();
+  const paid = paidRaw === '' ? 0 : parseNum(paidRaw);
+  const total = r2(sellLines.reduce((a, l) => a + l.salePrice * l.qty, 0));
+  if(!Number.isFinite(paid) || paid < 0 || paid > total){ alert('Received amount must be between 0 and ' + money(total) + '.'); return; }
+  const btn = document.getElementById('sellSendBtn');
+  btn.disabled = true;
+  try {
+    // Ensure every line exists as a product in this branch (no standing stock:
+    // products are created at sale time; cost = sale price so the distribution
+    // leg shows no profit — there is no purchase price in this panel).
+    const lines = [];
+    for(const l of sellLines){
+      let productId;
+      if(!l.imei){
+        const ex = state.products.find(p => !p.imei && p.name === l.name && (p.brand || '') === (l.brand || '') && (p.variant || '') === (l.variant || '') && (p.color || '') === (l.color || ''));
+        if(ex){
+          const { error } = await sb.from('products').update({ quantity: ex.qty + l.qty, purchase_price: l.salePrice, selling_price: l.salePrice }).eq('id', ex.id);
+          if(error) throw error;
+          productId = ex.id;
+        }
+      }
+      if(!productId){
+        const { data: ins, error } = await sb.from('products').insert([{
+          branch_id: br.id, name: l.name, brand: l.brand || null, variant: l.variant || null, color: l.color || null,
+          category: l.category || 'Mobile', imei: l.imei || null, purchase_price: l.salePrice, selling_price: l.salePrice, quantity: l.qty
+        }]).select('id').single();
+        if(error) throw error;
+        productId = ins.id;
+      }
+      lines.push({ productId, qty: l.qty, discount: 0 });
+    }
+    await loadProductsOnline();
+    const invId = await rpcData('record_cart_sale', {
+      p_branch_id: br.id,
+      p_items: lines,
+      p_paid_amount: paid,
+      p_payment_method: 'Cash',
+      p_customer_name: branchName(toId),
+      p_customer_phone: null
+    });
+    await createShowroomReceipts(toId, br.id, invId, lines);
+    sellLines = [];
+    document.getElementById('sellPaid').value = '';
+    await loadProductsOnline();
+    if(confirm('Delivery sent to ' + branchName(toId) + '. The showroom manager will be asked to Receive it on login.\n\nPrint the delivery note?')){
+      const line = state.sales.find(x => x.invoiceId === invId);
+      if(line) window.printInvoice(line.id);
+    }
+  } catch(err){
+    alert('Could not send the delivery: ' + friendlyError(err));
+  } finally { btn.disabled = false; }
+});
 
 // ========== REPORTS ==========
 function setRange(kind){
