@@ -418,7 +418,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.39</p>
+  <p>Mobile Showroom Management · Version 1.40</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -787,12 +787,14 @@ td{font-variant-numeric:tabular-nums}
     <button class="secondary sm rep-tab active" id="repTabReport">Daily Sales Report</button>
     <button class="secondary sm rep-tab" id="repTabSheet">Daily Sales Sheet</button>
     <button class="secondary sm rep-tab" id="repTabStock">Stock Report</button>
-    <button class="secondary sm rep-tab" id="repTabPurchase">Purchase Report</button>
+    <button class="secondary sm rep-tab managerOnly" id="repTabPurchase">Purchase Report</button>
+    <button class="secondary sm rep-tab adminOnly" id="repTabSales">Sales Report</button>
    </div>
    <div id="dailyReportWrap"></div>
    <div id="dailySheetWrap" class="hidden"><div id="reportSummary"></div></div>
    <div id="dailyStockWrap" class="hidden"></div>
    <div id="dailyPurchaseWrap" class="hidden"></div>
+   <div id="dailySalesWrap" class="hidden"></div>
    <button id="printBtn" class="no-print">Print daily report</button>
   </div>
  </section>
@@ -871,7 +873,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.39 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.40 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3312,10 +3314,14 @@ function timeStr(iso){
   return new Date(iso).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
 }
 function setReportTab(t){
-  reportTab = ['report', 'sheet', 'stock', 'purchase'].includes(t) ? t : 'report';
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap' };
-  const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase' };
-  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report' };
+  // Purchase Report is for the showroom (manager); Sales Report is for
+  // Admin — each role is kept off the other's tab.
+  if(t === 'purchase' && isAdmin()) t = 'report';
+  if(t === 'sales' && !isAdmin()) t = 'report';
+  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales'].includes(t) ? t : 'report';
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap' };
+  const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales' };
+  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report' };
   for(const k of Object.keys(wraps)){
     const w = document.getElementById(wraps[k]);
     if(w) w.classList.toggle('hidden', reportTab !== k);
@@ -3358,6 +3364,70 @@ function purchaseReportHtml(){
     ${table(rows, ['SL No.', 'Time', 'Product', 'Supplier', 'Qty', 'Unit Cost', 'Total'])}
     <p><strong>Total:</strong> ${totalQty} pcs &nbsp; <strong>Total purchase:</strong> ${money(totalAmt)}</p>
     <p class="small">Voided purchases are not counted.</p>`;
+}
+// Sales Report (Admin only) — for the shown day, how many pcs each
+// showroom sold. This needs sales from ALL branches, so it queries the
+// sales table directly (the app's state.sales holds only the current
+// branch). The warehouse is left out — its "sales" are deliveries to
+// showrooms, not showroom sales.
+let salesReportKey = '';
+let salesReportRows = null; // [{branchId, name, invoices, pcs, amount}]
+let salesReportLoading = '';
+let salesReportNote = '';
+async function loadSalesReport(date, force){
+  if(!isAdmin()) return;
+  const key = date;
+  if(!force && key === salesReportKey) return;
+  if(!force && key === salesReportLoading) return;
+  salesReportLoading = key;
+  try {
+    const start = new Date(date + 'T00:00:00+06:00');
+    const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+    const rows = await fetchAll(() => sb.from('sales')
+      .select('branch_id,quantity,unit_price,discount,invoice_id,created_at')
+      .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false));
+    const byBranch = new Map();
+    for(const r of rows || []){
+      const g = byBranch.get(r.branch_id) || { invoices: new Set(), nullInv: 0, pcs: 0, amount: 0 };
+      if(r.invoice_id) g.invoices.add(r.invoice_id); else g.nullInv++;
+      g.pcs += Number(r.quantity || 0);
+      g.amount = r2(g.amount + Number(r.quantity || 0) * Number(r.unit_price || 0) - Number(r.discount || 0));
+      byBranch.set(r.branch_id, g);
+    }
+    const showrooms = branchRows.filter(b => b.name !== 'Sheba Warehouse' && b.name !== 'Infinix Brand Shop Ctg');
+    salesReportRows = showrooms.map(b => {
+      const g = byBranch.get(b.id) || { invoices: new Set(), nullInv: 0, pcs: 0, amount: 0 };
+      return { branchId: b.id, name: b.name, invoices: g.invoices.size + g.nullInv, pcs: g.pcs, amount: g.amount };
+    }).sort((a, b) => b.pcs - a.pcs || String(a.name).localeCompare(String(b.name)));
+    salesReportKey = key;
+    salesReportNote = '';
+    renderReport();
+  } catch(e){
+    salesReportNote = 'Sales report could not be loaded: ' + friendlyError(e);
+    salesReportRows = null;
+    renderReport();
+  } finally {
+    if(salesReportLoading === key) salesReportLoading = '';
+  }
+}
+function salesReportHtml(){
+  const date = repDateVal();
+  if(!salesReportRows){
+    return `
+    <h3>Sales Report</h3>
+    <p><strong>Date:</strong> ${esc(date)}</p>
+    <div class="empty">${salesReportLoading ? 'Loading…' : 'No data yet.'}</div>
+    ${salesReportNote ? `<p class="small">⚠️${esc(salesReportNote)}</p>` : ''}`;
+  }
+  const rows = salesReportRows.map((r, i) => `<tr><td>${i + 1}</td><td>${nm(r.name)}</td><td>${r.invoices}</td><td>${r.pcs}</td><td>${money(r.amount)}</td></tr>`);
+  const totalPcs = salesReportRows.reduce((a, r) => a + r.pcs, 0);
+  const totalAmt = r2(salesReportRows.reduce((a, r) => a + r.amount, 0));
+  return `
+    <h3>Sales Report</h3>
+    <p><strong>Date:</strong> ${esc(date)} &nbsp; <strong>Showrooms:</strong> ${salesReportRows.length}</p>
+    ${table(rows, ['SL No.', 'Showroom', 'Invoices', 'Pcs sold', 'Amount'])}
+    <p><strong>Total:</strong> ${totalPcs} pcs &nbsp; <strong>Total amount:</strong> ${money(totalAmt)}</p>
+    <p class="small">Retail sales per showroom for this day. Deliveries from the warehouse are not counted here.</p>`;
 }
 // Daily Sales Report — one row per invoice for the shown day: invoice +
 // memo, customer, items, qty, amount, paid, due, payment method. The
@@ -3527,6 +3597,9 @@ function renderReport(){
   if(stockBox) stockBox.innerHTML = stockReportHtml();
   const purBox = document.getElementById('dailyPurchaseWrap');
   if(purBox) purBox.innerHTML = purchaseReportHtml();
+  const salesBox = document.getElementById('dailySalesWrap');
+  if(salesBox) salesBox.innerHTML = salesReportHtml();
+  if(reportTab === 'sales' && repDateVal() !== salesReportKey) loadSalesReport(repDateVal());
   setReportTab(reportTab);
 }
 // Recompute Total / Net / Closing live while the cash inputs are edited
@@ -3588,6 +3661,7 @@ document.getElementById('repTabReport').addEventListener('click', () => setRepor
 document.getElementById('repTabSheet').addEventListener('click', () => setReportTab('sheet'));
 document.getElementById('repTabStock').addEventListener('click', () => setReportTab('stock'));
 document.getElementById('repTabPurchase').addEventListener('click', () => setReportTab('purchase'));
+document.getElementById('repTabSales').addEventListener('click', () => setReportTab('sales'));
 document.getElementById('repToday').addEventListener('click', () => { const el = repDateEl(); if(el){ el.value = today(); renderReport(); } });
 repDateEl().addEventListener('change', () => renderReport());
 
