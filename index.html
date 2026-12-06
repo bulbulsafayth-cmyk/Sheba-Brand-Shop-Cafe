@@ -333,7 +333,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.17</p>
+  <p>Mobile Showroom Management · Version 1.18</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -517,6 +517,11 @@ td{font-variant-numeric:tabular-nums}
         <input name="customer" placeholder="👤 Customer name (optional)">
         <input name="phone" type="tel" placeholder="📞 Phone number (optional)">
        </div>
+       <div class="adminOnly" style="margin-top:10px">
+        <label class="lbl">Sell to a showroom (Admin only, optional)</label>
+        <select name="showroom" id="saleShowroom"><option value="">— Walk-in customer —</option></select>
+        <div class="small">If a showroom is chosen, the sale is recorded with that showroom as the customer, and its manager must Receive the delivery on login before they can use the app. Stock and purchase history are created when they Receive.</div>
+       </div>
        <label class="lbl">Payment method</label>
        <div class="chips" id="payChips">
         <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="bKash">📱 bKash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Other">⋯ Other</button>
@@ -546,6 +551,10 @@ td{font-variant-numeric:tabular-nums}
    <input id="salesFilter" placeholder="Search by product / IMEI / customer / phone" style="width:100%;max-width:380px;margin-bottom:12px">
    <div id="historyNote" class="small" style="margin-bottom:10px"></div>
    <div id="salesTable"></div>
+  </div>
+  <div class="panel adminOnly">
+   <h2>Pending showroom deliveries (sent, not yet received)</h2>
+   <div id="pendingDeliveries"></div>
   </div>
  </section>
 
@@ -665,9 +674,22 @@ td{font-variant-numeric:tabular-nums}
  </div>
 </div>
 
+<!-- SHOWROOM DELIVERY RECEIPT MODAL (blocking) -->
+<div id="receiptModal" class="modal-overlay hidden" style="z-index:300">
+ <div class="modal" style="max-width:640px">
+  <h3>📦 Showroom delivery eseche</h3>
+  <p id="receiptIntro"></p>
+  <div id="receiptList"></div>
+  <div class="modal-actions">
+   <button type="button" class="secondary" id="receiptLogoutBtn">Logout</button>
+  </div>
+  <p class="small">Receive na kora porjonto software-er onno kono kaj kora jabe na. Delivery-te kono problem thakle Logout kore Admin-ke janaben.</p>
+ </div>
+</div>
+
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.17 · Multi-User · Invoice · Transfer</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.18 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -841,7 +863,7 @@ async function fetchAll(build){
   return all;
 }
 
-let state = { branches: [], products: [], sales: [], purchases: [], salePayments: [], transfers: [], totals: null, dues: [] };
+let state = { branches: [], products: [], sales: [], purchases: [], salePayments: [], transfers: [], receipts: [], totals: null, dues: [] };
 let cart = [];
 let historyAll = false;
 let currentUser = null;
@@ -868,7 +890,7 @@ const userBadge = document.getElementById('userBadge');
 
 function showLoggedOut(message){
   currentUser = null;
-  state = { branches: [], products: [], sales: [], purchases: [], salePayments: [], transfers: [], totals: null, dues: [] };
+  state = { branches: [], products: [], sales: [], purchases: [], salePayments: [], transfers: [], receipts: [], totals: null, dues: [] };
   cart = []; historyAll = false;
   branchRows = [];
   document.getElementById('branch').innerHTML = '';
@@ -877,6 +899,7 @@ function showLoggedOut(message){
   logoutBtn.classList.add('hidden');
   userBadge.classList.add('hidden');
   userBadge.textContent = '';
+  document.getElementById('receiptModal').classList.add('hidden');
   if(message !== undefined) authStatus.textContent = message;
 }
 
@@ -1051,6 +1074,7 @@ window.loadFullHistory = async () => { historyAll = true; await loadProductsOnli
 async function loadTransactionsOnline(br, seq){
   const cut = historyCutoff();
   const win = q => cut ? q.gte('created_at', cut) : q;
+  state.receipts = []; // cleared until the receipts query below returns
 
   // If one table fails, the others can still be shown (allSettled)
   const jobs = await Promise.allSettled([
@@ -1070,13 +1094,22 @@ async function loadTransactionsOnline(br, seq){
     fetchAll(() => win(sb.from('invoices')
       .select('id,invoice_no')
       .eq('branch_id', br.id)).order('created_at', { ascending: false }).order('id', { ascending: true })),
+    // Pending showroom deliveries: no 90-day cutoff — an unreceived delivery must block until received.
+    fetchAll(() => sb.from('showroom_receipts')
+      .select('id,delivery_id,from_branch_id,to_branch_id,product_name,brand,category,variant,color,imei,quantity,unit_price,sale_price,total,invoice_id,created_at,received_at,received_by')
+      .or('to_branch_id.eq.' + br.id + ',from_branch_id.eq.' + br.id)
+      .is('received_at', null)
+      .order('created_at', { ascending: false }).order('id', { ascending: true })),
     rpcData('branch_totals', { p_branch_id: br.id }),
     rpcData('due_bills', { p_branch_id: br.id })
   ]);
   if(seq !== loadSeq) return;
 
   const val = i => jobs[i].status === 'fulfilled' ? jobs[i].value : null;
-  const failed = jobs.filter(j => j.status === 'rejected');
+  // The receipts table may not exist yet (Supabase SQL not run) — that must not
+  // block the rest of the data, so its failure stays quiet (console only).
+  const failed = jobs.filter((j, i) => j.status === 'rejected' && i !== 5);
+  if(jobs[5].status === 'rejected') console.warn('Showroom receipts not available (run the v1.18 Supabase SQL):', jobs[5].reason);
   if(failed.length){
     const r = failed[0].reason;
     document.getElementById('connectionStatus').textContent =
@@ -1084,9 +1117,9 @@ async function loadTransactionsOnline(br, seq){
       ' — check whether the latest Supabase upgrade SQL has been run.';
   }
 
-  const sData = val(0) || [], pData = val(1) || [], payData = val(2) || [], trData = val(3) || [], invData = val(4) || [];
-  state.totals = val(5);
-  state.dues = (val(6) || []).map(x => ({
+  const sData = val(0) || [], pData = val(1) || [], payData = val(2) || [], trData = val(3) || [], invData = val(4) || [], rcData = val(5) || [];
+  state.totals = val(6);
+  state.dues = (val(7) || []).map(x => ({
     key: x.bill_key, invoiceId: x.inv_id || null, saleId: x.sale_id || null, invoiceNo: x.inv_no || null,
     customer: x.cust_name || '', phone: x.cust_phone || '', date: dateOf(x.bill_date),
     total: Number(x.total_amount), paid: Number(x.paid_amount), due: Number(x.due_amount), items: x.items_text || ''
@@ -1141,7 +1174,18 @@ async function loadTransactionsOnline(br, seq){
     imei: x.imei || '', qty: Number(x.quantity), note: x.note || '', date: dateOf(x.created_at)
   }));
 
+  state.receipts = rcData.map(x => ({
+    id: x.id, deliveryId: x.delivery_id, from: x.from_branch_id, to: x.to_branch_id,
+    name: x.product_name, brand: x.brand || '', category: x.category || 'Mobile',
+    variant: x.variant || '', color: x.color || '', imei: x.imei || '',
+    qty: Number(x.quantity), unitPrice: Number(x.unit_price || 0), salePrice: Number(x.sale_price || 0),
+    total: Number(x.total || 0), invoiceId: x.invoice_id || null,
+    date: dateOf(x.created_at), createdAt: x.created_at
+  }));
+
   render();
+  checkPendingReceipts();
+  renderPendingDeliveries();
 }
 
 // ========== RENDER ==========
@@ -1299,6 +1343,20 @@ function updateSelects(){
     ? ps.map(p => `<option value="${esc(p.id)}">${esc(productLabel(p))} (Stock: ${p.qty})</option>`).join('')
     : '<option value="">Add a product first</option>';
   if(ps.some(p => p.id === oldP)) pEl.value = oldP;
+
+  // Sell-to-showroom select (Admin only): all branches except the current one.
+  const shEl = document.getElementById('saleShowroom');
+  if(shEl){
+    if(!isAdmin()){
+      shEl.innerHTML = '<option value="">— Walk-in customer —</option>';
+    } else {
+      const cur = currentBranchRow();
+      const oldSh = shEl.value;
+      shEl.innerHTML = '<option value="">— Walk-in customer —</option>' + branchRows.filter(b => !cur || b.id !== cur.id)
+        .map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+      if(Array.from(shEl.options).some(o => o.value === oldSh)) shEl.value = oldSh;
+    }
+  }
 
   syncSaleQty();
   updateSalePreview();
@@ -1977,6 +2035,44 @@ document.getElementById('saleProduct').addEventListener('change', syncSaleQty);
 document.getElementById('saleSearch').addEventListener('input', updateSelects);
 document.getElementById('salesFilter').addEventListener('input', () => { salesLimit = 100; renderSales(); });
 
+// Sell to showroom: choosing a showroom fills the customer name with the branch name.
+document.getElementById('saleShowroom').addEventListener('change', e => {
+  const cust = document.querySelector('#saleForm input[name="customer"]');
+  if(!cust) return;
+  const toId = e.currentTarget.value;
+  if(toId){
+    cust.value = branchName(toId);
+    cust.readOnly = true;
+  } else {
+    cust.value = '';
+    cust.readOnly = false;
+  }
+});
+
+// After a sale to a showroom, create one pending receipt row per product line.
+// Never throws: a failure is reported to the Admin and the sale still stands.
+async function createShowroomReceipts(toBranchId, fromBranchId, invId, lines){
+  const deliveryId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'd-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+  const rows = [];
+  for(const c of lines){
+    const p = productById(c.productId);
+    if(!p) continue;
+    const lineTotal = r2(p.price * c.qty - c.discount);
+    rows.push({
+      delivery_id: deliveryId, from_branch_id: fromBranchId, to_branch_id: toBranchId,
+      product_name: p.name, brand: p.brand || '', category: p.category || 'Mobile',
+      variant: p.variant || '', color: p.color || '', imei: p.imei || '',
+      quantity: c.qty, unit_price: r2(lineTotal / c.qty), sale_price: p.price,
+      total: lineTotal, invoice_id: invId || null
+    });
+  }
+  if(!rows.length) return;
+  const { error } = await sb.from('showroom_receipts').insert(rows);
+  if(error){
+    alert('Sale saved, KINTU showroom receipt toiri hoyni: ' + (error.message || '') + ' — Supabase SQL (showroom_receipts table) run kora hoyeche kina check koro. Manager notification pabe na.');
+  }
+}
+
 document.getElementById('saleForm').addEventListener('submit', async e => {
   e.preventDefault();
   const form = e.currentTarget;
@@ -1995,7 +2091,8 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   const paidRaw = String(f.get('paid') || '').trim();
   const paid = paidRaw === '' ? t.total : parseNum(paidRaw);
   if(!Number.isFinite(paid) || paid < 0 || paid > t.total){ alert('Paid amount must be between 0 and ' + money(t.total) + '.'); return; }
-  const customer = String(f.get('customer') || '').trim();
+  const toShowroomId = isAdmin() ? String(f.get('showroom') || '') : '';
+  const customer = toShowroomId ? branchName(toShowroomId) : String(f.get('customer') || '').trim();
   if(paid < t.total && !customer){ alert('Enter the customer name to sell on credit.'); return; }
 
   const btn = form.querySelector('button[type=submit]');
@@ -2009,6 +2106,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
       p_customer_name: customer || null,
       p_customer_phone: String(f.get('phone') || '').trim() || null
     });
+    if(toShowroomId) await createShowroomReceipts(toShowroomId, br.id, invId, cart);
     form.reset();
     cart = [];
     document.getElementById('saleSearch').value = '';
@@ -2243,6 +2341,130 @@ document.getElementById('transferForm').addEventListener('submit', async e => {
   } catch(err){ alert('Transfer failed: ' + (err.message || '')); }
   finally { btn.disabled = false; }
 });
+
+// ========== SHOWROOM DELIVERIES ==========
+// When Admin sells to a showroom, the manager of that branch sees a blocking
+// notification on login and must Receive the delivery. Receive adds the stock
+// (via the proven record_purchase RPC) and creates the purchase history.
+function pendingReceiptsForMe(){
+  if(!currentUser || isAdmin()) return [];
+  const br = currentBranchRow();
+  if(!br) return [];
+  return state.receipts.filter(r => r.to === br.id);
+}
+
+function checkPendingReceipts(){
+  const modal = document.getElementById('receiptModal');
+  if(!modal) return;
+  const list = pendingReceiptsForMe();
+  if(!list.length){ modal.classList.add('hidden'); return; }
+  const groups = new Map();
+  list.forEach(r => { if(!groups.has(r.deliveryId)) groups.set(r.deliveryId, []); groups.get(r.deliveryId).push(r); });
+  document.getElementById('receiptIntro').textContent = 'Tomar branch-er jonno product sale kora hoyeche. Prottekta delivery check kore Receive koro — Receive na kora porjonto software-er onno kono kaj kora jabe na.';
+  document.getElementById('receiptList').innerHTML = Array.from(groups.entries()).map(([did, rows]) => {
+    const from = branchName(rows[0].from);
+    const total = r2(rows.reduce((a, r) => a + r.total, 0));
+    const itemRows = rows.map(r => `<tr><td>${nm(r.name)}${r.variant ? ' ' + esc(r.variant) : ''}${r.color ? ' ' + esc(r.color) : ''}${r.imei ? '<div class="small">IMEI: ' + esc(r.imei) + '</div>' : ''}</td><td>${r.qty}</td><td>${money(r.unitPrice)}</td><td>${money(r.total)}</td></tr>`).join('');
+    return `<div class="panel" style="margin:10px 0"><b>${esc(from)} theke delivery</b> · ${esc(rows[0].date)}<br>` +
+      `<table class="bulk-table"><thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Total</th></tr></thead><tbody>${itemRows}</tbody></table>` +
+      `<div style="text-align:right;margin-top:8px"><b>Total: ${money(total)}</b></div>` +
+      `<div class="modal-actions"><button type="button" class="success" onclick="receiveDelivery('${esc(did)}', this)">✓ Check korechi — Receive korlam</button></div></div>`;
+  }).join('');
+  modal.classList.remove('hidden');
+}
+
+document.getElementById('receiptLogoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); });
+
+// Make sure the product for one receipt row exists in the destination branch
+// and return its id. IMEI phones move their existing row to this branch;
+// other products are matched by name+brand+varient+color or created fresh.
+async function ensureDeliveryProduct(row, br){
+  if(row.imei){
+    const { data: found, error: fErr } = await sb.from('products').select('id,branch_id,quantity').eq('imei', row.imei).maybeSingle();
+    if(fErr) throw fErr;
+    if(found){
+      if(found.branch_id !== br.id){
+        const { error } = await sb.from('products').update({ branch_id: br.id, purchase_price: row.unitPrice, selling_price: row.salePrice, quantity: 0 }).eq('id', found.id);
+        if(error) throw error;
+      }
+      return found.id;
+    }
+    const { data: ins, error } = await sb.from('products').insert([{ branch_id: br.id, name: row.name, brand: row.brand || '', category: row.category || 'Mobile', variant: row.variant || '', color: row.color || '', imei: row.imei, purchase_price: row.unitPrice, selling_price: row.salePrice, quantity: 0 }]).select('id').single();
+    if(error) throw new Error(friendlyError(error));
+    state.products.push({ id: ins.id, branch: br.name, branch_id: br.id, name: row.name, brand: row.brand || '', category: row.category || 'Mobile', imei: row.imei, variant: row.variant || '', color: row.color || '', cost: row.unitPrice, price: row.salePrice, qty: 0 });
+    return ins.id;
+  }
+  const ex = state.products.find(p => !p.imei && p.name === row.name && (p.brand || '') === (row.brand || '') && (p.variant || '') === (row.variant || '') && (p.color || '') === (row.color || ''));
+  if(ex) return ex.id;
+  const { data: ins, error } = await sb.from('products').insert([{ branch_id: br.id, name: row.name, brand: row.brand || '', category: row.category || 'Mobile', variant: row.variant || '', color: row.color || '', imei: '', purchase_price: row.unitPrice, selling_price: row.salePrice, quantity: 0 }]).select('id').single();
+  if(error) throw new Error(friendlyError(error));
+  state.products.push({ id: ins.id, branch: br.name, branch_id: br.id, name: row.name, brand: row.brand || '', category: row.category || 'Mobile', imei: '', variant: row.variant || '', color: row.color || '', cost: row.unitPrice, price: row.salePrice, qty: 0 });
+  return ins.id;
+}
+
+window.receiveDelivery = async (deliveryId, btn) => {
+  const rows = state.receipts.filter(r => r.deliveryId === deliveryId);
+  if(!rows.length) return;
+  const br = currentBranchRow();
+  if(!br){ alert('Branch ID not found.'); return; }
+  if(btn) btn.disabled = true;
+  const fromName = branchName(rows[0].from);
+  const me = (currentUser && (currentUser.full_name || currentUser.email)) || '';
+  try {
+    for(const row of rows){
+      // Claim this row first (only unreceived rows can be claimed), so a retry
+      // or a second session never processes the same row twice.
+      const now = new Date().toISOString();
+      const { data: claimed, error: cErr } = await sb.from('showroom_receipts')
+        .update({ received_at: now, received_by: me }).eq('id', row.id).is('received_at', null).select('id');
+      if(cErr) throw cErr;
+      if(!claimed || !claimed.length) continue; // already received elsewhere
+      try {
+        const pid = await ensureDeliveryProduct(row, br);
+        await rpcData('record_purchase', { p_branch_id: br.id, p_product_id: pid, p_quantity: row.qty, p_unit_cost: row.unitPrice, p_supplier_name: fromName });
+      } catch(err){
+        // Roll the claim back so the row shows up again and can be retried.
+        await sb.from('showroom_receipts').update({ received_at: null, received_by: null }).eq('id', row.id);
+        throw err;
+      }
+    }
+    await loadProductsOnline();
+    alert('Delivery received — stock a product dhukeche, ar purchase history toiri hoyeche.');
+  } catch(err){
+    alert('Receive kora jayni: ' + (err.message || '') + ' — pore abar try koro, ba Admin-ke janau.');
+    await loadProductsOnline();
+  } finally { if(btn) btn.disabled = false; }
+};
+
+// Admin: deliveries sent from this branch that are still unreceived, with Cancel.
+function renderPendingDeliveries(){
+  const box = document.getElementById('pendingDeliveries');
+  if(!box) return;
+  if(!isAdmin()){ box.innerHTML = ''; return; }
+  const br = currentBranchRow();
+  if(!br){ box.innerHTML = ''; return; }
+  const sent = state.receipts.filter(r => r.from === br.id);
+  if(!sent.length){ box.innerHTML = '<div class="empty">No pending deliveries from this branch.</div>'; return; }
+  const groups = new Map();
+  sent.forEach(r => { if(!groups.has(r.deliveryId)) groups.set(r.deliveryId, []); groups.get(r.deliveryId).push(r); });
+  box.innerHTML = Array.from(groups.entries()).map(([did, rows]) => {
+    const total = r2(rows.reduce((a, r) => a + r.total, 0));
+    const items = rows.map(r => `${esc(r.name)}${r.variant ? ' ' + esc(r.variant) : ''}${r.color ? ' ' + esc(r.color) : ''} × ${r.qty}`).join(', ');
+    return `<div class="panel" style="margin:10px 0"><b>To: ${esc(branchName(rows[0].to))}</b> · ${esc(rows[0].date)} · <b>${money(total)}</b><br><span class="small">${items}</span><div class="modal-actions"><button type="button" class="danger sm" onclick="cancelDelivery('${esc(did)}', this)">Cancel delivery</button></div></div>`;
+  }).join('');
+}
+
+window.cancelDelivery = async (deliveryId, btn) => {
+  if(!isAdmin()){ alert('Only Admin can cancel deliveries.'); return; }
+  if(!confirm('Ei delivery ta cancel korbe? Showroom manager ar notification pabe na. Sale-ta normal sale hishebe thakbe.')) return;
+  if(btn) btn.disabled = true;
+  try {
+    const { error } = await sb.from('showroom_receipts').delete().eq('delivery_id', deliveryId).is('received_at', null);
+    if(error) throw error;
+    await loadProductsOnline();
+  } catch(err){ alert('Cancel kora jayni: ' + (err.message || '')); }
+  finally { if(btn) btn.disabled = false; }
+};
 
 // ========== REPORTS ==========
 function setRange(kind){
