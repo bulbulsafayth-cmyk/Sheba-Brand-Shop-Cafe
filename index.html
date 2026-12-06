@@ -367,7 +367,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.27</p>
+  <p>Mobile Showroom Management · Version 1.28</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -719,7 +719,7 @@ td{font-variant-numeric:tabular-nums}
    </div>
   </div>
   <div class="panel adminOnly">
-   <h2>Pending showroom deliveries (sent, not yet received)</h2>
+   <h2>Showroom deliveries (sent by this branch)</h2>
    <div id="pendingDeliveries"></div>
   </div>
  </section>
@@ -816,7 +816,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.27 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.28 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1222,11 +1222,11 @@ async function loadTransactionsOnline(br, seq){
     fetchAll(() => win(sb.from('invoices')
       .select('id,invoice_no')
       .eq('branch_id', br.id)).order('created_at', { ascending: false }).order('id', { ascending: true })),
-    // Pending showroom deliveries: no 90-day cutoff — an unreceived delivery must block until received.
+    // Showroom deliveries: no 90-day cutoff — an unreceived delivery must
+    // block until received, and a received one stays undoable, so both load.
     fetchAll(() => sb.from('showroom_receipts')
       .select('id,delivery_id,from_branch_id,to_branch_id,product_name,brand,category,variant,color,imei,quantity,unit_price,sale_price,total,invoice_id,created_at,received_at,received_by')
       .or('to_branch_id.eq.' + br.id + ',from_branch_id.eq.' + br.id)
-      .is('received_at', null)
       .order('created_at', { ascending: false }).order('id', { ascending: true })),
     rpcData('branch_totals', { p_branch_id: br.id }),
     rpcData('due_bills', { p_branch_id: br.id })
@@ -1308,7 +1308,9 @@ async function loadTransactionsOnline(br, seq){
     variant: x.variant || '', color: x.color || '', imei: x.imei || '',
     qty: Number(x.quantity), unitPrice: Number(x.unit_price || 0), salePrice: Number(x.sale_price || 0),
     total: Number(x.total || 0), invoiceId: x.invoice_id || null,
-    date: dateOf(x.created_at), createdAt: x.created_at
+    date: dateOf(x.created_at), createdAt: x.created_at,
+    receivedAt: x.received_at || null, receivedBy: x.received_by || '',
+    receivedDate: x.received_at ? dateOf(x.received_at) : ''
   }));
 
   render();
@@ -2490,7 +2492,7 @@ function pendingReceiptsForMe(){
   if(!currentUser || isAdmin()) return [];
   const br = currentBranchRow();
   if(!br) return [];
-  return state.receipts.filter(r => r.to === br.id);
+  return state.receipts.filter(r => r.to === br.id && !r.receivedAt);
 }
 
 function checkPendingReceipts(){
@@ -2580,7 +2582,8 @@ window.receiveDelivery = async (deliveryId, btn) => {
   } finally { if(btn) btn.disabled = false; }
 };
 
-// Admin: deliveries sent from this branch that are still unreceived, with Cancel.
+// Admin: deliveries sent from this branch — pending ones with Cancel,
+// received ones with Undo (which reverses the sale and the showroom stock).
 function renderPendingDeliveries(){
   const box = document.getElementById('pendingDeliveries');
   if(!box) return;
@@ -2588,14 +2591,26 @@ function renderPendingDeliveries(){
   const br = currentBranchRow();
   if(!br){ box.innerHTML = ''; return; }
   const sent = state.receipts.filter(r => r.from === br.id);
-  if(!sent.length){ box.innerHTML = '<div class="empty">No pending deliveries from this branch.</div>'; return; }
-  const groups = new Map();
-  sent.forEach(r => { if(!groups.has(r.deliveryId)) groups.set(r.deliveryId, []); groups.get(r.deliveryId).push(r); });
-  box.innerHTML = Array.from(groups.entries()).map(([did, rows]) => {
+  const group = list => {
+    const m = new Map();
+    list.forEach(r => { if(!m.has(r.deliveryId)) m.set(r.deliveryId, []); m.get(r.deliveryId).push(r); });
+    return Array.from(m.entries());
+  };
+  const renderGroup = ([did, rows], received) => {
     const total = r2(rows.reduce((a, r) => a + r.total, 0));
     const items = rows.map(r => `${esc(r.name)}${r.variant ? ' ' + esc(r.variant) : ''}${r.color ? ' ' + esc(r.color) : ''} × ${r.qty}`).join(', ');
-    return `<div class="panel" style="margin:10px 0"><b>To: ${esc(branchName(rows[0].to))}</b> · ${esc(rows[0].date)} · <b>${money(total)}</b><br><span class="small">${items}</span><div class="modal-actions"><button type="button" class="danger sm" onclick="cancelDelivery('${esc(did)}', this)">Cancel delivery</button></div></div>`;
-  }).join('');
+    const sub = received ? `<br><span class="small">Received ${esc(rows[0].receivedDate || '')}${rows[0].receivedBy ? ' by ' + esc(rows[0].receivedBy) : ''}</span>` : '';
+    const btn = received
+      ? `<button type="button" class="danger sm" onclick="undoDelivery('${esc(did)}', this)">Undo delivery</button>`
+      : `<button type="button" class="danger sm" onclick="cancelDelivery('${esc(did)}', this)">Cancel delivery</button>`;
+    return `<div class="panel" style="margin:10px 0"><b>To: ${esc(branchName(rows[0].to))}</b> · ${esc(rows[0].date)} · <b>${money(total)}</b><br><span class="small">${items}</span>${sub}<div class="modal-actions">${btn}</div></div>`;
+  };
+  const pending = group(sent.filter(r => !r.receivedAt));
+  const received = group(sent.filter(r => r.receivedAt));
+  if(!pending.length && !received.length){ box.innerHTML = '<div class="empty">No deliveries from this branch yet.</div>'; return; }
+  box.innerHTML =
+    pending.map(g => renderGroup(g, false)).join('') +
+    (received.length ? '<div class="small" style="margin:14px 0 4px"><b>Received deliveries</b> — Undo voids the sale and takes the stock out of the showroom.</div>' + received.map(g => renderGroup(g, true)).join('') : '');
 }
 
 window.cancelDelivery = async (deliveryId, btn) => {
@@ -2608,6 +2623,102 @@ window.cancelDelivery = async (deliveryId, btn) => {
     await loadProductsOnline();
   } catch(err){ alert('Cancel kora jayni: ' + (err.message || '')); }
   finally { if(btn) btn.disabled = false; }
+};
+
+// Admin: undo a RECEIVED delivery. Reverses everything Receive did — the
+// showroom purchase is voided (the stock comes out of the showroom), the
+// original sale is voided (stock back here, due cancelled), an IMEI phone
+// moves back to this branch, and the receipt rows are deleted. Blocked if
+// the showroom already sold any of the delivered stock, if the purchase
+// record cannot be found, or if any due was collected on the sale. Each
+// step is skipped when it is already done, so a failed undo can be retried.
+window.undoDelivery = async (deliveryId, btn) => {
+  if(!isAdmin()){ alert('Only Admin can undo deliveries.'); return; }
+  const rows = state.receipts.filter(r => r.deliveryId === deliveryId && r.receivedAt);
+  if(!rows.length){ alert('This delivery is not received (nothing to undo).'); return; }
+  const br = currentBranchRow();
+  if(!br){ alert('Branch ID not found.'); return; }
+  const toId = rows[0].to;
+  const toName = branchName(toId);
+  const fromName = branchName(rows[0].from);
+  const total = r2(rows.reduce((a, r) => a + r.total, 0));
+  const items = rows.map(r => `${r.name}${r.variant ? ' ' + r.variant : ''}${r.color ? ' ' + r.color : ''} × ${r.qty}`).join(', ');
+  if(!confirm(`Undo this delivery?\n\nTo: ${toName} · ${rows[0].date} · ${money(total)}\n${items}\n\nThe sale will be voided, the stock will come out of the showroom, and the delivery will be removed. This cannot be undone.`)) return;
+  if(btn) btn.disabled = true;
+  const done = [];
+  try {
+    // ---- Safety checks first: resolve everything before changing anything. ----
+    const plan = [];
+    for(const row of rows){
+      // Destination product + its current stock in the showroom.
+      let pid = null, curQty = null;
+      if(row.imei){
+        const { data: found, error: fErr } = await sb.from('products').select('id,branch_id,quantity').eq('imei', row.imei).maybeSingle();
+        if(fErr) throw fErr;
+        if(!found) throw new Error('Product not found in the showroom: ' + row.name + ' (IMEI ' + row.imei + ')');
+        if(found.branch_id !== toId) throw new Error('The phone ' + row.name + ' is no longer in ' + toName + '.');
+        pid = found.id; curQty = Number(found.quantity || 0);
+      } else {
+        const { data: list, error: fErr } = await sb.from('products').select('id,branch_id,quantity').eq('branch_id', toId).eq('name', row.name).eq('brand', row.brand || '').eq('variant', row.variant || '').eq('color', row.color || '');
+        if(fErr) throw fErr;
+        const found = (list || [])[0];
+        if(!found) throw new Error('Product not found in the showroom: ' + row.name);
+        pid = found.id; curQty = Number(found.quantity || 0);
+      }
+      if(curQty < row.qty) throw new Error(row.name + ': showroom stock is ' + curQty + ', but the delivery was ' + row.qty + ' — some of it has already been sold, so Undo is blocked.');
+      // The purchase Receive created: same product + supplier + qty + cost,
+      // created just after the Receive moment (latest match wins).
+      const { data: plist, error: pErr } = await sb.from('purchases').select('id,product_id,quantity,unit_cost,supplier_name,created_at,voided').eq('branch_id', toId).eq('product_id', pid).eq('supplier_name', fromName);
+      if(pErr) throw pErr;
+      const recvAt = new Date(row.receivedAt).getTime();
+      const match = (plist || []).filter(p => Number(p.quantity) === row.qty && Number(p.unit_cost) === Number(row.unitPrice) && new Date(p.created_at).getTime() >= recvAt - 5*60*1000 && new Date(p.created_at).getTime() <= recvAt + 30*60*1000).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+      if(!match) throw new Error('Purchase record not found for ' + row.name + ' in ' + toName + ' — Undo is blocked.');
+      plan.push({ row, pid, purchase: match });
+    }
+    // The original sale (by invoice) + whether any due was collected on it.
+    const invId = rows[0].invoiceId;
+    let saleLines = [];
+    if(invId){
+      const { data: sdata, error: sErr } = await sb.from('sales').select('id,invoice_id,voided').eq('invoice_id', invId);
+      if(sErr) throw sErr;
+      saleLines = (sdata || []).filter(s => !s.voided);
+      if(saleLines.length){
+        const { data: payData, error: payErr } = await sb.from('sale_payments').select('id,sale_id,amount').eq('branch_id', br.id).gte('created_at', rows[0].createdAt);
+        if(payErr) throw payErr;
+        const saleIds = new Set(saleLines.map(s => s.id));
+        if((payData || []).some(p => saleIds.has(p.sale_id))) throw new Error('Some due was already collected on this delivery, so Undo is blocked.');
+      }
+    }
+    // ---- Execute: sale first, then purchase, then IMEI move-back, then receipts. ----
+    for(const l of saleLines){
+      await rpcData('void_sale', { p_sale_id: l.id, p_reason: 'Delivery undone' });
+    }
+    if(saleLines.length) done.push('sale voided');
+    for(const p of plan){
+      if(!p.purchase.voided){
+        await rpcData('void_purchase', { p_purchase_id: p.purchase.id, p_reason: 'Delivery undone' });
+      }
+    }
+    done.push('showroom purchase voided');
+    for(const p of plan){
+      if(p.row.imei){
+        const { data: cur, error: cErr } = await sb.from('products').select('id,branch_id,quantity').eq('id', p.pid).maybeSingle();
+        if(cErr) throw cErr;
+        if(cur && cur.branch_id === toId && Number(cur.quantity || 0) === 0){
+          const { error } = await sb.from('products').update({ branch_id: br.id }).eq('id', p.pid);
+          if(error) throw error;
+        }
+      }
+    }
+    done.push('IMEI phones moved back');
+    const { error: dErr } = await sb.from('showroom_receipts').delete().eq('delivery_id', deliveryId);
+    if(dErr) throw dErr;
+    await loadProductsOnline();
+    alert('Delivery undone — the sale is voided, the stock is out of the showroom, and the delivery is removed.');
+  } catch(err){
+    alert('Could not undo the delivery' + (done.length ? ' (already done: ' + done.join(', ') + ')' : '') + ': ' + friendlyError(err) + ' — please tell Afra.');
+    await loadProductsOnline();
+  } finally { if(btn) btn.disabled = false; }
 };
 
 // ========== SELL TO SHOWROOM (Admin) ==========
