@@ -100,6 +100,8 @@ tr.voided td:last-child{text-decoration:none}
 .inv table{min-width:0;width:100%}.inv th,.inv td{padding:4px 2px;font-size:13px;border-bottom:1px dashed #999}
 .inv .r{text-align:right}.inv hr{border:none;border-top:1px dashed #000;margin:8px 0}
 .inv tr.voidrow td{text-decoration:line-through;color:#666}
+.inv.challan{max-width:640px}
+.inv.challan th,.inv.challan td{font-size:12px}
 .cart-wrap{margin:8px 0 12px;overflow-x:auto}
 .card .value.dueval{color:var(--red)}
 
@@ -367,7 +369,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.31</p>
+  <p>Mobile Showroom Management · Version 1.32</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -816,7 +818,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.31 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.32 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2619,10 +2621,11 @@ function renderPendingDeliveries(){
     const total = r2(rows.reduce((a, r) => a + r.total, 0));
     const items = rows.map(r => `${esc(r.name)}${r.variant ? ' ' + esc(r.variant) : ''}${r.color ? ' ' + esc(r.color) : ''} × ${r.qty}`).join(', ');
     const sub = received ? `<br><span class="small">Received ${esc(rows[0].receivedDate || '')}${rows[0].receivedBy ? ' by ' + esc(rows[0].receivedBy) : ''}</span>` : '';
+    const challanBtn = `<button type="button" class="secondary sm" onclick="printDeliveryChallan('${esc(did)}')">🖨️ Challan</button>`;
     const btn = received
       ? `<button type="button" class="danger sm" onclick="undoDelivery('${esc(did)}', this)">Undo delivery</button>`
       : `<button type="button" class="danger sm" onclick="cancelDelivery('${esc(did)}', this)">Cancel delivery</button>`;
-    return `<div class="panel" style="margin:10px 0"><b>To: ${esc(branchName(rows[0].to))}</b> · ${esc(rows[0].date)} · <b>${money(total)}</b><br><span class="small">${items}</span>${sub}<div class="modal-actions">${btn}</div></div>`;
+    return `<div class="panel" style="margin:10px 0"><b>To: ${esc(branchName(rows[0].to))}</b> · ${esc(rows[0].date)} · <b>${money(total)}</b><br><span class="small">${items}</span>${sub}<div class="modal-actions">${challanBtn} ${btn}</div></div>`;
   };
   const pending = group(sent.filter(r => !r.receivedAt));
   const received = group(sent.filter(r => r.receivedAt));
@@ -2631,6 +2634,64 @@ function renderPendingDeliveries(){
     pending.map(g => renderGroup(g, false)).join('') +
     (received.length ? '<div class="small" style="margin:14px 0 4px"><b>Received deliveries</b> — Undo voids the sale and takes the stock out of the showroom.</div>' + received.map(g => renderGroup(g, true)).join('') : '');
 }
+
+// Printable delivery challan — the physical document that travels with the
+// products to the showroom. The old "Print delivery note" button printed
+// the retail customer invoice (wrong for a delivery: "Thank you, visit
+// again", Payment: Cash). The challan is the delivery's own format:
+// Challan No. + date, From (warehouse) + To (showroom), items with IMEI,
+// total + due (all showroom sales go on credit), and signature lines for
+// the person who delivers and the showroom who receives.
+function deliveryChallanHtml(o){
+  const rows = o.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${nm(l.name)}${l.variant ? ' ' + esc(l.variant) : ''}${l.color ? ' ' + esc(l.color) : ''}${l.brand ? '<div class="small">' + esc(l.brand) + '</div>' : ''}</td><td>${esc(l.imei || '')}</td><td class="r">${l.qty}</td><td class="r">${money(l.price)}</td><td class="r">${money(r2(l.price * l.qty))}</td></tr>`).join('');
+  return `<div class="inv challan">
+   <h2>Sheba Brand Shop Cafe</h2>
+   <div class="c"><strong>Delivery Challan</strong></div>
+   <hr>
+   <div>Challan No: <strong>${esc(o.challanNo)}</strong></div>
+   <div>Date: ${esc(o.date)}</div>
+   <div>From: <strong>${nm(o.fromName)}</strong></div>
+   <div>To: <strong>${nm(o.toName)}</strong></div>
+   <hr>
+   <table><thead><tr><th>SL</th><th>Product</th><th>IMEI</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+   <table>
+    <tr><td>Total quantity</td><td class="r">${o.totalQty} pcs</td></tr>
+    <tr><td><strong>Total amount</strong></td><td class="r"><strong>${money(o.total)}</strong></td></tr>
+    <tr><td>Received now</td><td class="r">${money(0)}</td></tr>
+    <tr><td><strong>Due</strong></td><td class="r"><strong>${money(o.total)}</strong></td></tr>
+   </table>
+   <hr>
+   <div class="c" style="font-size:11px">Please check the items on delivery. Sign below after checking.</div>
+   <div style="display:flex;justify-content:space-between;margin-top:36px;font-size:13px">
+    <div>Delivered by<br><br>__________________</div>
+    <div>Received by<br><br>__________________</div>
+   </div>
+  </div>`;
+}
+function printChallanHtml(html){
+  const area = document.getElementById('invoiceArea');
+  if(!area){ alert('Print area not found.'); return; }
+  area.innerHTML = html;
+  document.body.classList.remove('print-report');
+  document.body.classList.add('print-invoice');
+  window.print();
+}
+window.printDeliveryChallan = deliveryId => {
+  if(!isAdmin()){ alert('Only Admin can print the delivery challan.'); return; }
+  const rows = (state.receipts || []).filter(r => r.deliveryId === deliveryId);
+  if(!rows.length){ alert('Delivery not found.'); return; }
+  const sale = (state.sales || []).find(x => x.invoiceId === rows[0].invoiceId);
+  const challanNo = sale && sale.invoiceNo ? invLabel(sale.invoiceNo, sale.invoiceId) : 'CH-' + String(deliveryId).slice(0, 8).toUpperCase();
+  printChallanHtml(deliveryChallanHtml({
+    fromName: branchName(rows[0].from),
+    toName: branchName(rows[0].to),
+    date: rows[0].date,
+    challanNo,
+    lines: rows.map(r => ({ name: r.name, brand: r.brand, variant: r.variant, color: r.color, imei: r.imei, qty: r.qty, price: r.salePrice })),
+    totalQty: rows.reduce((a, r) => a + r.qty, 0),
+    total: r2(rows.reduce((a, r) => a + r.total, 0)),
+  }));
+};
 
 window.cancelDelivery = async (deliveryId, btn) => {
   if(!isAdmin()){ alert('Only Admin can cancel deliveries.'); return; }
@@ -2783,6 +2844,7 @@ function syncSellBranchLock(tab){
 let sellLines = []; // {key, name, brand, variant, color, category, imei, salePrice, qty}
 let sellToId = '';
 let lastSellSaleId = null;
+let lastSellChallan = null; // data for the printable delivery challan
 
 const SELL_BRANDS = ['Vivo', 'Oppo', 'Realme', 'Honor', 'Samsung', 'Infinix'];
 function brandFromBranchName(name){
@@ -3060,6 +3122,15 @@ document.getElementById('sellSendBtn').addEventListener('click', async () => {
     await loadProductsOnline();
     const sale = state.sales.find(x => x.invoiceId === invId);
     lastSellSaleId = sale ? sale.id : null;
+    lastSellChallan = {
+      fromName: br.name,
+      toName: sentTo,
+      date: sellToday(),
+      challanNo: sale && sale.invoiceNo ? invLabel(sale.invoiceNo, sale.invoiceId) : 'CH-' + String(invId || '').slice(0, 8).toUpperCase(),
+      lines: sentLines.map(l => ({ name: l.name, brand: l.brand, variant: l.variant, color: l.color, imei: l.imei, qty: l.qty, price: l.salePrice })),
+      totalQty: sentLines.reduce((a, l) => a + l.qty, 0),
+      total: sentTotal,
+    };
     const rows = sentLines.map(l => `<tr><td>${nm(l.name)}${l.variant ? ' ' + esc(l.variant) : ''}${l.color ? ' ' + esc(l.color) : ''}${l.imei ? '<div class="small">IMEI: ' + esc(l.imei) + '</div>' : ''}<div class="small">${esc(l.brand || '')}</div></td><td>${l.qty}</td><td>${money(l.salePrice)}</td><td>${money(r2(l.salePrice * l.qty))}</td></tr>`).join('');
     document.getElementById('sellSuccessBody').innerHTML =
       `<div>To: <strong>${esc(sentTo)}</strong></div>`
@@ -3074,10 +3145,11 @@ document.getElementById('sellSendBtn').addEventListener('click', async () => {
 });
 
 document.getElementById('sellPrintBtn').addEventListener('click', () => {
-  if(lastSellSaleId) window.printInvoice(lastSellSaleId);
+  if(lastSellChallan) printChallanHtml(deliveryChallanHtml(lastSellChallan));
 });
 document.getElementById('sellNewBtn').addEventListener('click', () => {
   lastSellSaleId = null;
+  lastSellChallan = null;
   sellToId = '';
   sellLines = [];
   renderSellShowroom();
