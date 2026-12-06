@@ -433,7 +433,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.44</p>
+  <p>Mobile Showroom Management · Version 1.45</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -728,6 +728,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <span class="sell-step" id="sellStep1">1 · Select showroom</span>
     <span class="sell-step" id="sellStep2">2 · Add products</span>
     <span class="sell-step" id="sellStep3">3 · Confirm &amp; send</span>
+    <button type="button" class="secondary sm" id="sellPreviewBtn" style="margin-left:auto">👁️ Preview</button>
    </div>
    <label class="lbl">1. Which showroom are you giving the products to?</label>
    <div id="sellCards" class="sell-cards"></div>
@@ -886,9 +887,22 @@ body.dark #sellshowroom .empty{color:#c3cee6}
  </div>
 </div>
 
+<!-- SELL PREVIEW MODAL (before Confirm & send) -->
+<div id="sellPreviewModal" class="modal-overlay hidden" style="z-index:300">
+ <div class="modal" style="max-width:640px">
+  <h3>👁️ Delivery preview</h3>
+  <div id="sellPreviewBody"></div>
+  <div class="modal-actions">
+   <button type="button" class="secondary" id="sellPreviewCloseBtn">Back to edit</button>
+   <button type="button" class="success" id="sellPreviewSendBtn">✓ Confirm &amp; send</button>
+  </div>
+  <p class="small">Check everything before sending — the showroom manager must Receive this delivery on login.</p>
+ </div>
+</div>
+
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.44 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.45 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3048,7 +3062,31 @@ function renderSellLines(){
   }
   const sendBtn = document.getElementById('sellSendBtn');
   if(sendBtn) sendBtn.disabled = !sellToId || !sellLines.length;
+  const previewBtn = document.getElementById('sellPreviewBtn');
+  if(previewBtn) previewBtn.disabled = !sellToId || !sellLines.length;
   syncSellSteps();
+}
+// Delivery preview (before Confirm & send): the same delivery the Send
+// button would record — From/To/Date, the lines, totals and the full
+// due — in a modal, so Afia can check it once and either send it from
+// there or go back and edit. No Supabase call; built from sellLines.
+function sellPreviewHtml(){
+  const totalQty = sellLines.reduce((a, l) => a + l.qty, 0);
+  const total = r2(sellLines.reduce((a, l) => a + l.salePrice * l.qty, 0));
+  const rows = sellLines.map((l, i) => `<tr><td>${i + 1}</td><td>${nm(l.name)}${l.variant ? ' ' + esc(l.variant) : ''}${l.color ? ' ' + esc(l.color) : ''}${l.brand ? '<div class="small">' + esc(l.brand) + '</div>' : ''}${l.imei ? '<div class="small">IMEI: ' + esc(l.imei) + '</div>' : ''}</td><td>${l.qty}</td><td>${money(l.salePrice)}</td><td>${money(r2(l.salePrice * l.qty))}</td></tr>`);
+  return `<p><strong>From:</strong> ${esc((currentBranchRow() || {}).name || '—')} &nbsp; <strong>To:</strong> ${esc(branchName(sellToId))} &nbsp; <strong>Date:</strong> ${esc(sellToday())}</p>`
+    + table(rows, ['SL', 'Product', 'Qty', 'Unit Price', 'Amount'])
+    + `<p><strong>Total:</strong> ${totalQty} pcs &nbsp; <strong>Total amount:</strong> ${money(total)} &nbsp; <strong>Due:</strong> ${money(total)}</p>`
+    + `<p class="small">Everything goes on credit — the full amount will remain due from the showroom.</p>`;
+}
+function openSellPreview(){
+  if(!sellToId){ alert('Select a showroom first.'); return; }
+  if(!sellLines.length){ alert('Add at least one product.'); return; }
+  document.getElementById('sellPreviewBody').innerHTML = sellPreviewHtml();
+  document.getElementById('sellPreviewModal').classList.remove('hidden');
+}
+function closeSellPreview(){
+  document.getElementById('sellPreviewModal').classList.add('hidden');
 }
 window.sellLineStep = (i, d) => {
   const l = sellLines[i];
@@ -3176,6 +3214,15 @@ document.getElementById('sellScanBtn').addEventListener('click', async () => {
 document.getElementById('scanCancelBtn').addEventListener('click', async () => {
   await stopSellScan();
   document.getElementById('scanModal').classList.add('hidden');
+});
+
+document.getElementById('sellPreviewBtn').addEventListener('click', openSellPreview);
+document.getElementById('sellPreviewCloseBtn').addEventListener('click', closeSellPreview);
+document.getElementById('sellPreviewSendBtn').addEventListener('click', async () => {
+  // Send from the preview: close the modal, then run the same send the
+  // Confirm button runs (its guards still apply).
+  closeSellPreview();
+  await document.getElementById('sellSendBtn').click();
 });
 
 document.getElementById('sellSendBtn').addEventListener('click', async () => {
