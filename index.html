@@ -326,6 +326,7 @@ td{font-variant-numeric:tabular-nums}
 .sell-step{padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;color:#64748b;font-size:13px;font-weight:600}
 .sell-step.active{border-color:#2563eb;color:#2563eb;background:#eff6ff}
 .sell-step.done{border-color:#16a34a;color:#16a34a;background:#f0fdf4}
+.rep-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
 .sell-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:8px 0 4px}
 .sell-card{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;background:transparent}
 .sell-card.sel{border-color:#2563eb;box-shadow:0 0 0 2px #bfdbfe;background:#eff6ff}
@@ -410,7 +411,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.36</p>
+  <p>Mobile Showroom Management · Version 1.37</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -774,15 +775,20 @@ td{font-variant-numeric:tabular-nums}
  <!-- REPORTS -->
  <section id="reports" class="tabcontent hidden">
   <div class="panel">
-   <h2>Daily Account Status</h2>
+   <h2>Report</h2>
    <div class="rangebar no-print">
     <button class="secondary sm" id="repPrevDay">‹ Prev day</button>
     <label>Date <input type="date" id="repDate"></label>
     <button class="secondary sm" id="repNextDay">Next day ›</button>
     <button class="secondary sm" id="repToday">Today</button>
    </div>
-   <div id="reportSummary"></div>
-   <button id="printBtn" class="no-print">Print daily sheet</button>
+   <div class="no-print" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
+    <button class="secondary sm rep-tab active" id="repTabReport">Daily Sales Report</button>
+    <button class="secondary sm rep-tab" id="repTabSheet">Daily Sales Sheet</button>
+   </div>
+   <div id="dailyReportWrap"></div>
+   <div id="dailySheetWrap" class="hidden"><div id="reportSummary"></div></div>
+   <button id="printBtn" class="no-print">Print daily report</button>
   </div>
  </section>
  </div>
@@ -860,7 +866,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.36 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.37 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3281,6 +3287,58 @@ let dailyLoading = '';
 let dailyNote = '';
 let dailyMemo = {}; // invoiceId -> manual memo number (shown day only)
 let dailyDirty = false;
+let reportTab = 'report'; // 'report' = Daily Sales Report, 'sheet' = Daily Sales Sheet
+function timeStr(iso){
+  if(!iso) return '';
+  return new Date(iso).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
+}
+function setReportTab(t){
+  reportTab = t === 'sheet' ? 'sheet' : 'report';
+  const rep = document.getElementById('dailyReportWrap');
+  const sheet = document.getElementById('dailySheetWrap');
+  if(rep) rep.classList.toggle('hidden', reportTab !== 'report');
+  if(sheet) sheet.classList.toggle('hidden', reportTab !== 'sheet');
+  const bR = document.getElementById('repTabReport');
+  const bS = document.getElementById('repTabSheet');
+  if(bR) bR.classList.toggle('active', reportTab === 'report');
+  if(bS) bS.classList.toggle('active', reportTab === 'sheet');
+  const pb = document.getElementById('printBtn');
+  if(pb) pb.textContent = reportTab === 'report' ? 'Print daily report' : 'Print daily sheet';
+}
+// Daily Sales Report — one row per invoice for the shown day: invoice +
+// memo, customer, items, qty, amount, paid, due, payment method. The
+// sheet groups the same sales by model; this lists them by bill.
+function dailyReportHtml(sales){
+  const byInv = new Map();
+  for(const s of sales){
+    const k = s.invoiceId || ('line-' + s.id);
+    const g = byInv.get(k) || { invoiceId: s.invoiceId, invoiceNo: s.invoiceNo, createdAt: s.createdAt, customer: s.customer || '', payment: s.payment || '', lines: [], qty: 0, total: 0, paid: 0, due: 0 };
+    const lineDue = Number.isFinite(s.due) ? s.due : Math.max(0, r2(s.total - (s.paidInitial ?? s.total)));
+    const linePaid = r2(s.total - lineDue);
+    g.lines.push(s);
+    g.qty += s.qty; g.total = r2(g.total + s.total); g.paid = r2(g.paid + linePaid); g.due = r2(g.due + lineDue);
+    if(!g.createdAt || String(s.createdAt) < String(g.createdAt)) g.createdAt = s.createdAt;
+    byInv.set(k, g);
+  }
+  const groups = Array.from(byInv.values()).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  const rows = groups.map((g) => {
+    const inv = g.invoiceNo ? invLabel(g.invoiceNo, g.invoiceId) : (g.invoiceId ? 'INV-' + String(g.invoiceId).slice(0, 8).toUpperCase() : '—');
+    const memo = (g.invoiceId && dailyMemo[g.invoiceId]) || '';
+    const items = g.lines.map(l => nm(l.name + (l.variant ? ' ' + l.variant : '')) + ' ×' + l.qty).join(', ');
+    const time = g.createdAt ? `<div class="small">${esc(timeStr(g.createdAt))}</div>` : '';
+    return `<tr><td>${inv}${time}</td><td>${esc(memo)}</td><td>${nm(g.customer || 'Walk-in')}</td><td>${items}</td><td>${g.qty}</td><td>${money(g.total)}</td><td>${money(g.paid)}</td><td>${money(g.due)}</td><td>${nm(g.payment || '—')}</td></tr>`;
+  });
+  const totalQty = groups.reduce((a, g) => a + g.qty, 0);
+  const totalAmt = r2(groups.reduce((a, g) => a + g.total, 0));
+  const totalPaid = r2(groups.reduce((a, g) => a + g.paid, 0));
+  const totalDue = r2(groups.reduce((a, g) => a + g.due, 0));
+  return `
+    <h3>Daily Sales Report</h3>
+    <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(repDateVal())} &nbsp; <strong>Invoices:</strong> ${groups.length}</p>
+    ${table(rows, ['Invoice', 'Memo No.', 'Customer', 'Items', 'Qty', 'Amount', 'Paid', 'Due', 'Payment'])}
+    <p><strong>Total:</strong> ${money(totalAmt)} &nbsp; (${totalQty} pcs) &nbsp; <strong>Paid:</strong> ${money(totalPaid)} &nbsp; <strong>Due:</strong> ${money(totalDue)}</p>
+    <p class="small">Voided sales are not counted. One row per invoice — the Daily Sales Sheet groups the same sales by model.</p>`;
+}
 function repDateEl(){ return document.getElementById('repDate'); }
 function repDateVal(){
   const el = repDateEl();
@@ -3379,6 +3437,7 @@ function renderReport(){
     return `<tr><td>${i + 1}</td><td>${nm(r.brand || '')}</td><td>${nm(model)}</td><td>${nm(r.color || '')}</td><td>${r.qty}</td><td>${nm(branchName(r.from))}</td></tr>`;
   });
   box.innerHTML = `
+    <h3>Daily Account Status</h3>
     <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(date)}</p>
     <h3>Daily Sell's &amp; Receiving Status</h3>
     ${table(saleRows, ['SL No.', 'Particular', 'Memo No.', "Sell's Qty.", 'Amount'])}
@@ -3408,6 +3467,9 @@ function renderReport(){
     <div class="empty">No returns recorded for this day.</div>
     ${dailyNote ? `<p class="small">⚠️${esc(dailyNote.trim())}</p>` : ''}
     <p class="small">Voided sales are not counted. Memo numbers appear once the v1.31 SQL is run and new sales carry a memo number.</p>`;
+  const repBox = document.getElementById('dailyReportWrap');
+  if(repBox) repBox.innerHTML = dailyReportHtml(sales);
+  setReportTab(reportTab);
 }
 // Recompute Total / Net / Closing live while the cash inputs are edited
 // (no re-render, so the cursor stays in the field).
@@ -3464,6 +3526,8 @@ window.saveDailyCash = async () => {
 };
 document.getElementById('repPrevDay').addEventListener('click', () => shiftRepDate(-1));
 document.getElementById('repNextDay').addEventListener('click', () => shiftRepDate(1));
+document.getElementById('repTabReport').addEventListener('click', () => setReportTab('report'));
+document.getElementById('repTabSheet').addEventListener('click', () => setReportTab('sheet'));
 document.getElementById('repToday').addEventListener('click', () => { const el = repDateEl(); if(el){ el.value = today(); renderReport(); } });
 repDateEl().addEventListener('change', () => renderReport());
 
