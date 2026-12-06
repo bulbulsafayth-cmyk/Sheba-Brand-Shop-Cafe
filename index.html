@@ -367,7 +367,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.30</p>
+  <p>Mobile Showroom Management · Version 1.31</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -539,6 +539,9 @@ td{font-variant-numeric:tabular-nums}
        <div class="pos-row">
         <input name="customer" placeholder="👤 Customer name (optional)">
         <input name="phone" type="tel" placeholder="📞 Phone number (optional)">
+       </div>
+       <div class="pos-row" style="margin-top:10px">
+        <input name="memo" id="saleMemo" placeholder="🧾 Memo No. (paper memo number, optional)">
        </div>
        <div class="adminOnly" style="margin-top:10px">
         <label class="lbl">Sell to a showroom (Admin only, optional)</label>
@@ -727,18 +730,15 @@ td{font-variant-numeric:tabular-nums}
  <!-- REPORTS -->
  <section id="reports" class="tabcontent hidden">
   <div class="panel">
-   <h2>Report</h2>
+   <h2>Daily Account Status</h2>
    <div class="rangebar no-print">
-    <label>From <input type="date" id="repFrom"></label>
-    <label>To <input type="date" id="repTo"></label>
-    <select id="repGroup"><option value="day">Daily</option><option value="month">Monthly</option></select>
-    <button class="secondary sm" data-range="today">Today</button>
-    <button class="secondary sm" data-range="month">This month</button>
-    <button class="secondary sm" data-range="lastmonth">Last month</button>
-    <button class="secondary sm" data-range="all">All</button>
+    <button class="secondary sm" id="repPrevDay">‹ Prev day</button>
+    <label>Date <input type="date" id="repDate"></label>
+    <button class="secondary sm" id="repNextDay">Next day ›</button>
+    <button class="secondary sm" id="repToday">Today</button>
    </div>
    <div id="reportSummary"></div>
-   <button id="printBtn" class="no-print">Print report</button>
+   <button id="printBtn" class="no-print">Print daily sheet</button>
   </div>
  </section>
  </div>
@@ -816,7 +816,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.30 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.31 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -990,7 +990,7 @@ async function fetchAll(build){
   return all;
 }
 
-let state = { branches: [], products: [], sales: [], purchases: [], salePayments: [], transfers: [], receipts: [], totals: null, dues: [] };
+let state = { branches: [], products: [], sales: [], purchases: [], salePayments: [], transfers: [], receipts: [], totals: null, dues: [], expenses: [], dailyCash: null, prevClosing: null };
 let cart = [];
 let historyAll = false;
 let currentUser = null;
@@ -1273,6 +1273,7 @@ async function loadTransactionsOnline(br, seq){
     return {
       id: x.id, branch: br.name, productId: x.product_id,
       name: x.product_name || p.name || 'Product deleted',
+      variant: p.variant || '', brand: p.brand || '',
       imei: x.product_imei || '',
       qty, unitPrice: price, discount, total, paidInitial, due,
       profit: r2(total - qty * cost),
@@ -2003,8 +2004,10 @@ function updateSalePreview(){
   const paidRaw = String(document.getElementById('salePaid').value || '').trim();
   const paid = paidRaw === '' ? t.total : parseNum(paidRaw);
   const due = Number.isFinite(paid) ? Math.max(0, r2(t.total - paid)) : 0;
+  const memoNo = String(document.getElementById('saleMemo')?.value || '').trim();
   box.innerHTML = `<div class="sum"><span>Subtotal (${cart.reduce((a,c)=>a+c.qty,0)} items)</span><b>${money(t.gross)}</b></div>` +
     `<div class="sum"><span>Discount</span><b>− ${money(t.disc)}</b></div>` +
+    (memoNo ? `<div class="sum"><span>Memo No.</span><b>${esc(memoNo)}</b></div>` : '') +
     `<div class="sum big"><span>Payable</span><span>${money(t.total)}</span></div>` +
     (due > 0 ? `<div class="sum"><span>Received</span><b>${money(Number.isFinite(paid) ? paid : 0)}</b></div><div class="sum due"><span>Due will be</span><span>${money(due)}</span></div>` : '');
   if(sbtn) sbtn.textContent = '✓ Save sale · ' + money(t.total);
@@ -2112,6 +2115,7 @@ document.getElementById('addCartBtn').addEventListener('click', addToCart);
   if(e.key === 'Enter'){ e.preventDefault(); addToCart(); }
 }));
 document.getElementById('salePaid').addEventListener('input', updateSalePreview);
+document.getElementById('saleMemo').addEventListener('input', updateSalePreview);
 document.getElementById('saleProduct').addEventListener('change', syncSaleQty);
 document.getElementById('saleSearch').addEventListener('input', updateSelects);
 document.getElementById('salesFilter').addEventListener('input', () => { salesLimit = 100; renderSales(); });
@@ -2248,6 +2252,18 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
       p_customer_name: customer || null,
       p_customer_phone: String(f.get('phone') || '').trim() || null
     });
+    const memoNo = String(f.get('memo') || '').trim();
+    if(memoNo && invId){
+      // The paper memo number is typed by hand; it is stored on the sale
+      // for the daily sheet. A missing memo_no column (SQL not run yet)
+      // must never break the sale — it is already saved.
+      try {
+        const { error: memoErr } = await sb.from('sales').update({ memo_no: memoNo }).eq('invoice_id', invId);
+        if(memoErr) throw memoErr;
+      } catch(memoErr2){
+        alert('Sale saved, KINTU memo number save hoyni — memo_no column-er SQL chalano hoyeche kina dekhen.');
+      }
+    }
     if(toShowroomId) await createShowroomReceipts(toShowroomId, br.id, invId, cart);
     form.reset();
     cart = [];
@@ -3068,110 +3084,204 @@ document.getElementById('sellNewBtn').addEventListener('click', () => {
 });
 
 // ========== REPORTS ==========
-// ========== REPORTS ==========
-function setRange(kind){
-  const t = today();
-  const [y, m] = t.split('-').map(Number);
-  const from = document.getElementById('repFrom'), to = document.getElementById('repTo');
-  if(kind === 'today'){ from.value = t; to.value = t; }
-  else if(kind === 'month'){ from.value = `${y}-${pad2(m)}-01`; to.value = t; }
-  else if(kind === 'lastmonth'){
-    let yy = y, mm = m - 1;
-    if(mm < 1){ mm = 12; yy--; }
-    from.value = `${yy}-${pad2(mm)}-01`;
-    to.value = `${yy}-${pad2(mm)}-${pad2(new Date(yy, mm, 0).getDate())}`;
-  } else { from.value = ''; to.value = ''; }
-  refreshReport();
+// Daily Account Status — the paper sheet (Sheba Distribution Daily Account
+// Status). One day at a time: sales by model + manual memo number, daily
+// expenses, cash status (opening / deposit / closing), stock received,
+// stock returned (no return data yet — the table stays empty).
+// Expenses + daily cash live in their own tables (v1.31 SQL); a missing
+// table only blanks its section, it never breaks the sheet. Memo numbers
+// are fetched per invoice for the shown day only, so the main sales load
+// never depends on the memo_no column existing.
+let dailyKey = '';
+let dailyLoading = '';
+let dailyNote = '';
+let dailyMemo = {}; // invoiceId -> manual memo number (shown day only)
+let dailyDirty = false;
+function repDateEl(){ return document.getElementById('repDate'); }
+function repDateVal(){
+  const el = repDateEl();
+  if(el && !el.value) el.value = today();
+  return el ? el.value : today();
 }
-// If the report range goes beyond the last 90 days, load the full history
-async function refreshReport(){
-  if(currentUser && !historyAll){
-    const from = document.getElementById('repFrom').value;
-    if(!from || from < dateOf(historyCutoff())){ historyAll = true; await loadProductsOnline(); return; }
-  }
+function shiftRepDate(days){
+  const el = repDateEl();
+  if(!el) return;
+  const d = new Date((el.value || today()) + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  el.value = dateFmt.format(d);
   renderReport();
 }
-document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => setRange(b.dataset.range)));
-['repFrom','repTo','repGroup'].forEach(id => document.getElementById(id).addEventListener('change', refreshReport));
-
+async function loadDailySheet(date, force){
+  const br = currentBranchRow();
+  if(!br || !date) return;
+  const key = br.id + '|' + date;
+  if(!force && key === dailyKey) return;
+  if(!force && key === dailyLoading) return;
+  dailyLoading = key;
+  try {
+    if(currentUser && !historyAll && date < dateOf(historyCutoff())){ historyAll = true; await loadProductsOnline(); return; }
+    dailyKey = key;
+    dailyNote = '';
+    dailyMemo = {};
+    const y = new Date(date + 'T12:00:00');
+    y.setDate(y.getDate() - 1);
+    const yesterday = dateFmt.format(y);
+    const daySales = activeSales().filter(s => s.date === date);
+    const invIds = Array.from(new Set(daySales.map(s => s.invoiceId).filter(Boolean)));
+    if(invIds.length){
+      try {
+        const { data, error } = await sb.from('sales').select('invoice_id,memo_no').eq('branch_id', br.id).in('invoice_id', invIds);
+        if(error) throw error;
+        (data || []).forEach(r => { if(r.memo_no) dailyMemo[r.invoice_id] = r.memo_no; });
+      } catch(e){ dailyNote += ' Memo numbers are not shown yet — the memo_no column SQL has not been run.'; }
+    }
+    let expRows = [], cashRows = [];
+    try {
+      const { data, error } = await sb.from('expenses').select('id,particular,amount,expense_date').eq('branch_id', br.id).in('expense_date', [date, yesterday]).order('expense_date', { ascending: true }).order('created_at', { ascending: true });
+      if(error) throw error;
+      expRows = data || [];
+    } catch(e){ dailyNote += ' Expenses are not shown yet — the expenses table SQL has not been run.'; }
+    try {
+      const { data, error } = await sb.from('daily_cash').select('cash_date,opening_balance,office_deposit').eq('branch_id', br.id).in('cash_date', [date, yesterday]);
+      if(error) throw error;
+      cashRows = data || [];
+    } catch(e){ dailyNote += ' Opening balance / office deposit cannot be saved yet — the daily_cash table SQL has not been run.'; }
+    if(key !== dailyKey) return; // a newer day/branch superseded this load
+    state.expenses = expRows.filter(r => r.expense_date === date).map(r => ({ id: r.id, particular: r.particular, amount: Number(r.amount || 0), date: r.expense_date }));
+    state.dailyCash = cashRows.find(r => r.cash_date === date) || null;
+    const yRow = cashRows.find(r => r.cash_date === yesterday) || null;
+    let prevClosing = null;
+    if(yRow){
+      const ySales = r2(activeSales().filter(s => s.date === yesterday).reduce((a, s) => a + s.total, 0));
+      const yExp = r2(expRows.filter(r => r.expense_date === yesterday).reduce((a, r) => a + Number(r.amount || 0), 0));
+      prevClosing = r2(Number(yRow.opening_balance || 0) + ySales - yExp - Number(yRow.office_deposit || 0));
+    }
+    state.prevClosing = prevClosing;
+    renderReport();
+  } finally {
+    if(dailyLoading === key) dailyLoading = '';
+  }
+}
 function renderReport(){
   const box = document.getElementById('reportSummary');
   if(!box) return;
-  const from = document.getElementById('repFrom').value;
-  const to = document.getElementById('repTo').value;
-  const group = document.getElementById('repGroup').value;
-  const inRange = d => (!from || d >= from) && (!to || d <= to);
-  const keyOf = d => group === 'month' ? d.slice(0, 7) : d;
-
-  const sales = activeSales().filter(s => inRange(s.date));
-  const purs = activePurchases().filter(s => inRange(s.date));
-  const saleById = new Map(state.sales.filter(s => s.branch === branch() && !s.voided).map(s => [s.id, s]));
-  const pays = state.salePayments.filter(p => saleById.has(p.saleId) && inRange(p.date));
-
-  const agg = new Map();
-  const slot = k => { if(!agg.has(k)) agg.set(k, { count: 0, sales: 0, profit: 0, purch: 0, collected: 0 }); return agg.get(k); };
-  sales.forEach(s => { const a = slot(keyOf(s.date)); a.count++; a.sales += s.total; a.profit += s.profit; a.collected += s.paidInitial; });
-  purs.forEach(p => { slot(keyOf(p.date)).purch += p.total; });
-  pays.forEach(p => { slot(keyOf(p.date)).collected += p.amount; });
-
-  const sum = f => r2(sales.reduce((a, s) => a + f(s), 0));
-  const salesTotal = sum(s => s.total);
-  const discountTotal = sum(s => s.discount);
-  const profitTotal = sum(s => s.profit);
-  const purchTotal = r2(purs.reduce((a, s) => a + s.total, 0));
-  const collected = r2(sales.reduce((a, s) => a + s.paidInitial, 0) + pays.reduce((a, p) => a + p.amount, 0));
-  const dueNow = state.totals ? r2(state.totals.due) : r2(state.dues.reduce((a, d) => a + d.due, 0));
-
-  const keys = Array.from(agg.keys()).sort().reverse();
-  const dayRows = keys.map(k => {
-    const a = agg.get(k);
-    return `<tr><td>${esc(k)}</td><td>${a.count}</td><td>${money(r2(a.sales))}</td><td>${money(r2(a.profit))}</td><td>${money(r2(a.purch))}</td></tr>`;
+  const br = currentBranchRow();
+  const date = repDateVal();
+  if(!br){
+    box.innerHTML = '<div class="empty">Sign in to see the daily sheet.</div>';
+    return;
+  }
+  const key = br.id + '|' + date;
+  if(key !== dailyKey || dailyDirty){ dailyDirty = false; loadDailySheet(date); }
+  const sales = activeSales().filter(s => s.date === date).slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  const saleRows = sales.map((s, i) => {
+    const particular = s.name + (s.variant ? ' ' + s.variant : '');
+    const memo = dailyMemo[s.invoiceId] || '';
+    return `<tr><td>${i + 1}</td><td>${nm(particular)}</td><td>${esc(memo)}</td><td>${s.qty}</td><td>${money(s.total)}</td></tr>`;
   });
-
-  // Cash actually received, split by payment method. A partly-paid or
-  // on-credit sale contributes only what was paid (paidInitial), never
-  // the full total; later due collections count under the method they
-  // were paid with, so this table always adds up to "Cash collected".
-  const byPay = new Map();
-  const addPay = (k, v) => byPay.set(k, r2((byPay.get(k) || 0) + v));
-  sales.forEach(s => {
-    const parts = String(s.payment || '').split(' + ').map(x => x.match(/^(.*) ৳([\d.]+)$/)).filter(Boolean);
-    const sum = parts.reduce((a, m) => a + Number(m[2]), 0);
-    if(parts.length && sum > 0) parts.forEach(m => addPay(m[1], s.paidInitial * Number(m[2]) / sum));
-    else if(s.paidInitial > 0) addPay(s.payment || '—', s.paidInitial);
+  const totalQty = sales.reduce((a, s) => a + s.qty, 0);
+  const salesTotal = r2(sales.reduce((a, s) => a + s.total, 0));
+  const expenses = state.expenses || [];
+  const expRows = expenses.map((e, i) => `<tr><td>${i + 1}</td><td>${nm(e.particular)}</td><td>${money(e.amount)}</td><td class="no-print"><button class="danger sm" onclick="deleteDailyExpense('${esc(e.id)}')">✕</button></td></tr>`);
+  const expTotal = r2(expenses.reduce((a, e) => a + e.amount, 0));
+  const opening = state.dailyCash ? Number(state.dailyCash.opening_balance || 0) : (state.prevClosing !== null && state.prevClosing !== undefined ? state.prevClosing : 0);
+  const deposit = state.dailyCash ? Number(state.dailyCash.office_deposit || 0) : 0;
+  const totalAmount = r2(opening + salesTotal);
+  const netAmount = r2(totalAmount - expTotal);
+  const closing = r2(netAmount - deposit);
+  const received = (state.receipts || []).filter(r => r.to === br.id && r.receivedAt && r.receivedDate === date);
+  const recRows = received.map((r, i) => {
+    const model = r.name + (r.variant ? ' ' + r.variant : '');
+    return `<tr><td>${i + 1}</td><td>${nm(r.brand || '')}</td><td>${nm(model)}</td><td>${nm(r.color || '')}</td><td>${r.qty}</td><td>${nm(branchName(r.from))}</td></tr>`;
   });
-  pays.forEach(p => addPay(p.method || '—', p.amount));
-  const payRows = Array.from(byPay.entries()).sort((a, b) => b[1] - a[1])
-    .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${money(v)}</td></tr>`);
-
-  const byProd = new Map();
-  sales.forEach(s => {
-    const cur = byProd.get(s.name) || { qty: 0, total: 0 };
-    cur.qty += s.qty; cur.total = r2(cur.total + s.total);
-    byProd.set(s.name, cur);
-  });
-  const topRows = Array.from(byProd.entries()).sort((a, b) => b[1].qty - a[1].qty).slice(0, 10)
-    .map(([k, v]) => `<tr><td>${nm(k)}</td><td>${v.qty}</td><td>${money(v.total)}</td></tr>`);
-
-  const label = (from || to) ? `${esc(from || '…')} to ${esc(to || '…')}` : 'All time';
   box.innerHTML = `
-    <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Period:</strong> ${label}</p>
-    <div class="cards">
-      <div class="card"><div class="label">Sales (${sales.length} items)</div><div class="value">${money(salesTotal)}</div></div>
-      <div class="card"><div class="label">Discount given</div><div class="value">${money(discountTotal)}</div></div>
-      <div class="card"><div class="label">Estimated profit</div><div class="value">${money(profitTotal)}</div></div>
-      <div class="card"><div class="label">Purchases</div><div class="value">${money(purchTotal)}</div></div>
-      <div class="card"><div class="label">Cash collected (incl. due payments)</div><div class="value">${money(collected)}</div></div>
-      <div class="card"><div class="label">Current total due</div><div class="value dueval">${money(dueNow)}</div></div>
+    <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(date)}</p>
+    <h3>Daily Sell's &amp; Receiving Status</h3>
+    ${table(saleRows, ['SL No.', 'Particular', 'Memo No.', "Sell's Qty.", 'Amount'])}
+    <p><strong>Total Sale's Tk:</strong> ${money(salesTotal)} &nbsp; (${totalQty} pcs)</p>
+    <h3>Daily Expend Status</h3>
+    ${table(expRows, ['SL No.', 'Particular', 'Amount', ''])}
+    <p><strong>Total Expend Tk:</strong> ${money(expTotal)}</p>
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px">
+      <input id="expParticular" placeholder="Particular (e.g. Nasta)" style="flex:2;min-width:140px">
+      <input id="expAmount" type="number" min="0" step="0.01" placeholder="Amount (৳)" style="flex:1;min-width:110px">
+      <button class="success sm" onclick="addDailyExpense()">+ Add expense</button>
     </div>
-    <h3>${group === 'month' ? 'Monthly' : 'Daily'} Summary</h3>
-    ${table(dayRows, [group === 'month' ? 'Month' : 'Date','Number of sales','Sales','Profit','Purchases'])}
-    <h3>Cash collected by payment method</h3>
-    ${table(payRows, ['Method','Total'])}
-    <h3>Top 10 products by sales</h3>
-    ${table(topRows, ['Product','Quantity','Total'])}
-    <p class="small">Voided sales/purchases are not counted in this report. Profit = (Sale price − Discount) − recorded purchase price.</p>`;
+    <h3>Cash Status</h3>
+    <table><tbody>
+      <tr><td>Total Sell's Amount</td><td><b>${money(salesTotal)}</b></td></tr>
+      <tr><td>Opening Balance</td><td><input id="cashOpening" type="number" min="0" step="0.01" value="${opening}" oninput="syncCashCalc()"></td></tr>
+      <tr><td>Total Amount</td><td><b id="cashTotal">${money(totalAmount)}</b></td></tr>
+      <tr><td>Total Expend</td><td><b>${money(expTotal)}</b></td></tr>
+      <tr><td>Net Amount</td><td><b id="cashNet">${money(netAmount)}</b></td></tr>
+      <tr><td>Office Deposit</td><td><input id="cashDeposit" type="number" min="0" step="0.01" value="${deposit}" oninput="syncCashCalc()"></td></tr>
+      <tr><td>Closing Cash</td><td><b id="cashClosing">${money(closing)}</b></td></tr>
+    </tbody></table>
+    <div class="no-print" style="margin:8px 0"><button class="secondary sm" onclick="saveDailyCash()">Save opening &amp; deposit</button></div>
+    <h3>Daily Stock Receiving Status</h3>
+    ${table(recRows, ['SL No.', 'Brand Name', 'Model', 'Color', 'Qty.', 'Remarks'])}
+    <h3>Daily Stock Return Status</h3>
+    <div class="empty">No returns recorded for this day.</div>
+    ${dailyNote ? `<p class="small">⚠️${esc(dailyNote.trim())}</p>` : ''}
+    <p class="small">Voided sales are not counted. Memo numbers appear once the v1.31 SQL is run and new sales carry a memo number.</p>`;
 }
+// Recompute Total / Net / Closing live while the cash inputs are edited
+// (no re-render, so the cursor stays in the field).
+window.syncCashCalc = () => {
+  const box = document.getElementById('reportSummary');
+  if(!box) return;
+  const opening = parseNum(document.getElementById('cashOpening')?.value);
+  const deposit = parseNum(document.getElementById('cashDeposit')?.value);
+  const salesTotal = r2(activeSales().filter(s => s.date === repDateVal()).reduce((a, s) => a + s.total, 0));
+  const expTotal = r2((state.expenses || []).reduce((a, e) => a + e.amount, 0));
+  const total = r2((Number.isFinite(opening) ? opening : 0) + salesTotal);
+  const net = r2(total - expTotal);
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = money(v); };
+  set('cashTotal', total); set('cashNet', net); set('cashClosing', r2(net - (Number.isFinite(deposit) ? deposit : 0)));
+};
+window.addDailyExpense = async () => {
+  const br = currentBranchRow();
+  if(!br){ alert('Branch ID not found.'); return; }
+  const particular = String(document.getElementById('expParticular')?.value || '').trim();
+  const amount = parseNum(document.getElementById('expAmount')?.value);
+  if(!particular){ alert('Enter the expense particular (e.g. Nasta).'); return; }
+  if(!Number.isFinite(amount) || amount < 0){ alert('Enter a valid amount.'); return; }
+  try {
+    const { error } = await sb.from('expenses').insert([{ branch_id: br.id, expense_date: repDateVal(), particular, amount }]);
+    if(error) throw error;
+    dailyDirty = true;
+    await loadDailySheet(repDateVal(), true);
+  } catch(err){ alert('Expense could not be saved: ' + friendlyError(err) + ' — check whether the v1.31 expenses SQL has been run.'); }
+};
+window.deleteDailyExpense = async (id) => {
+  if(!confirm('Delete this expense?')) return;
+  try {
+    const { error } = await sb.from('expenses').delete().eq('id', id);
+    if(error) throw error;
+    dailyDirty = true;
+    await loadDailySheet(repDateVal(), true);
+  } catch(err){ alert('Expense could not be deleted: ' + friendlyError(err)); }
+};
+window.saveDailyCash = async () => {
+  const br = currentBranchRow();
+  if(!br){ alert('Branch ID not found.'); return; }
+  const opening = parseNum(document.getElementById('cashOpening')?.value);
+  const deposit = parseNum(document.getElementById('cashDeposit')?.value);
+  if(!Number.isFinite(opening) || opening < 0 || !Number.isFinite(deposit) || deposit < 0){ alert('Enter valid opening balance and office deposit amounts.'); return; }
+  try {
+    const { error } = await sb.from('daily_cash').upsert(
+      [{ branch_id: br.id, cash_date: repDateVal(), opening_balance: opening, office_deposit: deposit }],
+      { onConflict: 'branch_id,cash_date' });
+    if(error) throw error;
+    dailyDirty = true;
+    await loadDailySheet(repDateVal(), true);
+    alert('Cash saved for ' + repDateVal() + '.');
+  } catch(err){ alert('Cash could not be saved: ' + friendlyError(err) + ' — check whether the v1.31 daily_cash SQL has been run.'); }
+};
+document.getElementById('repPrevDay').addEventListener('click', () => shiftRepDate(-1));
+document.getElementById('repNextDay').addEventListener('click', () => shiftRepDate(1));
+document.getElementById('repToday').addEventListener('click', () => { const el = repDateEl(); if(el){ el.value = today(); renderReport(); } });
+repDateEl().addEventListener('change', () => renderReport());
 
 // ========== EXPORT / PRINT ==========
 document.getElementById('exportBtn').addEventListener('click', () => {
@@ -3228,7 +3338,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 }
 
 // ========== INIT ==========
-setRange('month');
+(function(){ const el = document.getElementById('repDate'); if(el && !el.value) el.value = today(); })();
 (function(){
   let names = [];
   try { names = JSON.parse(localStorage.getItem('shebaBranchNames') || '[]'); } catch(e){}
