@@ -367,7 +367,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.26</p>
+  <p>Mobile Showroom Management · Version 1.27</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -697,8 +697,8 @@ td{font-variant-numeric:tabular-nums}
       <div class="phone-mock">
        <p class="small" style="margin:0 0 8px"><strong>What the manager will see on login:</strong></p>
        <div class="phone-screen">
-        <p>🔔 <strong>Sheba Distribution</strong> theke tomar name product sale deache, check kore sob ok thakle receive koro.</p>
-        <button type="button" class="success sm" disabled>✓ Check korechi — Receive korlam</button>
+        <p>🔔 <strong>Sheba Distribution</strong> has sold products in your name — check everything and Receive if all is OK.</p>
+        <button type="button" class="success sm" disabled>✓ Checked — Receive</button>
        </div>
       </div>
       <div class="modal-actions" style="justify-content:flex-start">
@@ -791,13 +791,13 @@ td{font-variant-numeric:tabular-nums}
 <!-- SHOWROOM DELIVERY RECEIPT MODAL (blocking) -->
 <div id="receiptModal" class="modal-overlay hidden" style="z-index:300">
  <div class="modal" style="max-width:640px">
-  <h3>📦 Showroom delivery eseche</h3>
+  <h3>📦 Showroom delivery arrived</h3>
   <p id="receiptIntro"></p>
   <div id="receiptList"></div>
   <div class="modal-actions">
    <button type="button" class="secondary" id="receiptLogoutBtn">Logout</button>
   </div>
-  <p class="small">Receive na kora porjonto software-er onno kono kaj kora jabe na. Delivery-te kono problem thakle Logout kore Admin-ke janaben.</p>
+  <p class="small">You cannot use anything else in the software until you Receive. If there is a problem with the delivery, Logout and tell Admin.</p>
  </div>
 </div>
 
@@ -816,7 +816,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.26 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.27 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2500,15 +2500,16 @@ function checkPendingReceipts(){
   if(!list.length){ modal.classList.add('hidden'); return; }
   const groups = new Map();
   list.forEach(r => { if(!groups.has(r.deliveryId)) groups.set(r.deliveryId, []); groups.get(r.deliveryId).push(r); });
-  document.getElementById('receiptIntro').textContent = 'Tomar branch-er jonno product sale kora hoyeche. Prottekta delivery check kore Receive koro — Receive na kora porjonto software-er onno kono kaj kora jabe na.';
+  document.getElementById('receiptIntro').textContent = 'Products have been sold for your branch. Check each delivery and Receive it — you cannot use anything else in the software until you Receive.';
   document.getElementById('receiptList').innerHTML = Array.from(groups.entries()).map(([did, rows]) => {
     const from = branchName(rows[0].from);
+    const fromLabel = from === '—' ? 'Admin' : from;
     const total = r2(rows.reduce((a, r) => a + r.total, 0));
     const itemRows = rows.map(r => `<tr><td>${nm(r.name)}${r.variant ? ' ' + esc(r.variant) : ''}${r.color ? ' ' + esc(r.color) : ''}${r.imei ? '<div class="small">IMEI: ' + esc(r.imei) + '</div>' : ''}</td><td>${r.qty}</td><td>${money(r.unitPrice)}</td><td>${money(r.total)}</td></tr>`).join('');
-    return `<div class="panel" style="margin:10px 0"><b>${esc(from)} theke delivery</b> · ${esc(rows[0].date)}<br>` +
+    return `<div class="panel" style="margin:10px 0"><b>Delivery from ${esc(fromLabel)}</b> · ${esc(rows[0].date)}<br>` +
       `<table class="bulk-table"><thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Total</th></tr></thead><tbody>${itemRows}</tbody></table>` +
       `<div style="text-align:right;margin-top:8px"><b>Total: ${money(total)}</b></div>` +
-      `<div class="modal-actions"><button type="button" class="success" onclick="receiveDelivery('${esc(did)}', this)">✓ Check korechi — Receive korlam</button></div></div>`;
+      `<div class="modal-actions"><button type="button" class="success" onclick="receiveDelivery('${esc(did)}', this)">✓ Checked — Receive</button></div></div>`;
   }).join('');
   modal.classList.remove('hidden');
 }
@@ -2550,6 +2551,7 @@ window.receiveDelivery = async (deliveryId, btn) => {
   if(btn) btn.disabled = true;
   const fromName = branchName(rows[0].from);
   const me = (currentUser && (currentUser.full_name || currentUser.email)) || '';
+  let step = 'claim';
   try {
     for(const row of rows){
       // Claim this row first (only unreceived rows can be claimed), so a retry
@@ -2560,7 +2562,9 @@ window.receiveDelivery = async (deliveryId, btn) => {
       if(cErr) throw cErr;
       if(!claimed || !claimed.length) continue; // already received elsewhere
       try {
+        step = 'product';
         const pid = await ensureDeliveryProduct(row, br);
+        step = 'purchase';
         await rpcData('record_purchase', { p_branch_id: br.id, p_product_id: pid, p_quantity: row.qty, p_unit_cost: row.unitPrice, p_supplier_name: fromName });
       } catch(err){
         // Roll the claim back so the row shows up again and can be retried.
@@ -2569,9 +2573,9 @@ window.receiveDelivery = async (deliveryId, btn) => {
       }
     }
     await loadProductsOnline();
-    alert('Delivery received — stock a product dhukeche, ar purchase history toiri hoyeche.');
+    alert('Delivery received — the products are in stock, and the purchase history is created.');
   } catch(err){
-    alert('Receive kora jayni: ' + (err.message || '') + ' — pore abar try koro, ba Admin-ke janau.');
+    alert('Could not receive (' + step + ' step): ' + friendlyError(err) + ' — please try again later, or tell Admin.');
     await loadProductsOnline();
   } finally { if(btn) btn.disabled = false; }
 };
