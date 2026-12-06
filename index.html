@@ -411,7 +411,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.33</p>
+  <p>Mobile Showroom Management · Version 1.34</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -861,7 +861,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.33 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.34 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2731,9 +2731,9 @@ function deliveryChallanHtml(o){
     <div class="ch-meta"><span class="ch-pill">DELIVERY CHALLAN</span><div class="ch-copy">${esc(copy.toUpperCase())}</div><div>Challan No: <strong>${esc(o.challanNo)}</strong></div><div>Date: ${esc(o.date)}</div></div>
    </div>
    <div class="ch-route">
-    <div class="ch-box"><div class="tag">From — পাঠানো হচ্ছে</div><div class="name">${nm(o.fromName)}</div><div class="sub2">Central stock, Cox's Bazar</div></div>
+    <div class="ch-box"><div class="tag">From</div><div class="name">${nm(o.fromName)}</div><div class="sub2">Central stock, Cox's Bazar</div></div>
     <div class="ch-arrow">→</div>
-    <div class="ch-box"><div class="tag">To — শোরুম</div><div class="name">${nm(o.toName)}</div><div class="sub2">${esc(toSub)}</div></div>
+    <div class="ch-box"><div class="tag">To</div><div class="name">${nm(o.toName)}</div><div class="sub2">${esc(toSub)}</div></div>
    </div>
    <table class="items"><thead><tr><th class="c" style="width:5%">SL</th><th style="width:30%">Product</th><th style="width:23%">IMEI</th><th class="c" style="width:7%">Qty</th><th class="r" style="width:12%">Unit Price</th><th class="r" style="width:13%">Amount</th><th class="c" style="width:10%">Check</th></tr></thead><tbody>${rows}</tbody></table>
    <div class="ch-totals">
