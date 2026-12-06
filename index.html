@@ -180,6 +180,17 @@ body.dark select,body.dark input,body.dark textarea,body.dark button.secondary{b
 body.dark .tabs button:hover{background:#18264a}
 body.dark .bars .b em{color:#cbd5e1}body.dark .hb .tr{background:#1f2d4d}
 body.dark .preview{background:#17233f;color:#e5edff}
+/* dark mode — text clarity (v1.24): the grey "muted" text sat at ~3:1 on dark panels, and the selected showroom card was white-on-white */
+body.dark{--muted:#a8b6d8;--red:#f87171}
+body.dark .lbl{color:#b6c4e4}
+body.dark #cartBox .empty{color:#b6c4e4}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#8ea0c4;opacity:1}
+body.dark .sell-step{color:#a8b6d8;border-color:#2a3b66}
+body.dark .sell-card.sel{background:#1d3a6e;color:#fff;border-color:#3b82f6;box-shadow:0 0 0 2px #1d4ed8}
+body.dark .sell-card.sel .sell-avatar{background:#3b82f6;color:#fff}
+body.dark .prod-info .pr{color:#7aa5ff}
+body.dark #salePreview .sum.big{color:#7aa5ff}
+body.dark #salePreview .sum.due{color:#f87171}
 @media(max-width:600px){.chart-grid{grid-template-columns:1fr}.card .value{font-size:21px}#toastBox{left:10px;right:10px}}
 
 /* ===== New sale (POS) ===== */
@@ -356,7 +367,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.23</p>
+  <p>Mobile Showroom Management · Version 1.24</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -404,11 +415,11 @@ td{font-variant-numeric:tabular-nums}
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
    <button data-tab="products"><span class="ico">📦</span>Products &amp; Stock</button>
+   <button data-tab="sellshowroom" class="adminOnly"><span class="ico">🏪</span>Sell to Showroom</button>
    <button data-tab="sales" class="managerOnly"><span class="ico">🛒</span>Sales</button>
    <button data-tab="dues"><span class="ico">💰</span>Collect due</button>
    <button data-tab="purchases"><span class="ico">🧾</span>Purchases</button>
    <button data-tab="transfers" class="adminOnly"><span class="ico">🔁</span>Transfer</button>
-   <button data-tab="sellshowroom" class="adminOnly"><span class="ico">🏪</span>Sell to Showroom</button>
    <button data-tab="reports"><span class="ico">📊</span>Report</button>
   </nav>
  </aside>
@@ -806,7 +817,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.23 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.24 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
