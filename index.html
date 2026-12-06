@@ -367,7 +367,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.24</p>
+  <p>Mobile Showroom Management · Version 1.25</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -414,11 +414,11 @@ td{font-variant-numeric:tabular-nums}
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
-   <button data-tab="products"><span class="ico">📦</span>Products &amp; Stock</button>
+   <button data-tab="products" class="managerOnly"><span class="ico">📦</span>Products &amp; Stock</button>
    <button data-tab="sellshowroom" class="adminOnly"><span class="ico">🏪</span>Sell to Showroom</button>
    <button data-tab="sales" class="managerOnly"><span class="ico">🛒</span>Sales</button>
-   <button data-tab="dues"><span class="ico">💰</span>Collect due</button>
-   <button data-tab="purchases"><span class="ico">🧾</span>Purchases</button>
+   <button data-tab="dues" class="managerOnly"><span class="ico">💰</span>Collect due</button>
+   <button data-tab="purchases" class="managerOnly"><span class="ico">🧾</span>Purchases</button>
    <button data-tab="transfers" class="adminOnly"><span class="ico">🔁</span>Transfer</button>
    <button data-tab="reports"><span class="ico">📊</span>Report</button>
   </nav>
@@ -523,7 +523,6 @@ td{font-variant-numeric:tabular-nums}
   <div class="panel">
    <h2>Product list</h2>
    <input id="productFilter" placeholder="Search by name / brand / IMEI" style="width:100%;max-width:380px;margin-bottom:12px">
-   <div class="btn-row adminOnly"><button type="button" id="deleteAllProductsBtn" class="danger">Delete all products in this branch</button></div>
    <div id="productsTable"></div>
   </div>
  </section>
@@ -817,7 +816,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.24 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.25 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1614,55 +1613,6 @@ window.deleteProduct = async id => {
   }
   await loadProductsOnline();
 };
-
-// Bulk delete: remove ALL products in the currently selected branch (Admin).
-// Two-click arm on the same button instead of a native confirm(), so it
-// works the same for a person and for automation. Products with sales or
-// purchase records may refuse to delete — those are reported, not hidden.
-let deleteAllArmed = false, deleteAllTimer = null;
-document.getElementById('deleteAllProductsBtn').addEventListener('click', async () => {
-  if(!isAdmin()){ alert('Only Admin can delete products.'); return; }
-  const btn = document.getElementById('deleteAllProductsBtn');
-  const status = document.getElementById('importStatus');
-  const list = currentProducts();
-  if(!list.length){ alert('No products in this branch.'); return; }
-  if(!deleteAllArmed){
-    deleteAllArmed = true;
-    btn.dataset.label = btn.textContent;
-    btn.textContent = '⚠️ Sure? Click again to delete all ' + list.length + ' products';
-    clearTimeout(deleteAllTimer);
-    deleteAllTimer = setTimeout(() => {
-      deleteAllArmed = false;
-      btn.textContent = btn.dataset.label || 'Delete all products in this branch';
-    }, 6000);
-    return;
-  }
-  clearTimeout(deleteAllTimer);
-  deleteAllArmed = false;
-  btn.textContent = btn.dataset.label || 'Delete all products in this branch';
-  btn.disabled = true;
-  let done = 0; const failed = [], zeroed = [];
-  for(const p of list){
-    const { error } = await sb.from('products').delete().eq('id', p.id);
-    if(error){
-      // Foreign key: the product has purchase/sales records, so it cannot
-      // be deleted — set its stock to 0 instead (same rule as import
-      // replace mode) and keep going with the rest.
-      if(/foreign key/i.test(error.message || '')){
-        const { error: e2 } = await sb.from('products').update({ quantity: 0 }).eq('id', p.id);
-        if(!e2) zeroed.push(p.name); else failed.push(p.name);
-      } else failed.push(p.name);
-    } else done++;
-    if(status) status.textContent = 'Deleting products… ' + (done + zeroed.length) + '/' + list.length;
-  }
-  btn.disabled = false;
-  await loadProductsOnline();
-  if(status) status.textContent = 'Deleted ' + done + ' of ' + list.length + ' products.'
-    + (zeroed.length ? ' Stock set to 0 (has purchase records): ' + zeroed.join(', ') + '.' : '')
-    + (failed.length ? ' Could not delete: ' + failed.join(', ') + '.' : '');
-  if(failed.length) alert('Could not delete ' + failed.length + ' product(s): ' + failed.join(', ') + '\nThey may have sales or purchase records.');
-  if(zeroed.length) alert(zeroed.length + ' product(s) have purchase records and could not be deleted — their stock was set to 0 instead: ' + zeroed.join(', '));
-});
 
 window.openEditProduct = id => {
   if(!isAdmin()){ alert('Only Admin can edit products.'); return; }
