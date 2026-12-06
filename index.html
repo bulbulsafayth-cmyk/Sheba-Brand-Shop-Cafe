@@ -367,7 +367,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.29</p>
+  <p>Mobile Showroom Management · Version 1.30</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -816,7 +816,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.29 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.30 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1120,7 +1120,7 @@ async function loadBranchesFromSupabase(){
     renderBgNames(state.branches);
     try { localStorage.setItem('shebaBranchNames', JSON.stringify(state.branches)); } catch(e){}
 
-    let allowed = state.branches;
+    let allowed = listableBranches().map(b => b.name);
     if(!isAdmin()){
       const myBranch = rows.find(r => r.id === currentUser.branch_id);
       if(!myBranch) throw new Error('Your branch was not found');
@@ -1444,7 +1444,7 @@ function renderTransfers(){
   const cur = currentBranchRow();
   const to = document.getElementById('transferTo');
   const oldTo = to.value;
-  to.innerHTML = branchRows.filter(b => !cur || b.id !== cur.id)
+  to.innerHTML = listableBranches().filter(b => !cur || b.id !== cur.id)
     .map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
   if(Array.from(to.options).some(o => o.value === oldTo)) to.value = oldTo;
 
@@ -1482,7 +1482,7 @@ function updateSelects(){
     } else {
       const cur = currentBranchRow();
       const oldSh = shEl.value;
-      shEl.innerHTML = '<option value="">— Walk-in customer —</option>' + branchRows.filter(b => !cur || b.id !== cur.id)
+      shEl.innerHTML = '<option value="">— Walk-in customer —</option>' + listableBranches().filter(b => !cur || b.id !== cur.id)
         .map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
       if(Array.from(shEl.options).some(o => o.value === oldSh)) shEl.value = oldSh;
     }
@@ -2730,6 +2730,40 @@ window.undoDelivery = async (deliveryId, btn) => {
 // All showroom sales go on credit (due) — there is no payment field.
 // The sale is recorded with the showroom as the customer (paid 0), receipt
 // rows are created via the v1.18 flow, and the manager must Receive on login.
+// The warehouse is the ONLY source for showroom deliveries (products only
+// ever leave the warehouse for a showroom), and the Chittagong branch
+// (Infinix) is not operated from here, so it is hidden from every branch
+// list. Transfer is showroom-to-showroom, so it keeps every other branch.
+const WAREHOUSE_NAME = 'Sheba Warehouse';
+const HIDDEN_BRANCHES = ['Infinix Brand Shop Ctg'];
+function listableBranches(){ return branchRows.filter(b => !HIDDEN_BRANCHES.includes(b.name)); }
+function warehouseRow(){ return branchRows.find(b => b.name === WAREHOUSE_NAME) || null; }
+// While the Admin is on the Sell to Showroom tab the branch selector is
+// locked to the warehouse; leaving the tab restores the branch they had
+// before and unlocks the selector. (Managers never see this tab.)
+let branchBeforeSell = '';
+function syncSellBranchLock(tab){
+  const select = document.getElementById('branch');
+  if(!select) return;
+  if(tab === 'sellshowroom'){
+    const wh = warehouseRow();
+    if(!wh) return; // warehouse branch missing — leave the selector alone
+    if(branch() !== WAREHOUSE_NAME){
+      branchBeforeSell = branch();
+      select.value = WAREHOUSE_NAME;
+      select.dispatchEvent(new Event('change'));
+    }
+    select.disabled = true;
+  } else {
+    select.disabled = false;
+    if(branchBeforeSell && branch() === WAREHOUSE_NAME && branchBeforeSell !== WAREHOUSE_NAME){
+      const back = branchBeforeSell;
+      branchBeforeSell = '';
+      select.value = back;
+      select.dispatchEvent(new Event('change'));
+    }
+  }
+}
 let sellLines = []; // {key, name, brand, variant, color, category, imei, salePrice, qty}
 let sellToId = '';
 let lastSellSaleId = null;
@@ -2750,7 +2784,7 @@ function sellToday(){
 function renderSellShowroom(){
   if(!isAdmin()) return;
   const cur = currentBranchRow();
-  const list = branchRows.filter(b => !cur || b.id !== cur.id);
+  const list = listableBranches().filter(b => (!cur || b.id !== cur.id) && b.name !== WAREHOUSE_NAME);
   const box = document.getElementById('sellCards');
   box.innerHTML = list.map(b => {
     const brand = brandFromBranchName(b.name);
@@ -3184,6 +3218,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     document.querySelectorAll('.tabcontent').forEach(s => s.classList.toggle('hidden', s.id !== btn.dataset.tab));
     closeMenu();
     window.scrollTo({ top: 0 });
+    syncSellBranchLock(btn.dataset.tab);
   });
 });
 
