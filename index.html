@@ -433,7 +433,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.42</p>
+  <p>Mobile Showroom Management · Version 1.43</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -737,17 +737,17 @@ body.dark #sellshowroom .empty{color:#c3cee6}
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0">
       <label class="lbl">2. Add products</label>
       <div class="formgrid">
-       <input id="sellName" placeholder="Product name / model">
-       <select id="sellBrand"><option value="">— Select brand —</option><option>Vivo</option><option>Oppo</option><option>Realme</option><option>Honor</option><option>Samsung</option><option>Nokia</option><option>Extra</option><option>HTC</option></select>
-       <input id="sellVariant" placeholder="Varient (e.g. 8/256)">
-       <input id="sellColor" placeholder="Color">
-       <select id="sellCategory"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
-       <div style="display:flex;gap:8px">
+       <div style="display:flex;gap:8px;grid-column:1/-1">
         <input id="sellImei" placeholder="IMEI No. (for a single phone)" style="flex:1">
         <button type="button" class="secondary" id="sellScanBtn">📷 Scan</button>
        </div>
-       <input id="sellPrice" type="number" min="0" step="0.01" placeholder="Sale price per unit (৳)">
+       <select id="sellBrand"><option value="">— Select brand —</option><option>Vivo</option><option>Oppo</option><option>Realme</option><option>Honor</option><option>Samsung</option><option>Nokia</option><option>Extra</option><option>HTC</option></select>
+       <input id="sellName" placeholder="Product name / model">
+       <input id="sellVariant" placeholder="Varient (e.g. 8/256)">
+       <input id="sellColor" placeholder="Color">
        <input id="sellQty" type="number" min="1" step="1" placeholder="Quantity" value="1">
+       <select id="sellCategory"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
+       <input id="sellPrice" type="number" min="0" step="0.01" placeholder="Sale price per unit (৳)">
       </div>
       <p class="small" id="sellImeiStatus">Type, paste or scan a 15-digit IMEI — if the phone was entered before, its details fill in automatically and the product is added to the list.</p>
       <button type="button" class="success" id="sellAddBtn">+ Add to list</button>
@@ -888,7 +888,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.42 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.43 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
