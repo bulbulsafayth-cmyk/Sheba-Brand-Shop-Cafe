@@ -418,7 +418,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.38</p>
+  <p>Mobile Showroom Management · Version 1.39</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -786,9 +786,13 @@ td{font-variant-numeric:tabular-nums}
    <div class="no-print" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
     <button class="secondary sm rep-tab active" id="repTabReport">Daily Sales Report</button>
     <button class="secondary sm rep-tab" id="repTabSheet">Daily Sales Sheet</button>
+    <button class="secondary sm rep-tab" id="repTabStock">Stock Report</button>
+    <button class="secondary sm rep-tab" id="repTabPurchase">Purchase Report</button>
    </div>
    <div id="dailyReportWrap"></div>
    <div id="dailySheetWrap" class="hidden"><div id="reportSummary"></div></div>
+   <div id="dailyStockWrap" class="hidden"></div>
+   <div id="dailyPurchaseWrap" class="hidden"></div>
    <button id="printBtn" class="no-print">Print daily report</button>
   </div>
  </section>
@@ -867,7 +871,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.38 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.39 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3299,23 +3303,61 @@ let dailyLoading = '';
 let dailyNote = '';
 let dailyMemo = {}; // invoiceId -> manual memo number (shown day only)
 let dailyDirty = false;
-let reportTab = 'report'; // 'report' = Daily Sales Report, 'sheet' = Daily Sales Sheet
+let reportTab = 'report'; // 'report' = Daily Sales Report, 'sheet' = Daily Sales Sheet,
+// 'stock' / 'purchase' = Stock + Purchase reports, for the selected
+// branch — a manager sees their own showroom, Admin sees whichever
+// showroom they selected.
 function timeStr(iso){
   if(!iso) return '';
   return new Date(iso).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
 }
 function setReportTab(t){
-  reportTab = t === 'sheet' ? 'sheet' : 'report';
-  const rep = document.getElementById('dailyReportWrap');
-  const sheet = document.getElementById('dailySheetWrap');
-  if(rep) rep.classList.toggle('hidden', reportTab !== 'report');
-  if(sheet) sheet.classList.toggle('hidden', reportTab !== 'sheet');
-  const bR = document.getElementById('repTabReport');
-  const bS = document.getElementById('repTabSheet');
-  if(bR) bR.classList.toggle('active', reportTab === 'report');
-  if(bS) bS.classList.toggle('active', reportTab === 'sheet');
+  reportTab = ['report', 'sheet', 'stock', 'purchase'].includes(t) ? t : 'report';
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap' };
+  const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase' };
+  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report' };
+  for(const k of Object.keys(wraps)){
+    const w = document.getElementById(wraps[k]);
+    if(w) w.classList.toggle('hidden', reportTab !== k);
+    const b = document.getElementById(btns[k]);
+    if(b) b.classList.toggle('active', reportTab === k);
+  }
   const pb = document.getElementById('printBtn');
-  if(pb) pb.textContent = reportTab === 'report' ? 'Print daily report' : 'Print daily sheet';
+  if(pb) pb.textContent = labels[reportTab];
+}
+// Stock Report — current stock in the selected branch, one row per
+// product with stock; 0-qty rows are left out.
+function stockReportHtml(){
+  const items = currentProducts().filter(p => Number(p.qty || 0) > 0).slice()
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)) || String(a.variant || '').localeCompare(String(b.variant || '')));
+  const rows = items.map((p, i) => {
+    const name = p.name + (p.variant ? ' ' + p.variant : '') + (p.color ? ' ' + p.color : '');
+    return `<tr><td>${i + 1}</td><td>${nm(name)}</td><td>${nm(p.brand || '')}</td><td>${esc(p.imei || '')}</td><td>${p.qty}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${money(r2(Number(p.qty || 0) * Number(p.cost || 0)))}</td></tr>`;
+  });
+  const totalQty = items.reduce((a, p) => a + Number(p.qty || 0), 0);
+  const totalValue = r2(items.reduce((a, p) => a + Number(p.qty || 0) * Number(p.cost || 0), 0));
+  return `
+    <h3>Stock Report</h3>
+    <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>As of:</strong> now (current stock)</p>
+    ${table(rows, ['SL No.', 'Product', 'Brand', 'IMEI', 'Qty', 'Cost', 'Sale Price', 'Stock Value'])}
+    <p><strong>Total:</strong> ${totalQty} pcs &nbsp; <strong>Stock value:</strong> ${money(totalValue)} (at cost price)</p>
+    <p class="small">Only products with stock are listed.</p>`;
+}
+// Purchase Report — purchases received on the shown day, in the
+// selected branch.
+function purchaseReportHtml(){
+  const date = repDateVal();
+  const items = (state.purchases || []).filter(p => !p.voided && p.date === date).slice()
+    .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  const rows = items.map((p, i) => `<tr><td>${i + 1}</td><td>${p.createdAt ? esc(timeStr(p.createdAt)) : ''}</td><td>${nm(p.name)}</td><td>${nm(p.supplier || '')}</td><td>${p.qty}</td><td>${money(p.cost)}</td><td>${money(p.total)}</td></tr>`);
+  const totalQty = items.reduce((a, p) => a + Number(p.qty || 0), 0);
+  const totalAmt = r2(items.reduce((a, p) => a + Number(p.total || 0), 0));
+  return `
+    <h3>Purchase Report</h3>
+    <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(date)}</p>
+    ${table(rows, ['SL No.', 'Time', 'Product', 'Supplier', 'Qty', 'Unit Cost', 'Total'])}
+    <p><strong>Total:</strong> ${totalQty} pcs &nbsp; <strong>Total purchase:</strong> ${money(totalAmt)}</p>
+    <p class="small">Voided purchases are not counted.</p>`;
 }
 // Daily Sales Report — one row per invoice for the shown day: invoice +
 // memo, customer, items, qty, amount, paid, due, payment method. The
@@ -3481,6 +3523,10 @@ function renderReport(){
     <p class="small">Voided sales are not counted. Memo numbers appear once the v1.31 SQL is run and new sales carry a memo number.</p>`;
   const repBox = document.getElementById('dailyReportWrap');
   if(repBox) repBox.innerHTML = dailyReportHtml(sales);
+  const stockBox = document.getElementById('dailyStockWrap');
+  if(stockBox) stockBox.innerHTML = stockReportHtml();
+  const purBox = document.getElementById('dailyPurchaseWrap');
+  if(purBox) purBox.innerHTML = purchaseReportHtml();
   setReportTab(reportTab);
 }
 // Recompute Total / Net / Closing live while the cash inputs are edited
@@ -3540,6 +3586,8 @@ document.getElementById('repPrevDay').addEventListener('click', () => shiftRepDa
 document.getElementById('repNextDay').addEventListener('click', () => shiftRepDate(1));
 document.getElementById('repTabReport').addEventListener('click', () => setReportTab('report'));
 document.getElementById('repTabSheet').addEventListener('click', () => setReportTab('sheet'));
+document.getElementById('repTabStock').addEventListener('click', () => setReportTab('stock'));
+document.getElementById('repTabPurchase').addEventListener('click', () => setReportTab('purchase'));
 document.getElementById('repToday').addEventListener('click', () => { const el = repDateEl(); if(el){ el.value = today(); renderReport(); } });
 repDateEl().addEventListener('change', () => renderReport());
 
