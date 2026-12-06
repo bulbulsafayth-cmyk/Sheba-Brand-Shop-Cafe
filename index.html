@@ -356,7 +356,7 @@ td{font-variant-numeric:tabular-nums}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.22</p>
+  <p>Mobile Showroom Management · Version 1.23</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -525,7 +525,19 @@ td{font-variant-numeric:tabular-nums}
     <div class="pos-grid">
      <div class="pos-left">
       <div class="pos-card">
-       <div class="pos-step"><b>1</b> Choose product</div>
+       <div class="pos-step"><b>1</b> Customer details</div>
+       <div class="pos-row">
+        <input name="customer" placeholder="👤 Customer name (optional)">
+        <input name="phone" type="tel" placeholder="📞 Phone number (optional)">
+       </div>
+       <div class="adminOnly" style="margin-top:10px">
+        <label class="lbl">Sell to a showroom (Admin only, optional)</label>
+        <select name="showroom" id="saleShowroom"><option value="">— Walk-in customer —</option></select>
+        <div class="small">If a showroom is chosen, the sale is recorded with that showroom as the customer, and its manager must Receive the delivery on login before they can use the app. Stock and purchase history are created when they Receive.</div>
+       </div>
+      </div>
+      <div class="pos-card">
+       <div class="pos-step"><b>2</b> Product details</div>
        <div class="pos-search"><span>🔍</span><input id="saleSearch" placeholder="Type product name or IMEI to search" autocomplete="off"></div>
        <select name="product" id="saleProduct"></select>
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
@@ -551,17 +563,11 @@ td{font-variant-numeric:tabular-nums}
         <button type="button" class="success" id="manualAddBtn">+ Add product to cart</button>
        </div>
       </div>
-      <div class="pos-card">
-       <div class="pos-step"><b>2</b> Customer &amp; payment</div>
-       <div class="pos-row">
-        <input name="customer" placeholder="👤 Customer name (optional)">
-        <input name="phone" type="tel" placeholder="📞 Phone number (optional)">
-       </div>
-       <div class="adminOnly" style="margin-top:10px">
-        <label class="lbl">Sell to a showroom (Admin only, optional)</label>
-        <select name="showroom" id="saleShowroom"><option value="">— Walk-in customer —</option></select>
-        <div class="small">If a showroom is chosen, the sale is recorded with that showroom as the customer, and its manager must Receive the delivery on login before they can use the app. Stock and purchase history are created when they Receive.</div>
-       </div>
+     </div>
+     <div class="pos-right">
+      <div class="pos-card pos-sticky">
+       <div class="pos-step"><b>3</b> Collection</div>
+       <div id="cartBox" class="cart-wrap"></div>
        <label class="lbl">Payment method</label>
        <div class="chips" id="payChips">
         <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="bKash">📱 bKash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Other">⋯ Other</button>
@@ -570,12 +576,6 @@ td{font-variant-numeric:tabular-nums}
        <button type="button" class="secondary sm" id="splitToggle" style="margin-top:12px">✂ Split payment (e.g. Cash + bKash + Card)</button>
        <div id="splitBox" class="hidden"></div>
        <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR</option><option>Other</option></select>
-      </div>
-     </div>
-     <div class="pos-right">
-      <div class="pos-card pos-sticky">
-       <div class="pos-step"><b>3</b> Order summary</div>
-       <div id="cartBox" class="cart-wrap"></div>
        <label class="lbl">Received now (৳)</label>
        <div class="paid-row"><input name="paid" id="salePaid" type="number" min="0" step="0.01" placeholder="Blank = full amount"><button type="button" class="secondary sm" id="payFull">Full amount</button></div>
        <div class="preview" id="salePreview">Add products to the cart.</div>
@@ -806,7 +806,7 @@ td{font-variant-numeric:tabular-nums}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.22 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.23 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
