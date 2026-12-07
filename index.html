@@ -461,7 +461,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.50</p>
+  <p>Mobile Showroom Management · Version 1.51</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -469,6 +469,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <span id="userBadge" class="pill hidden"></span>
   <span class="pill">Supabase Auth</span>
   <button id="logoutBtn" class="secondary hidden">Logout</button>
+  <button id="passkeyBtn" class="secondary sm hidden" title="এই ডিভাইসে Face login চালু করুন">🪪 Face login চালু করুন</button>
  </div>
 </header>
 
@@ -491,6 +492,8 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <div class="login-field"><span class="login-ico">🔒</span><input type="password" id="loginPass" name="password" required placeholder="Password" autocomplete="current-password"><button type="button" class="pw-eye" id="loginPwEye" tabindex="-1">Show</button></div>
     <button type="submit">Sign in</button>
    </form>
+   <button type="button" id="passkeyLoginBtn" class="secondary hidden" style="width:100%;margin-top:10px">🪪 Face ID দিয়ে লগইন</button>
+   <p id="passkeyNote" class="small hidden" style="text-align:center">প্রথমবার পাসওয়ার্ড দিয়ে লগইন করে উপরের "Face login চালু করুন" চাপুন — তারপর থেকে এই ডিভাইসে Face ID-তেই লগইন হবে।</p>
    <p id="authStatus" class="small"></p>
    <p class="small login-note">Showroom managers sign in with their manager account and see only their own showroom.</p>
   </div>
@@ -940,7 +943,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.50 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.51 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -953,7 +956,7 @@ let sb = null;
 if (!window.supabase || !window.supabase.createClient) {
   document.getElementById('authStatus').textContent = 'Supabase library failed to load. Check your internet connection and refresh the page.';
 } else {
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { experimental: { passkey: true } } });
 }
 
 // User ID (e.g. "vivo") -> Supabase-email for ("vivo@sheba.com")
@@ -1148,6 +1151,7 @@ function showLoggedOut(message){
   authPanel.classList.remove('hidden');
   appMain.classList.add('hidden');
   logoutBtn.classList.add('hidden');
+  document.getElementById('passkeyBtn').classList.add('hidden');
   userBadge.classList.add('hidden');
   userBadge.textContent = '';
   document.getElementById('receiptModal').classList.add('hidden');
@@ -1174,6 +1178,7 @@ async function setSessionUI(expectedRole){
   authPanel.classList.add('hidden');
   appMain.classList.remove('hidden');
   logoutBtn.classList.remove('hidden');
+  if(passkeySupported) document.getElementById('passkeyBtn').classList.remove('hidden');
   userBadge.classList.remove('hidden');
   document.querySelectorAll('.adminOnly').forEach(el => el.classList.toggle('hidden', !isAdmin()));
   document.querySelectorAll('.managerOnly').forEach(el => el.classList.toggle('hidden', isAdmin()));
@@ -1225,6 +1230,66 @@ async function handleLogin(form, expectedRole){
     authStatus.textContent = 'Connection problem: ' + (err.message || 'Check your internet');
   } finally { submit.disabled = false; }
 }
+// ========== FACE LOGIN (Supabase passkeys / WebAuthn) ==========
+// Real Face ID login: the phone's Face ID (or fingerprint / Touch ID)
+// proves who you are, and Supabase verifies the passkey — no password
+// is typed or stored in the app. Two steps: (1) Supabase Dashboard →
+// Authentication → Passkeys must be enabled with this site's origin
+// (https://bulbulsafayth-cmyk.github.io) as a Relying Party Origin;
+// (2) each account registers its passkey once from the header button
+// below, then the login page's Face ID button signs them in.
+let passkeySupported = false;
+async function showPasskeyLoginIfSupported(){
+  try {
+    if(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){
+      passkeySupported = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    }
+  } catch(e){ passkeySupported = false; }
+  if(passkeySupported){
+    document.getElementById('passkeyLoginBtn').classList.remove('hidden');
+    document.getElementById('passkeyNote').classList.remove('hidden');
+  }
+}
+function passkeyErrorText(err){
+  const m = String((err && err.message) || err || '').toLowerCase();
+  if(/passkey/.test(m) && /disabled|not enabled|not configured|not allowed/.test(m))
+    return 'Face login এখনো চালু হয়নি — Supabase Dashboard → Authentication → Passkeys থেকে Enable করুন, আর Relying Party Origins-এ https://bulbulsafayth-cmyk.github.io যোগ করুন।';
+  if(/no.*passkey|not found|not registered|no credentials|no credential/.test(m))
+    return 'এই ডিভাইসে Face login এখনো চালু হয়নি — প্রথমে পাসওয়ার্ড দিয়ে লগইন করে হেডারের "Face login চালু করুন" চাপুন।';
+  if(/cancel|abort|notallowederror/.test(m))
+    return 'Face ID যাচাই বাতিল হয়েছে — আবার চেষ্টা করুন।';
+  return (err && err.message) || 'আবার চেষ্টা করুন';
+}
+async function handlePasskeyLogin(){
+  if(!sb){ authStatus.textContent = 'Supabase library failed to load. Check your internet connection and refresh the page.'; return; }
+  const btn = document.getElementById('passkeyLoginBtn');
+  btn.disabled = true;
+  authStatus.textContent = 'Face ID দিয়ে যাচাই হচ্ছে…';
+  pendingDenyMessage = '';
+  try {
+    const { data, error } = await sb.auth.signInWithPasskey();
+    if(error){ authStatus.textContent = 'Face login হয়নি: ' + passkeyErrorText(error); return; }
+    if(!data.session){ authStatus.textContent = 'Login was not completed.'; return; }
+    await setSessionUI(loginRole);
+    authStatus.textContent = pendingDenyMessage || '';
+  } catch(err){
+    authStatus.textContent = 'Face login হয়নি: ' + passkeyErrorText(err);
+  } finally { btn.disabled = false; }
+}
+async function handleRegisterPasskey(){
+  if(!sb) return;
+  const btn = document.getElementById('passkeyBtn');
+  btn.disabled = true;
+  try {
+    const { error } = await sb.auth.registerPasskey();
+    if(error){ alert('Face login চালু হয়নি: ' + passkeyErrorText(error)); return; }
+    alert('✅ Face login চালু হয়েছে — পরের বার লগইন পেজে "Face ID দিয়ে লগইন" চাপলেই হবে।');
+  } catch(err){
+    alert('Face login চালু হয়নি: ' + passkeyErrorText(err));
+  } finally { btn.disabled = false; }
+}
+document.getElementById('passkeyLoginBtn').addEventListener('click', handlePasskeyLogin);
+document.getElementById('passkeyBtn').addEventListener('click', handleRegisterPasskey);
 // One login form, two tabs (Admin / Showroom Manager) — the tab picks the
 // expected role; a wrong-role account is still signed out with a message.
 let loginRole = 'admin';
@@ -4061,6 +4126,7 @@ setSessionUI().then(() => { if(pendingDenyMessage) authStatus.textContent = pend
     console.error(err);
     authStatus.textContent = 'Initial connection problem: ' + (err.message || 'refresh the page');
   });
+showPasskeyLoginIfSupported();
 </script>
 </body>
 </html>
