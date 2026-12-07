@@ -327,6 +327,34 @@ td{font-variant-numeric:tabular-nums}
 .notice{border-radius:12px}
 .modal{box-shadow:0 24px 60px -18px rgba(2,3,10,.6)}
 @media(max-width:600px){main{padding:14px 12px}.panel{padding:16px}.card .value{font-size:22px}}
+/* ===== Mac-style motion (v1.50) — spring easing, soft fades, gentle lifts ===== */
+:root{--ease-spring:cubic-bezier(.34,1.56,.64,1);--ease-smooth:cubic-bezier(.22,1,.36,1)}
+/* tab sections fade + rise when opened (like a macOS window appearing) */
+.tabcontent{animation:tabIn .28s var(--ease-smooth)}
+@keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* modals: overlay fades, the card springs in */
+.modal-overlay{animation:overlayIn .2s ease-out}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.modal{animation:popIn .32s var(--ease-spring)}
+@keyframes popIn{from{transform:scale(.92) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+/* buttons: lift on hover, press down on tap */
+button{transition:transform .18s var(--ease-spring),filter .18s,box-shadow .18s}
+button:not(:disabled):hover{transform:translateY(-1px)}
+/* cards + panels: springy lift */
+.card,.panel,.sidebar,.toolbar{transition:transform .25s var(--ease-spring),box-shadow .25s var(--ease-smooth)}
+/* sidebar slides with a spring */
+.sidebar{transition:transform .32s var(--ease-spring)}
+/* showroom cards: lift on hover */
+.sell-card{transition:transform .2s var(--ease-spring),box-shadow .2s,border-color .2s,background .2s}
+.sell-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,23,42,.12)}
+/* login card springs in */
+.login-card-new{animation:popIn .35s var(--ease-spring)}
+/* toast slides in with a spring */
+.toast{animation:tIn .3s var(--ease-spring)}
+/* table rows fade their hover */
+table tbody tr{transition:background .15s var(--ease-smooth)}
+/* inputs: softer macOS-style focus ring */
+select:focus,input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(37,99,235,.18)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 /* Sell to Showroom — demo-style panel */
 .sell-steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
@@ -433,7 +461,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.49</p>
+  <p>Mobile Showroom Management · Version 1.50</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -912,7 +940,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.49 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.50 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
