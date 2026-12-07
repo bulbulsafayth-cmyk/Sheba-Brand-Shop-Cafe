@@ -433,7 +433,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.46</p>
+  <p>Mobile Showroom Management · Version 1.47</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -643,7 +643,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        <div id="cartBox" class="cart-wrap"></div>
        <label class="lbl">Payment method</label>
        <div class="chips" id="payChips">
-        <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="Bkash">📱 Bkash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Other">⋯ Other</button>
+        <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="Bkash">📱 Bkash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Ok Wallet">👛 Ok Wallet</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Other">⋯ Other</button>
        </div>
        <div class="chips qr hidden" id="qrBanks"><span class="lbl" style="width:100%;margin:8px 0 0">Bangla QR — received in which account?</span></div>
        <div id="bankRow" class="hidden" style="margin-top:8px">
@@ -652,7 +652,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        </div>
        <button type="button" class="secondary sm" id="splitToggle" style="margin-top:12px">✂ Split payment (e.g. Cash + Bkash + Card)</button>
        <div id="splitBox" class="hidden"></div>
-       <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR</option><option>Other</option></select>
+       <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Ok Wallet</option><option>Bank</option><option>Card</option><option>Bangla QR</option><option>Other</option></select>
        <label class="lbl">Received now (৳)</label>
        <div class="paid-row"><input name="paid" id="salePaid" type="number" min="0" step="0.01" placeholder="Blank = full amount"><button type="button" class="secondary sm" id="payFull">Full amount</button></div>
        <div class="preview" id="salePreview">Add products to the cart.</div>
@@ -809,12 +809,14 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <button class="secondary sm rep-tab" id="repTabStock">Stock Report</button>
     <button class="secondary sm rep-tab managerOnly" id="repTabPurchase">Purchase Report</button>
     <button class="secondary sm rep-tab adminOnly" id="repTabSales">Sales Report</button>
+    <button class="secondary sm rep-tab" id="repTabCard">Card Sale Report</button>
    </div>
    <div id="dailyReportWrap"></div>
    <div id="dailySheetWrap" class="hidden"><div id="reportSummary"></div></div>
    <div id="dailyStockWrap" class="hidden"></div>
    <div id="dailyPurchaseWrap" class="hidden"></div>
    <div id="dailySalesWrap" class="hidden"></div>
+   <div id="dailyCardWrap" class="hidden"></div>
    <button id="printBtn" class="no-print">Print daily report</button>
   </div>
  </section>
@@ -854,7 +856,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <form id="payForm">
    <div class="formgrid">
     <input required name="amount" type="number" min="0.01" step="0.01" placeholder="Amount received">
-    <select name="payment"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR (One Bank)</option><option>Bangla QR (UCBL Sheba BS Cafe)</option><option>Bangla QR (DBBL Sheba BS Cafe)</option><option>Other</option></select>
+    <select name="payment"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Ok Wallet</option><option>Bank</option><option>Card</option><option>Bangla QR (One Bank)</option><option>Bangla QR (UCBL Sheba BS Cafe)</option><option>Bangla QR (DBBL Sheba BS Cafe)</option><option>Other</option></select>
     <input name="note" placeholder="Note (optional)">
    </div>
    <div class="modal-actions">
@@ -906,7 +908,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.46 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.47 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2130,7 +2132,7 @@ document.getElementById('qMinus').onclick = () => { const q = document.getElemen
 document.getElementById('qPlus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; const mx = parseInt(q.max) || Infinity; q.value = Math.min(mx, (parseInt(q.value) || 0) + 1); };
 const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe'];
 const BANK_ACCOUNTS = ['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution'];
-const PAY_METHODS = [['Cash','💵'],['Bkash','📱'],['Nagad','📲'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Other','⋯']];
+const PAY_METHODS = [['Cash','💵'],['Bkash','📱'],['Nagad','📲'],['Ok Wallet','👛'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Other','⋯']];
 let qrBank = QR_BANKS[0], splitOn = false;
 const $id = i => document.getElementById(i);
 
@@ -3386,14 +3388,15 @@ function timeStr(iso){
   return new Date(iso).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
 }
 function setReportTab(t){
-  // Purchase Report is for the showroom (manager); Sales Report is for
-  // Admin — each role is kept off the other's tab.
+  // Card Sale Report is for everyone (manager: own showroom only, read-only;
+  // Admin: all showrooms + the edit form). Purchase stays manager-only,
+  // Sales stays Admin-only.
   if(t === 'purchase' && isAdmin()) t = 'report';
   if(t === 'sales' && !isAdmin()) t = 'report';
-  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales'].includes(t) ? t : 'report';
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap' };
-  const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales' };
-  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report' };
+  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card'].includes(t) ? t : 'report';
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap' };
+  const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales', card: 'repTabCard' };
+  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report' };
   for(const k of Object.keys(wraps)){
     const w = document.getElementById(wraps[k]);
     if(w) w.classList.toggle('hidden', reportTab !== k);
@@ -3449,6 +3452,16 @@ let salesReportKey = '';
 let salesReportRows = null; // [{branchId, name, invoices, pcs, amount, discount, expense}]
 let salesReportLoading = '';
 let salesReportNote = '';
+// Card Sale Report (v1.47) — one row per showroom for the shown day:
+// opening transit + today's card sales by method + credit + charge.
+// Rows: [{branchId, name, opening, pos, sale, credit, creditDate, charge,
+// closing, remarks, openingBreakdown}]. Managers see only their own
+// showroom; Admin sees all six and edits the manual columns.
+let cardReportKey = '';
+let cardReportRows = null;
+let cardReportLoading = '';
+let cardReportNote = '';
+let cardTransitOk = true;
 let salesReportExpensesOk = true;
 async function loadSalesReport(date, force){
   if(!isAdmin()) return;
@@ -3519,6 +3532,192 @@ function salesReportHtml(){
     <p><strong>Total:</strong> ${totalPcs} pcs &nbsp; <strong>Total sales:</strong> ${money(totalAmt)} &nbsp; <strong>Total discount:</strong> ${money(totalDiscount)} &nbsp; <strong>Total expense:</strong> ${totalExpense === null ? '—' : money(totalExpense)}</p>
     <p class="small">Sales = after discount. Deliveries from the warehouse are not counted here.${salesReportExpensesOk ? '' : ' ⚠️ Expense data is not available — the v1.31 SQL (expenses table) has not been run yet.'}</p>`;
 }
+// Card Sale Report (v1.47) — the sheet Afia sends her boss: one row per
+// showroom for the shown day, in the sheet's own columns.
+// "Card sale" = every payment except Cash (Bkash, Nagad, Ok Wallet, Card,
+// Bank + account, Bangla QR + account). Only today's SALES count — a due
+// collected later by Bkash/Card is a collection, not a sale, so it is
+// not counted here.
+// Split a sale's payment string into its card (non-cash) parts.
+// Single: "Bkash" (amount = received), "Bank (DBBL 1994)",
+// "Bangla QR (One Bank)". Split: "Bkash ৳5000 + Cash ৳3000" — the
+// amounts ride in the string. Cash parts are left out; the old spelling
+// (small b, big K) reads as Bkash.
+function cardParts(payment, received){
+  const out = [];
+  const s = String(payment || '').trim();
+  if(!s) return out;
+  for(const c of s.split('+')){
+    const part = c.trim();
+    if(!part) continue;
+    const m = part.match(/^(.*?)\s*৳\s*([\d,]+(?:\.\d+)?)$/);
+    const rawName = m ? m[1].trim() : part;
+    const amt = m ? r2(parseFloat(m[2].replace(/,/g, '')) || 0) : r2(Number(received || 0));
+    if(/^cash$/i.test(rawName)) continue;
+    const paren = rawName.match(/^(.+?)\s*\((.+)\)$/);
+    let name = paren ? paren[2].trim() : rawName;
+    if(/^bkash$/i.test(name)) name = 'Bkash';
+    if(amt > 0) out.push({ name, amount: amt });
+  }
+  return out;
+}
+function cardPosStr(parts){
+  return (parts || []).map(p => p.name + '-' + String(r2(p.amount))).join(' ');
+}
+async function loadCardReport(date, force){
+  const key = date;
+  if(!force && key === cardReportKey) return;
+  if(!force && key === cardReportLoading) return;
+  cardReportLoading = key;
+  try {
+    const y = new Date(date + 'T12:00:00'); y.setDate(y.getDate() - 1);
+    const yesterday = dateFmt.format(y);
+    const start = new Date(yesterday + 'T00:00:00+06:00');
+    const end = new Date(new Date(date + 'T00:00:00+06:00').getTime() + 24 * 60 * 60 * 1000);
+    const [saleRows, transitRows] = await Promise.all([
+      fetchAll(() => sb.from('sales')
+        .select('id,branch_id,payment_method,paid_amount,invoice_id,created_at')
+        .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false)),
+      // The card_transit table may not exist yet (v1.47 SQL not run) —
+      // that must not block the auto sales part, so its failure is swallowed.
+      fetchAll(() => sb.from('card_transit').select('branch_id,transit_date,opening,opening_breakdown,credit_amount,credit_date,charge').in('transit_date', [yesterday, date])).catch(() => null),
+    ]);
+    cardTransitOk = transitRows !== null;
+    // Group sale lines by invoice: one payment string + the received
+    // total per invoice (lines of an invoice share the payment method).
+    const byInv = new Map();
+    for(const r of saleRows || []){
+      const d = dateOf(r.created_at);
+      const k = (r.invoice_id || ('line-' + (r.id || d))) + '|' + d + '|' + (r.branch_id || '');
+      const g = byInv.get(k) || { branchId: r.branch_id, date: d, payment: '', received: 0 };
+      g.received = r2(g.received + Number(r.paid_amount || 0));
+      if(!g.payment && r.payment_method) g.payment = r.payment_method;
+      byInv.set(k, g);
+    }
+    // Per (day, branch): card amounts by display name, first-seen order.
+    const dayBranch = new Map();
+    for(const g of byInv.values()){
+      for(const p of cardParts(g.payment, g.received)){
+        const k = g.date + '|' + g.branchId;
+        const e = dayBranch.get(k) || { parts: [] };
+        const ex = e.parts.find(x => x.name === p.name);
+        if(ex) ex.amount = r2(ex.amount + p.amount); else e.parts.push({ name: p.name, amount: p.amount });
+        dayBranch.set(k, e);
+      }
+    }
+    const transitByKey = new Map();
+    for(const r of transitRows || []) transitByKey.set(r.branch_id + '|' + r.transit_date, r);
+    const showrooms = branchRows.filter(b => b.name !== 'Sheba Warehouse' && b.name !== 'Infinix Brand Shop Ctg');
+    const visible = isAdmin() ? showrooms : showrooms.filter(b => b.id === (currentBranchRow() || {}).id);
+    cardReportRows = visible.map(b => {
+      const todayParts = (dayBranch.get(date + '|' + b.id) || { parts: [] }).parts;
+      const yestParts = (dayBranch.get(yesterday + '|' + b.id) || { parts: [] }).parts;
+      const tRow = transitByKey.get(b.id + '|' + date) || null;
+      const yRow = transitByKey.get(b.id + '|' + yesterday) || null;
+      const yestSale = r2(yestParts.reduce((a, p) => a + p.amount, 0));
+      // Yesterday's closing becomes today's opening — the chain that
+      // carries the transit forward day by day.
+      const yestClosing = yRow ? r2(Number(yRow.opening || 0) + yestSale - Number(yRow.credit_amount || 0) - Number(yRow.charge || 0)) : null;
+      const opening = tRow ? Number(tRow.opening || 0) : (yestClosing !== null ? yestClosing : 0);
+      const credit = tRow ? Number(tRow.credit_amount || 0) : 0;
+      const creditDate = tRow ? (tRow.credit_date || '') : '';
+      const charge = tRow ? Number(tRow.charge || 0) : 0;
+      const prevRemarks = ((yRow && yRow.opening_breakdown ? yRow.opening_breakdown + ' ' : '') + cardPosStr(yestParts)).trim();
+      const openingBreakdown = tRow ? (tRow.opening_breakdown || '') : prevRemarks;
+      const sale = r2(todayParts.reduce((a, p) => a + p.amount, 0));
+      const closing = r2(opening + sale - credit - charge);
+      const remarks = ((openingBreakdown ? openingBreakdown + ' ' : '') + cardPosStr(todayParts)).trim();
+      return { branchId: b.id, name: b.name, opening, pos: cardPosStr(todayParts), sale, credit, creditDate, charge, closing, remarks, openingBreakdown };
+    });
+    cardReportKey = key;
+    cardReportNote = '';
+    renderReport();
+  } catch(e){
+    cardReportNote = 'Card sale report could not be loaded: ' + friendlyError(e);
+    cardReportRows = null;
+    renderReport();
+  } finally {
+    if(cardReportLoading === key) cardReportLoading = '';
+  }
+}
+function cardReportHtml(){
+  const date = repDateVal();
+  if(!cardReportRows){
+    return `
+    <h3>Card Sale Report</h3>
+    <p><strong>Date:</strong> ${esc(date)}</p>
+    <div class="empty">${cardReportLoading ? 'Loading…' : 'No data yet.'}</div>
+    ${cardReportNote ? `<p class="small">⚠️${esc(cardReportNote)}</p>` : ''}`;
+  }
+  const rows = cardReportRows.map((r, i) => `<tr><td>${i + 1}</td><td>${nm(r.name)}</td><td>${money(r.opening)}</td><td>${esc(r.pos || '—')}</td><td>${money(r.sale)}</td><td>${esc(date)}</td><td>${money(r.credit)}</td><td>${esc(r.creditDate || '')}</td><td>${money(r.charge)}</td><td>${money(r.closing)}</td><td>${esc(r.remarks || '')}</td></tr>`);
+  const tOpening = r2(cardReportRows.reduce((a, r) => a + r.opening, 0));
+  const tSale = r2(cardReportRows.reduce((a, r) => a + r.sale, 0));
+  const tCredit = r2(cardReportRows.reduce((a, r) => a + r.credit, 0));
+  const tCharge = r2(cardReportRows.reduce((a, r) => a + r.charge, 0));
+  const tClosing = r2(cardReportRows.reduce((a, r) => a + r.closing, 0));
+  return `
+    <h3>Card Sale Report</h3>
+    <p><strong>Date:</strong> ${esc(date)} &nbsp; <strong>Showrooms:</strong> ${cardReportRows.length}</p>
+    ${table(rows, ['SL No.', 'Showroom', 'Opening Transit', 'POS Name / Card Type', 'Sale Amount', 'Sale Date', 'Credit Amount', 'Credit Date', 'Card Sale Charge', 'Closing Transit', 'Remarks'])}
+    <p><strong>Total:</strong> Opening ${money(tOpening)} &nbsp; Sale ${money(tSale)} &nbsp; Credit ${money(tCredit)} &nbsp; Charge ${money(tCharge)} &nbsp; Closing ${money(tClosing)}</p>
+    <p class="small">Card sale = every payment except Cash (Bkash, Nagad, Ok Wallet, Card, Bank, Bangla QR). Only today's sales count — a due collected later by Bkash/Card is a collection, not a sale. Closing = Opening + Sale − Credit − Charge.${cardTransitOk ? '' : ' ⚠️ Card transit data is not available — the v1.47 SQL (card_transit table) has not been run yet.'}</p>
+    ${isAdmin() ? cardTransitFormHtml() : ''}`;
+}
+// Admin-only edit form under the table: one showroom's manual transit
+// for the shown day. Rendered only for Admin (isAdmin() here — a
+// .adminOnly class would not work, it is toggled once at login while
+// this HTML is rendered later).
+function cardTransitFormHtml(){
+  const opts = branchRows.filter(b => b.name !== 'Sheba Warehouse' && b.name !== 'Infinix Brand Shop Ctg')
+    .map(b => `<option value="${esc(b.id)}">${nm(b.name)}</option>`).join('');
+  const first = (cardReportRows || [])[0] || { opening: 0, openingBreakdown: '', credit: 0, creditDate: '', charge: 0 };
+  return `<div class="no-print" style="margin-top:12px;border-top:1px solid #ddd;padding-top:8px">
+    <h3>Update transit (Admin only)</h3>
+    <p class="small">Opening defaults to yesterday's closing — type it once, then it carries forward. Save once per showroom per day.</p>
+    <div class="formgrid">
+     <select id="cardBranchSel" onchange="syncCardTransitForm()">${opts}</select>
+     <input id="cardOpening" type="number" min="0" step="0.01" placeholder="Opening transit" value="${first.opening}">
+     <input id="cardOpeningBreakdown" placeholder="Opening breakdown, e.g. Bkash-5000 Nagad-10000" value="${esc(first.openingBreakdown || '')}">
+     <input id="cardCredit" type="number" min="0" step="0.01" placeholder="Credit amount" value="${first.credit}">
+     <input id="cardCreditDate" type="date" value="${esc(first.creditDate || '')}">
+     <input id="cardCharge" type="number" min="0" step="0.01" placeholder="Card sale charge" value="${first.charge}">
+    </div>
+    <div class="modal-actions"><button type="button" class="secondary sm" onclick="saveCardTransit()">Save transit</button></div>
+    <p class="small">Date: ${esc(repDateVal())} — the save applies to the date shown above.</p>
+   </div>`;
+}
+// Refill the edit form when the showroom select changes.
+window.syncCardTransitForm = () => {
+  const id = document.getElementById('cardBranchSel')?.value;
+  const r = (cardReportRows || []).find(x => x.branchId === id);
+  if(!r) return;
+  const set = (elId, v) => { const el = document.getElementById(elId); if(el) el.value = v; };
+  set('cardOpening', String(r.opening));
+  set('cardOpeningBreakdown', r.openingBreakdown || '');
+  set('cardCredit', String(r.credit));
+  set('cardCreditDate', r.creditDate || '');
+  set('cardCharge', String(r.charge));
+};
+window.saveCardTransit = async () => {
+  if(!isAdmin()){ alert('Only Admin can edit the card transit.'); return; }
+  const branchId = document.getElementById('cardBranchSel')?.value || '';
+  const br = (branchRows || []).find(b => b.id === branchId);
+  if(!br){ alert('Select a showroom first.'); return; }
+  const opening = parseNum(document.getElementById('cardOpening')?.value);
+  const credit = parseNum(document.getElementById('cardCredit')?.value);
+  const charge = parseNum(document.getElementById('cardCharge')?.value);
+  if(!Number.isFinite(opening) || opening < 0 || !Number.isFinite(credit) || credit < 0 || !Number.isFinite(charge) || charge < 0){ alert('Enter valid opening, credit and charge amounts.'); return; }
+  const breakdown = String(document.getElementById('cardOpeningBreakdown')?.value || '').trim();
+  const creditDate = String(document.getElementById('cardCreditDate')?.value || '').trim() || null;
+  try {
+    const { error } = await sb.from('card_transit').upsert(
+      [{ branch_id: br.id, transit_date: repDateVal(), opening, opening_breakdown: breakdown, credit_amount: credit, credit_date: creditDate, charge }],
+      { onConflict: 'branch_id,transit_date' });
+    if(error) throw error;
+    await loadCardReport(repDateVal(), true);
+    alert('Transit saved for ' + br.name + ' (' + repDateVal() + ').');
+  } catch(err){ alert('Transit could not be saved: ' + friendlyError(err) + ' — check whether the v1.47 card_transit SQL has been run.'); }
+};
 // Daily Sales Report — one row per invoice for the shown day: invoice +
 // memo, customer, items, qty, amount, paid, due, payment method. The
 // sheet groups the same sales by model; this lists them by bill.
@@ -3689,7 +3888,10 @@ function renderReport(){
   if(purBox) purBox.innerHTML = purchaseReportHtml();
   const salesBox = document.getElementById('dailySalesWrap');
   if(salesBox) salesBox.innerHTML = salesReportHtml();
+  const cardBox = document.getElementById('dailyCardWrap');
+  if(cardBox) cardBox.innerHTML = cardReportHtml();
   if(reportTab === 'sales' && repDateVal() !== salesReportKey) loadSalesReport(repDateVal());
+  if(reportTab === 'card' && repDateVal() !== cardReportKey) loadCardReport(repDateVal());
   setReportTab(reportTab);
 }
 // Recompute Total / Net / Closing live while the cash inputs are edited
@@ -3752,6 +3954,7 @@ document.getElementById('repTabSheet').addEventListener('click', () => setReport
 document.getElementById('repTabStock').addEventListener('click', () => setReportTab('stock'));
 document.getElementById('repTabPurchase').addEventListener('click', () => setReportTab('purchase'));
 document.getElementById('repTabSales').addEventListener('click', () => setReportTab('sales'));
+document.getElementById('repTabCard').addEventListener('click', () => setReportTab('card'));
 document.getElementById('repToday').addEventListener('click', () => { const el = repDateEl(); if(el){ el.value = today(); renderReport(); } });
 repDateEl().addEventListener('change', () => renderReport());
 
