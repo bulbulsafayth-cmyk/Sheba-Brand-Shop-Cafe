@@ -461,7 +461,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.51</p>
+  <p>Mobile Showroom Management · Version 1.52</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -943,7 +943,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.51 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.52 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1178,7 +1178,7 @@ async function setSessionUI(expectedRole){
   authPanel.classList.add('hidden');
   appMain.classList.remove('hidden');
   logoutBtn.classList.remove('hidden');
-  if(passkeySupported) document.getElementById('passkeyBtn').classList.remove('hidden');
+  document.getElementById('passkeyBtn').classList.remove('hidden');
   userBadge.classList.remove('hidden');
   document.querySelectorAll('.adminOnly').forEach(el => el.classList.toggle('hidden', !isAdmin()));
   document.querySelectorAll('.managerOnly').forEach(el => el.classList.toggle('hidden', isAdmin()));
@@ -1239,15 +1239,21 @@ async function handleLogin(form, expectedRole){
 // (2) each account registers its passkey once from the header button
 // below, then the login page's Face ID button signs them in.
 let passkeySupported = false;
-async function showPasskeyLoginIfSupported(){
+async function initPasskeyButtons(){
   try {
     if(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){
       passkeySupported = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
     }
   } catch(e){ passkeySupported = false; }
-  if(passkeySupported){
-    document.getElementById('passkeyLoginBtn').classList.remove('hidden');
-    document.getElementById('passkeyNote').classList.remove('hidden');
+  // The buttons are always visible — on a device without Face ID /
+  // fingerprint they look faded, and tapping one explains why instead
+  // of silently hiding (v1.51 hid them, so on a desktop with no
+  // biometric they were nowhere to be found).
+  document.getElementById('passkeyLoginBtn').classList.remove('hidden');
+  document.getElementById('passkeyNote').classList.remove('hidden');
+  if(!passkeySupported){
+    document.getElementById('passkeyLoginBtn').style.opacity = '.55';
+    document.getElementById('passkeyBtn').style.opacity = '.55';
   }
 }
 function passkeyErrorText(err){
@@ -1262,6 +1268,7 @@ function passkeyErrorText(err){
 }
 async function handlePasskeyLogin(){
   if(!sb){ authStatus.textContent = 'Supabase library failed to load. Check your internet connection and refresh the page.'; return; }
+  if(!passkeySupported){ authStatus.textContent = 'এই ডিভাইসে Face ID/ফিঙ্গারপ্রিন্ট নেই — Face ID আছে এমন ফোনে লগইন করুন।'; return; }
   const btn = document.getElementById('passkeyLoginBtn');
   btn.disabled = true;
   authStatus.textContent = 'Face ID দিয়ে যাচাই হচ্ছে…';
@@ -1278,6 +1285,7 @@ async function handlePasskeyLogin(){
 }
 async function handleRegisterPasskey(){
   if(!sb) return;
+  if(!passkeySupported){ alert('এই ডিভাইসে Face ID/ফিঙ্গারপ্রিন্ট নেই — Face ID আছে এমন ফোনে লগইন করে "Face login চালু করুন" চাপুন।'); return; }
   const btn = document.getElementById('passkeyBtn');
   btn.disabled = true;
   try {
@@ -4126,7 +4134,7 @@ setSessionUI().then(() => { if(pendingDenyMessage) authStatus.textContent = pend
     console.error(err);
     authStatus.textContent = 'Initial connection problem: ' + (err.message || 'refresh the page');
   });
-showPasskeyLoginIfSupported();
+initPasskeyButtons();
 </script>
 </body>
 </html>
