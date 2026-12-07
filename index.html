@@ -433,7 +433,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.47</p>
+  <p>Mobile Showroom Management · Version 1.48</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -649,6 +649,10 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        <div id="bankRow" class="hidden" style="margin-top:8px">
         <label class="lbl">Bank — received in which account?</label>
         <select id="bankAccountSel" style="width:100%"><option>Dutch Bangla Bank</option><option>DBBL 1994</option><option>DBBL 5451</option><option>Dhaka Bank Telecom</option><option>City Bank Telecom</option><option>One Bank Distribution</option></select>
+       </div>
+       <div id="cardRow" class="hidden" style="margin-top:8px">
+        <label class="lbl">Card — received in which account?</label>
+        <select id="cardAccountSel" style="width:100%"><option>Dbbl Sheba Telecom</option><option>Dbbl Sheba Brand Shop Cafe</option><option>Dbbl Sheba Smartphone Cafe</option><option>Ucbl Sheba Brand Shop Cafe</option></select>
        </div>
        <button type="button" class="secondary sm" id="splitToggle" style="margin-top:12px">✂ Split payment (e.g. Cash + Bkash + Card)</button>
        <div id="splitBox" class="hidden"></div>
@@ -908,7 +912,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.47 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.48 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2132,6 +2136,7 @@ document.getElementById('qMinus').onclick = () => { const q = document.getElemen
 document.getElementById('qPlus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; const mx = parseInt(q.max) || Infinity; q.value = Math.min(mx, (parseInt(q.value) || 0) + 1); };
 const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe'];
 const BANK_ACCOUNTS = ['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution'];
+const CARD_ACCOUNTS = ['Dbbl Sheba Telecom', 'Dbbl Sheba Brand Shop Cafe', 'Dbbl Sheba Smartphone Cafe', 'Ucbl Sheba Brand Shop Cafe'];
 const PAY_METHODS = [['Cash','💵'],['Bkash','📱'],['Nagad','📲'],['Ok Wallet','👛'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Other','⋯']];
 let qrBank = QR_BANKS[0], splitOn = false;
 const $id = i => document.getElementById(i);
@@ -2141,6 +2146,7 @@ function syncPayChips(){
   document.querySelectorAll('#payChips button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
   $id('qrBanks').classList.toggle('hidden', v !== 'Bangla QR' || splitOn);
   $id('bankRow').classList.toggle('hidden', v !== 'Bank' || splitOn);
+  $id('cardRow').classList.toggle('hidden', v !== 'Card' || splitOn);
   document.querySelectorAll('#qrBanks button').forEach(b => b.classList.toggle('active', b.dataset.b === qrBank));
 }
 QR_BANKS.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.b = n; b.textContent = '🏦 ' + n; b.onclick = () => { qrBank = n; syncPayChips(); }; $id('qrBanks').appendChild(b); });
@@ -2155,6 +2161,7 @@ function readSplit(){
       let m = r.dataset.m;
       if(m === 'Bangla QR') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Bank') m += ' (' + r.querySelector('select').value + ')';
+      if(m === 'Card') m += ' (' + r.querySelector('select').value + ')';
       parts.push({ m, a });
     }
   });
@@ -2168,6 +2175,7 @@ window.getSalePaymentMethod = () => {
   const v = $id('salePayment').value;
   if(v === 'Bangla QR') return 'Bangla QR (' + qrBank + ')';
   if(v === 'Bank') return 'Bank (' + $id('bankAccountSel').value + ')';
+  if(v === 'Card') return 'Card (' + $id('cardAccountSel').value + ')';
   return v;
 };
 function splitUpdateInfo(){
@@ -2191,7 +2199,8 @@ function buildSplit(){
   box.innerHTML = '<div class="lbl">Enter the amount received through each method</div>' + PAY_METHODS.map(([m, ic]) =>
     '<div class="sp-row" data-m="' + m + '"><span class="sn">' + ic + ' ' + m + '</span><input type="number" min="0" step="0.01" placeholder="0"><button type="button" class="secondary sm">Rest</button>' +
     (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
-    (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
+    (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
+    (m === 'Card' ? '<select>' + CARD_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
   box.querySelectorAll('.sp-row').forEach(r => {
     r.querySelector('input').addEventListener('input', splitSync);
     r.querySelector('button').onclick = () => {
@@ -2214,7 +2223,7 @@ function setSplit(on){
   syncPayChips(); updateSalePreview();
 }
 $id('splitToggle').onclick = () => setSplit(!splitOn);
-document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; if(splitOn) setSplit(false); syncPayChips(); updateSalePreview(); }, 0));
+document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; $id('cardAccountSel').selectedIndex = 0; if(splitOn) setSplit(false); syncPayChips(); updateSalePreview(); }, 0));
 document.getElementById('payFull').onclick = () => { if(!cart.length) return; document.getElementById('salePaid').value = cartTotals().total; updateSalePreview(); };
 document.getElementById('saleProduct').addEventListener('change', refreshProdInfo);
 document.getElementById('saleSearch').addEventListener('input', () => setTimeout(refreshProdInfo, 0));
