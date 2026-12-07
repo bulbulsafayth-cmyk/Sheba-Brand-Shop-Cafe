@@ -433,7 +433,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.48</p>
+  <p>Mobile Showroom Management · Version 1.49</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -643,7 +643,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        <div id="cartBox" class="cart-wrap"></div>
        <label class="lbl">Payment method</label>
        <div class="chips" id="payChips">
-        <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="Bkash">📱 Bkash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Ok Wallet">👛 Ok Wallet</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Other">⋯ Other</button>
+        <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="Bkash">📱 Bkash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Other">⋯ Other</button>
        </div>
        <div class="chips qr hidden" id="qrBanks"><span class="lbl" style="width:100%;margin:8px 0 0">Bangla QR — received in which account?</span></div>
        <div id="bankRow" class="hidden" style="margin-top:8px">
@@ -656,7 +656,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        </div>
        <button type="button" class="secondary sm" id="splitToggle" style="margin-top:12px">✂ Split payment (e.g. Cash + Bkash + Card)</button>
        <div id="splitBox" class="hidden"></div>
-       <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Ok Wallet</option><option>Bank</option><option>Card</option><option>Bangla QR</option><option>Other</option></select>
+       <select name="payment" id="salePayment" style="display:none"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR</option><option>Other</option></select>
        <label class="lbl">Received now (৳)</label>
        <div class="paid-row"><input name="paid" id="salePaid" type="number" min="0" step="0.01" placeholder="Blank = full amount"><button type="button" class="secondary sm" id="payFull">Full amount</button></div>
        <div class="preview" id="salePreview">Add products to the cart.</div>
@@ -860,7 +860,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <form id="payForm">
    <div class="formgrid">
     <input required name="amount" type="number" min="0.01" step="0.01" placeholder="Amount received">
-    <select name="payment"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Ok Wallet</option><option>Bank</option><option>Card</option><option>Bangla QR (One Bank)</option><option>Bangla QR (UCBL Sheba BS Cafe)</option><option>Bangla QR (DBBL Sheba BS Cafe)</option><option>Other</option></select>
+    <select name="payment"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR (One Bank)</option><option>Bangla QR (UCBL Sheba BS Cafe)</option><option>Bangla QR (DBBL Sheba BS Cafe)</option><option>Other</option></select>
     <input name="note" placeholder="Note (optional)">
    </div>
    <div class="modal-actions">
@@ -912,7 +912,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.48 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.49 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2137,7 +2137,7 @@ document.getElementById('qPlus').onclick = () => { const q = document.getElement
 const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe'];
 const BANK_ACCOUNTS = ['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution'];
 const CARD_ACCOUNTS = ['Dbbl Sheba Telecom', 'Dbbl Sheba Brand Shop Cafe', 'Dbbl Sheba Smartphone Cafe', 'Ucbl Sheba Brand Shop Cafe'];
-const PAY_METHODS = [['Cash','💵'],['Bkash','📱'],['Nagad','📲'],['Ok Wallet','👛'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Other','⋯']];
+const PAY_METHODS = [['Cash','💵'],['Bkash','📱'],['Nagad','📲'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Other','⋯']];
 let qrBank = QR_BANKS[0], splitOn = false;
 const $id = i => document.getElementById(i);
 
@@ -3543,7 +3543,7 @@ function salesReportHtml(){
 }
 // Card Sale Report (v1.47) — the sheet Afia sends her boss: one row per
 // showroom for the shown day, in the sheet's own columns.
-// "Card sale" = every payment except Cash (Bkash, Nagad, Ok Wallet, Card,
+// "Card sale" = every payment except Cash (Bkash, Nagad, Card,
 // Bank + account, Bangla QR + account). Only today's SALES count — a due
 // collected later by Bkash/Card is a collection, not a sale, so it is
 // not counted here.
@@ -3669,7 +3669,7 @@ function cardReportHtml(){
     <p><strong>Date:</strong> ${esc(date)} &nbsp; <strong>Showrooms:</strong> ${cardReportRows.length}</p>
     ${table(rows, ['SL No.', 'Showroom', 'Opening Transit', 'POS Name / Card Type', 'Sale Amount', 'Sale Date', 'Credit Amount', 'Credit Date', 'Card Sale Charge', 'Closing Transit', 'Remarks'])}
     <p><strong>Total:</strong> Opening ${money(tOpening)} &nbsp; Sale ${money(tSale)} &nbsp; Credit ${money(tCredit)} &nbsp; Charge ${money(tCharge)} &nbsp; Closing ${money(tClosing)}</p>
-    <p class="small">Card sale = every payment except Cash (Bkash, Nagad, Ok Wallet, Card, Bank, Bangla QR). Only today's sales count — a due collected later by Bkash/Card is a collection, not a sale. Closing = Opening + Sale − Credit − Charge.${cardTransitOk ? '' : ' ⚠️ Card transit data is not available — the v1.47 SQL (card_transit table) has not been run yet.'}</p>
+    <p class="small">Card sale = every payment except Cash (Bkash, Nagad, Card, Bank, Bangla QR). Only today's sales count — a due collected later by Bkash/Card is a collection, not a sale. Closing = Opening + Sale − Credit − Charge.${cardTransitOk ? '' : ' ⚠️ Card transit data is not available — the v1.47 SQL (card_transit table) has not been run yet.'}</p>
     ${isAdmin() ? cardTransitFormHtml() : ''}`;
 }
 // Admin-only edit form under the table: one showroom's manual transit
