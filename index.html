@@ -71,6 +71,14 @@ footer{text-align:center;padding:18px;color:#e2e8f0;font-size:12px;text-shadow:0
 .modal{background:white;border-radius:14px;padding:22px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.2)}
 .modal h3{margin:0 0 14px;font-size:18px}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.lsa-group{margin-bottom:12px}
+.lsa-showroom{font-size:13px;font-weight:800;margin-bottom:6px}
+.lsa-item{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px;background:#f8fafc}
+body.dark .lsa-item{background:#0f1830;border-color:#1f2d4d}
+.lsa-model{flex:1;min-width:0;font-size:14px;font-weight:600}
+.lsa-qty{flex:none;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px}
+.lsa-qty.zero{background:rgba(220,38,38,.12);color:#dc2626}
+.lsa-qty.few{background:rgba(217,119,6,.14);color:#d97706}
 .bulk-table{width:100%;border-collapse:collapse;margin:10px 0}
 .bulk-table th,.bulk-table td{border:1px solid #e2e8f0;padding:6px 8px;font-size:13px}
 .bulk-table input,.bulk-table select{width:100%;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1}
@@ -461,7 +469,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.56</p>
+  <p>Mobile Showroom Management · Version 1.57</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -910,6 +918,18 @@ body.dark #sellshowroom .empty{color:#c3cee6}
  </div>
 </div>
 
+<!-- ADMIN LOW STOCK BLOCKING ALERT (2 or less in any showroom) -->
+<div id="lowStockAlertModal" class="modal-overlay hidden" style="z-index:400">
+ <div class="modal">
+  <h3 style="color:#dc2626">Low stock alert</h3>
+  <p class="small">These models are low in the showrooms below. Please send stock. You cannot continue until you press OK.</p>
+  <div id="lowStockAlertList"></div>
+  <div class="modal-actions">
+   <button type="button" id="lowStockAlertOk" style="background:#dc2626;border-color:#dc2626;color:#fff;width:100%">OK — I will send stock</button>
+  </div>
+ </div>
+</div>
+
 <!-- SHOWROOM DELIVERY RECEIPT MODAL (blocking) -->
 <div id="receiptModal" class="modal-overlay hidden" style="z-index:300">
  <div class="modal" style="max-width:640px">
@@ -951,7 +971,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.56 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.57 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1163,6 +1183,8 @@ function showLoggedOut(message){
   userBadge.classList.add('hidden');
   userBadge.textContent = '';
   document.getElementById('receiptModal').classList.add('hidden');
+  document.getElementById('lowStockAlertModal').classList.add('hidden');
+  lowStockAlertShown = false;
   if(message !== undefined) authStatus.textContent = message;
 }
 
@@ -1360,6 +1382,7 @@ async function loadBranchesFromSupabase(){
 
     status.textContent = '✅ ' + allowed.length + (allowed.length === 1 ? ' branch' : ' branches') + ' loaded · ' + currentUser.role;
     render();
+    maybeShowLowStockAlert();
     await loadProductsOnline();
   } catch(err){
     status.textContent = '⚠️ Online branches could not be loaded: ' + (err.message || '');
@@ -2518,6 +2541,53 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   } catch(err){
     alert('Sale could not be saved: ' + (err.message || 'Check whether the latest Supabase upgrade SQL has been run.'));
   } finally { btn.disabled = false; }
+});
+
+// ---------- Admin low-stock blocking alert (2 or less in any showroom) ----------
+// On Admin login, if any showroom model is down to 2 or less, a blocking
+// message lists them grouped by showroom; nothing else can be used until
+// OK is pressed. Shown once per login session; if stock is still low it
+// comes back at the next login. Warehouse and hidden branches excluded.
+// IMEI units are separate rows, so stock is summed per model + variant.
+let lowStockAlertShown = false;
+async function maybeShowLowStockAlert(){
+  if(lowStockAlertShown || !isAdmin() || !branchRows.length) return;
+  lowStockAlertShown = true;
+  try {
+    const showrooms = branchRows.filter(b => b.name !== WAREHOUSE_NAME && !HIDDEN_BRANCHES.includes(b.name));
+    if(!showrooms.length) return;
+    const rows = await fetchAll(() => sb.from('products')
+      .select('branch_id,name,variant,quantity')
+      .in('branch_id', showrooms.map(b => b.id))
+      .order('id', { ascending: true }));
+    const groups = new Map();
+    rows.forEach(p => {
+      const key = p.branch_id + '|' + String(p.name || '').trim().toLowerCase() + '|' + String(p.variant || '').trim().toLowerCase();
+      const g = groups.get(key) || { branch_id: p.branch_id, name: p.name || '', variant: p.variant || '', qty: 0 };
+      g.qty += Number(p.quantity || 0);
+      groups.set(key, g);
+    });
+    const low = [...groups.values()].filter(g => g.qty <= 2);
+    if(!low.length) return;
+    low.sort((a, b) => branchName(a.branch_id).localeCompare(branchName(b.branch_id)) || a.qty - b.qty || a.name.localeCompare(b.name));
+    let html = '', lastBranch = null;
+    low.forEach(g => {
+      if(g.branch_id !== lastBranch){
+        if(lastBranch !== null) html += '</div>';
+        html += '<div class="lsa-group"><div class="lsa-showroom">' + esc(branchName(g.branch_id)) + '</div>';
+        lastBranch = g.branch_id;
+      }
+      const label = g.name + (g.variant ? ' ' + g.variant : '');
+      html += '<div class="lsa-item"><span class="lsa-model">' + esc(label) + '</span>' +
+        (g.qty <= 0 ? '<span class="lsa-qty zero">Out of stock</span>' : '<span class="lsa-qty few">' + g.qty + ' left</span>') + '</div>';
+    });
+    if(lastBranch !== null) html += '</div>';
+    document.getElementById('lowStockAlertList').innerHTML = html;
+    document.getElementById('lowStockAlertModal').classList.remove('hidden');
+  } catch(err){ /* best-effort: never break login if this check fails */ }
+}
+document.getElementById('lowStockAlertOk').addEventListener('click', () => {
+  document.getElementById('lowStockAlertModal').classList.add('hidden');
 });
 
 // ---------- Collect due ----------
