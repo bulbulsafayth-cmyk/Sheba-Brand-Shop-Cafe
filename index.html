@@ -27,6 +27,7 @@ button{background:var(--blue);border-color:var(--blue);color:white;cursor:pointe
 button:disabled{opacity:.6;cursor:not-allowed}
 button.secondary{background:white;color:#172033;border-color:#cbd5e1}button.danger{background:#b91c1c;border-color:#b91c1c}
 button.edit{background:#0369a1;border-color:#0369a1}button.success{background:var(--green);border-color:var(--green)}
+button.royal{background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e40af;color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.35)}
 button.sm{padding:6px 10px;font-size:13px}
 /* ---- side-mounted menu ---- */
 #appMain:not(.hidden){display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;max-width:1400px;align-items:start}
@@ -504,7 +505,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.83</p>
+  <p>Mobile Showroom Management · Version 1.84</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -694,7 +695,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
         <div><label class="lbl">Quantity</label><div class="stepper"><button type="button" id="qMinus">−</button><input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1"><button type="button" id="qPlus">+</button></div></div>
         <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option><option>Promo</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"></div>
        </div>
-       <button type="button" class="success wide" id="addCartBtn">+ Add to cart</button>
+       <button type="button" class="royal wide" id="addCartBtn">+ Add to cart</button>
        <div id="manualAddBox" class="hidden" style="margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px">
         <div class="pos-step"><b>+</b> Add product (not in stock)</div>
         <p class="small">Type the product details — it will be added to this branch and put straight into the cart.</p>
@@ -745,7 +746,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        <label class="lbl">Received now (৳)</label>
        <div class="paid-row"><input name="paid" id="salePaid" type="number" min="0" step="0.01" placeholder="Blank = full amount"><button type="button" class="secondary sm" id="payFull">Full amount</button></div>
        <div class="preview" id="salePreview">Add products to the cart.</div>
-       <button type="submit" id="saveSaleBtn" class="success big">✓ Save sale</button>
+       <button type="submit" id="saveSaleBtn" class="royal big">👁 Preview and save sale</button>
       </div>
      </div>
     </div>
@@ -1032,9 +1033,21 @@ body.dark #sellshowroom .empty{color:#c3cee6}
  </div>
 </div>
 
+<!-- SALE PREVIEW BEFORE SAVE MODAL -->
+<div id="saleSavePreviewModal" class="modal-overlay hidden" style="z-index:300">
+ <div class="modal" style="max-width:560px">
+  <h3>👁 Sale preview</h3>
+  <div id="saleSavePreviewBody"></div>
+  <div class="modal-actions">
+   <button type="button" class="secondary" id="saleSavePreviewBackBtn">Back to edit</button>
+   <button type="button" class="royal" id="saleSavePreviewConfirmBtn">✓ Confirm &amp; save</button>
+  </div>
+ </div>
+</div>
+
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.83 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.84 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2754,6 +2767,13 @@ async function createShowroomReceipts(toBranchId, fromBranchId, invId, lines){
   }
 }
 
+let salePreviewConfirmed = false;
+document.getElementById('saleSavePreviewBackBtn').addEventListener('click', () => document.getElementById('saleSavePreviewModal').classList.add('hidden'));
+document.getElementById('saleSavePreviewConfirmBtn').addEventListener('click', () => {
+  document.getElementById('saleSavePreviewModal').classList.add('hidden');
+  salePreviewConfirmed = true;
+  document.getElementById('saleForm').requestSubmit();
+});
 document.getElementById('saleForm').addEventListener('submit', async e => {
   e.preventDefault();
   const form = e.currentTarget;
@@ -2782,6 +2802,30 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   if(paid < t.total && !customer){ alert('Enter the customer name to sell on credit.'); return; }
   const saleDate = String(f.get('saleDate') || '').trim() || today();
   if(saleDate > today()){ alert('Sale date cannot be in the future.'); return; }
+
+  // Preview first (Afia, 2026-12-14): show the whole sale and save only
+  // after Confirm in the preview modal.
+  if(!salePreviewConfirmed){
+    const itemRows = cart.map(c => {
+      const p = productById(c.productId);
+      if(!p) return '';
+      const line = r2(p.price * c.qty - c.discount);
+      return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px">
+        <strong>${nm(p.name + (p.variant ? ' ' + p.variant : '') + (p.color ? ' — ' + p.color : ''))}</strong>
+        ${p.imei ? `<div class="small">IMEI: ${esc(p.imei)}</div>` : ''}
+        <div class="small">${money(p.price)} × ${c.qty}${c.discount ? ' − discount ' + money(c.discount) + (c.discountType ? ' (' + esc(c.discountType) + ')' : '') : ''} = <strong>${money(line)}</strong></div>
+      </div>`;
+    }).join('');
+    document.getElementById('saleSavePreviewBody').innerHTML = `
+      <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(saleDate)}${String(f.get('memo') || '').trim() ? ' &nbsp; <strong>Memo No.:</strong> ' + esc(String(f.get('memo')).trim()) : ''}</p>
+      <p><strong>Customer:</strong> ${nm(customer || 'Walk-in')}${String(f.get('phone') || '').trim() ? ' &nbsp; <strong>Phone:</strong> ' + esc(String(f.get('phone')).trim()) : ''}</p>
+      ${itemRows}
+      <p><strong>Payment:</strong> ${nm(getSalePaymentMethod())}</p>
+      <p><strong>Total:</strong> ${money(t.total)} &nbsp; <strong>Received:</strong> ${money(paid)} &nbsp; <strong>Due:</strong> ${money(r2(t.total - paid))}</p>`;
+    document.getElementById('saleSavePreviewModal').classList.remove('hidden');
+    return;
+  }
+  salePreviewConfirmed = false;
 
   const btn = form.querySelector('button[type=submit]');
   btn.disabled = true;
