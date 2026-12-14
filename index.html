@@ -86,6 +86,8 @@ body.dark .bs-head{background:#0f1830;border-color:#1f2d4d}
 .bs-brand{flex:1;font-size:15px;font-weight:800}
 .bs-dot{width:12px;height:12px;border-radius:50%;flex:none}
 .bs-icon{flex:none;font-size:17px;line-height:1}
+.vc-wrap{display:flex;flex-direction:column;gap:6px}
+.vc-wrap select,.vc-wrap input{width:100%}
 .bs-sub{font-size:12.5px;font-weight:700;color:#64748b;white-space:nowrap}
 .bs-row{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid #e2e8f0}
 body.dark .bs-row{border-color:#1f2d4d}
@@ -501,7 +503,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.68</p>
+  <p>Mobile Showroom Management · Version 1.69</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -602,8 +604,8 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <div class="formgrid">
      <input required name="name" placeholder="Product name / model">
      <input name="brand" placeholder="Brand">
-     <input name="variant" placeholder="Varient (e.g. 8/256)">
-     <input name="color" placeholder="Color">
+     <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="prodVariant"></select><input id="prodVariant" name="variant" class="vc-other hidden" placeholder="Type varient — varient"></div>
+     <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="prodColor"></select><input id="prodColor" name="color" class="vc-other hidden" placeholder="Type color — color"></div>
      <select name="category"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
      <input name="imei" placeholder="IMEI (for a single phone, quantity must be 1)">
      <input required name="cost" type="number" min="0" step="0.01" placeholder="Purchase price (৳)">
@@ -698,8 +700,8 @@ body.dark #sellshowroom .empty{color:#c3cee6}
         <div class="formgrid">
          <input id="manualName" placeholder="Product name / model">
          <input id="manualBrand" placeholder="Brand">
-         <input id="manualVariant" placeholder="Varient (e.g. 8/256)">
-         <input id="manualColor" placeholder="Color">
+         <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="manualVariant"></select><input id="manualVariant" class="vc-other hidden" placeholder="Type varient — varient"></div>
+         <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="manualColor"></select><input id="manualColor" class="vc-other hidden" placeholder="Type color — color"></div>
          <select id="manualCategory"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
          <input id="manualImei" placeholder="IMEI (for a single phone, quantity must be 1)">
          <input id="manualCost" type="number" min="0" step="0.01" placeholder="Purchase price (৳)">
@@ -832,8 +834,8 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        </div>
        <select id="sellBrand"><option value="">— Select brand —</option><option>Vivo</option><option>Oppo</option><option>Realme</option><option>Honor</option><option>Samsung</option><option>Nokia</option><option>Extra</option><option>HTC</option></select>
        <input id="sellName" placeholder="Product name / model">
-       <input id="sellVariant" placeholder="Varient (e.g. 8/256)">
-       <input id="sellColor" placeholder="Color">
+       <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="sellVariant"></select><input id="sellVariant" class="vc-other hidden" placeholder="Type varient — varient"></div>
+       <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="sellColor"></select><input id="sellColor" class="vc-other hidden" placeholder="Type color — color"></div>
        <input id="sellQty" type="number" min="1" step="1" placeholder="Quantity" value="1">
        <input id="sellPrice" type="number" min="0" step="0.01" placeholder="Sale price per unit (৳)">
       </div>
@@ -915,8 +917,8 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <div class="formgrid">
     <input required name="name" placeholder="Product name / model">
     <input name="brand" placeholder="Brand">
-    <input name="variant" placeholder="Varient (e.g. 8/256)">
-    <input name="color" placeholder="Color">
+    <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="editVariant"></select><input id="editVariant" name="variant" class="vc-other hidden" placeholder="Type varient — varient"></div>
+    <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="editColor"></select><input id="editColor" name="color" class="vc-other hidden" placeholder="Type color — color"></div>
     <select name="category"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
     <input name="imei" placeholder="IMEI">
     <input required name="cost" type="number" min="0" step="0.01" placeholder="Purchase price (৳)">
@@ -1011,7 +1013,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.68 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.69 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1818,6 +1820,37 @@ function brandColor(brand){
   for(const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return palette[h % palette.length];
 }
+// Varient / Color dropdowns (Afia, 2026-12-14): pick from the list, or
+// "Other (type)" for names not in it. The hidden input keeps the value,
+// so every reader (FormData, .value) works unchanged.
+const VARIANT_OPTIONS = ['2/32','2/64','3/32','3/64','4/64','4/128','4/256','6/64','6/128','6/256','8/128','8/256','8/512','12/256','12/512','16/512','16/1TB'];
+const COLOR_OPTIONS = ['Black','White','Blue','Green','Purple','Violet','Gold','Silver','Gray','Pink','Red','Orange','Yellow','Brown','Teal','Cyan'];
+function vcOptions(kind){ return kind === 'variant' ? VARIANT_OPTIONS : COLOR_OPTIONS; }
+function setVcValue(inputId, value){
+  const input = document.getElementById(inputId);
+  if(!input) return;
+  const sel = input.closest('.vc-wrap')?.querySelector('.vc-select');
+  const v = String(value || '').trim();
+  input.value = v;
+  if(!sel) return;
+  const match = vcOptions(sel.dataset.kind).find(o => o.toLowerCase() === v.toLowerCase());
+  if(match){ sel.value = match; input.value = match; input.classList.add('hidden'); }
+  else if(v){ sel.value = '__other'; input.classList.remove('hidden'); }
+  else { sel.value = ''; input.classList.add('hidden'); }
+}
+function initVcSelects(){
+  document.querySelectorAll('.vc-select').forEach(sel => {
+    const kind = sel.dataset.kind;
+    sel.innerHTML = '<option value="">— Select ' + (kind === 'variant' ? 'varient' : 'color') + ' —</option>' +
+      vcOptions(kind).map(o => '<option>' + o + '</option>').join('') +
+      '<option value="__other">Other (type)</option>';
+    sel.addEventListener('change', () => {
+      const input = document.getElementById(sel.dataset.target);
+      if(sel.value === '__other'){ input.value = ''; input.classList.remove('hidden'); input.focus(); }
+      else { input.value = sel.value; input.classList.add('hidden'); }
+    });
+  });
+}
 function categoryIcon(cat){
   if(cat === 'Mobile') return '📱';
   if(cat === 'Accessories') return '🎧';
@@ -1995,6 +2028,7 @@ document.getElementById('productForm').addEventListener('submit', async e => {
     const { error } = await sb.from('products').insert(payload);
     if(error) throw error;
     form.reset();
+    setVcValue('prodVariant', ''); setVcValue('prodColor', '');
     await loadProductsOnline();
     alert('Product saved.');
   } catch(err){ alert('Product could not be saved: ' + friendlyError(err)); }
@@ -2023,7 +2057,7 @@ window.openEditProduct = id => {
   if(!p) return;
   const el = document.getElementById('editForm').elements;
   el.id.value = p.id; el.name.value = p.name; el.brand.value = p.brand || '';
-  el.variant.value = p.variant || ''; el.color.value = p.color || '';
+  setVcValue('editVariant', p.variant || ''); setVcValue('editColor', p.color || '');
   el.category.value = p.category || 'Mobile'; el.imei.value = p.imei || '';
   el.cost.value = p.cost; el.price.value = p.price; el.qty.value = p.qty;
   document.getElementById('editModal').classList.remove('hidden');
@@ -2606,7 +2640,8 @@ document.getElementById('manualAddBtn').addEventListener('click', async () => {
     document.getElementById('saleQty').value = qty;
     document.getElementById('saleDiscount').value = '';
     addToCart();
-    ['manualName', 'manualBrand', 'manualVariant', 'manualColor', 'manualImei', 'manualCost', 'manualPrice'].forEach(id => { document.getElementById(id).value = ''; });
+    ['manualName', 'manualBrand', 'manualImei', 'manualCost', 'manualPrice'].forEach(id => { document.getElementById(id).value = ''; });
+    setVcValue('manualVariant', ''); setVcValue('manualColor', '');
     document.getElementById('manualQty').value = '1';
   } catch(err){ alert('Product could not be added: ' + friendlyError(err)); }
   finally { btn.disabled = false; }
@@ -3523,7 +3558,8 @@ function addSellLine(){
   const ex = !imei ? sellLines.find(l => l.key === key) : null;
   if(ex){ ex.qty += qty; }
   else sellLines.push({ key, name, brand, variant, color, category, imei, salePrice, qty });
-  ['sellName', 'sellBrand', 'sellVariant', 'sellColor', 'sellImei', 'sellPrice'].forEach(id => { document.getElementById(id).value = ''; });
+  ['sellName', 'sellBrand', 'sellImei', 'sellPrice'].forEach(id => { document.getElementById(id).value = ''; });
+  setVcValue('sellVariant', ''); setVcValue('sellColor', '');
   document.getElementById('sellQty').value = '1';
   const b = brandFromBranchName(branchName(sellToId));
   if(b) document.getElementById('sellBrand').value = b;
@@ -3548,8 +3584,8 @@ async function lookupSellImei(){
     const brandSel = document.getElementById('sellBrand');
     if(data.brand && !Array.from(brandSel.options).some(o => o.value === data.brand)) brandSel.add(new Option(data.brand, data.brand));
     brandSel.value = data.brand || '';
-    document.getElementById('sellVariant').value = data.variant || '';
-    document.getElementById('sellColor').value = data.color || '';
+    setVcValue('sellVariant', data.variant || '');
+    setVcValue('sellColor', data.color || '');
     document.getElementById('sellCategory').value = data.category || 'Mobile';
     document.getElementById('sellPrice').value = (data.selling_price ?? '');
     document.getElementById('sellQty').value = '1';
@@ -4436,6 +4472,7 @@ setSessionUI().then(() => { if(pendingDenyMessage) authStatus.textContent = pend
     authStatus.textContent = 'Initial connection problem: ' + (err.message || 'refresh the page');
   });
 initPasskeyButtons();
+initVcSelects();
 </script>
 </body>
 </html>
