@@ -87,6 +87,7 @@ body.dark .bs-head{background:#0f1830;border-color:#1f2d4d}
 .bs-dot{width:12px;height:12px;border-radius:50%;flex:none}
 .bs-icon{flex:none;font-size:17px;line-height:1}
 .vc-wrap{display:flex;flex-direction:column;gap:6px}
+.scan-btn{width:100%;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px}
 .vc-wrap select,.vc-wrap input{width:100%}
 .bs-sub{font-size:12.5px;font-weight:700;color:#64748b;white-space:nowrap}
 .bs-row{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid #e2e8f0}
@@ -503,7 +504,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.72</p>
+  <p>Mobile Showroom Management · Version 1.73</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -685,6 +686,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
       </div>
       <div class="pos-card">
        <div class="pos-step"><b>2</b> Product details</div>
+       <button type="button" class="scan-btn" id="saleScanBtn">📷 Scan IMEI</button>
        <div class="pos-search"><span>🔍</span><input id="saleSearch" placeholder="Type product name or IMEI to search" autocomplete="off"></div>
        <select name="product" id="saleProduct"></select>
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
@@ -1011,7 +1013,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.72 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.73 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3649,7 +3651,7 @@ async function stopSellScan(){
   const v = document.getElementById('scanVideo');
   if(v) v.srcObject = null;
 }
-document.getElementById('sellScanBtn').addEventListener('click', async () => {
+async function startImeiScan(onCode){
   const modal = document.getElementById('scanModal');
   const status = document.getElementById('scanStatus');
   modal.classList.remove('hidden');
@@ -3668,10 +3670,9 @@ document.getElementById('sellScanBtn').addEventListener('click', async () => {
         const codes = await detector.detect(video);
         const code = (codes || []).map(c => c.rawValue).find(v => /^\d{15}$/.test(v));
         if(code){
-          document.getElementById('sellImei').value = code;
-          await lookupSellImei();
           await stopSellScan();
           modal.classList.add('hidden');
+          await onCode(code);
           return;
         }
       } catch(e){}
@@ -3681,7 +3682,33 @@ document.getElementById('sellScanBtn').addEventListener('click', async () => {
   } catch(err){
     status.textContent = 'Camera could not be started (' + (err.message || 'permission denied') + ') — use a USB barcode scanner, or type the IMEI.';
   }
-});
+}
+document.getElementById('sellScanBtn').addEventListener('click', () => startImeiScan(async code => {
+  document.getElementById('sellImei').value = code;
+  await lookupSellImei();
+}));
+// POS sale scan (Afia, 2026-12-14): managers sell from mobile — scan the
+// box barcode and the phone goes straight into the cart.
+async function handleSaleScan(code){
+  const p = currentProducts().find(x => String(x.imei || '') === code);
+  if(p && p.qty > 0){
+    document.getElementById('saleSearch').value = '';
+    updateSelects();
+    document.getElementById('saleProduct').value = p.id;
+    refreshProdInfo(); syncSaleQty();
+    document.getElementById('saleQty').value = 1;
+    document.getElementById('saleDiscount').value = '';
+    addToCart();
+    return;
+  }
+  if(p){ alert(p.name + ' is out of stock in this showroom.'); return; }
+  try {
+    const { data } = await sb.from('products').select('name,branch_id').eq('imei', code).maybeSingle();
+    if(data) alert('This phone (' + (data.name || 'IMEI ' + code) + ') is in ' + branchName(data.branch_id) + ' stock, not this showroom.');
+    else alert('IMEI ' + code + ' is not in the software yet.');
+  } catch(e){ alert('IMEI ' + code + ' was not found in this showroom stock.'); }
+}
+document.getElementById('saleScanBtn').addEventListener('click', () => startImeiScan(handleSaleScan));
 document.getElementById('scanCancelBtn').addEventListener('click', async () => {
   await stopSellScan();
   document.getElementById('scanModal').classList.add('hidden');
