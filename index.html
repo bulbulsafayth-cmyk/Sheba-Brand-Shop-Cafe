@@ -28,6 +28,29 @@ button:disabled{opacity:.6;cursor:not-allowed}
 button.secondary{background:white;color:#172033;border-color:#cbd5e1}button.danger{background:#b91c1c;border-color:#b91c1c}
 button.edit{background:#0369a1;border-color:#0369a1}button.success{background:var(--green);border-color:var(--green)}
 button.royal{background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e40af;color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+/* Daily Sales Sheet — paper format (Afia's printed sheet, 2026-12-14) */
+.sheet-paper{background:#fff;color:#1e293b;border:1.5px solid #1e3a8a;border-radius:10px;padding:16px}
+.sheet-head{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
+.sheet-head h3{margin:0;font-size:22px;color:#1e3a8a}
+.sheet-title{display:inline-block;background:#1e3a8a;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 16px;margin-top:5px}
+.sheet-date{text-align:right;font-size:13px;font-weight:700;margin-bottom:8px}
+.sheet-grid{display:grid;grid-template-columns:1.55fr 1fr;border:1.5px solid #1e3a8a}
+.sheet-sec h4{margin:0;text-align:center;font-size:14px;padding:7px;border-bottom:1px solid #94a3b8;background:#eff6ff;color:#1e293b}
+.sheet-sec table{width:100%;border-collapse:collapse;font-size:13px;margin:0}
+.sheet-sec th,.sheet-sec td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:6px 8px;text-align:left;color:#1e293b;background:transparent}
+.sheet-sec th{background:#f8fafc;font-size:12px}
+.sheet-sec td.num,.sheet-sec th.num{text-align:right}
+.sheet-left{border-right:1.5px solid #1e3a8a}
+.sheet-total{font-weight:800;background:#eff6ff}
+.sheet-remarks{padding:8px;font-size:12.5px;color:#64748b;border-top:1px solid #94a3b8;min-height:46px;text-align:center}
+.sheet-cash{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #1e3a8a;border-top:none;font-size:13px}
+.sheet-cash h4{grid-column:1/-1;margin:0;text-align:center;padding:7px;background:#eff6ff;border-bottom:1px solid #94a3b8;font-size:14px;color:#1e293b}
+.sheet-cash>div{padding:7px 12px;border-bottom:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#1e293b}
+.sheet-cash>div:nth-child(odd){border-right:1px solid #cbd5e1}
+.sheet-cash input{width:130px;text-align:right}
+.sheet-full{border:1.5px solid #1e3a8a;border-top:none}
+@media(max-width:700px){.sheet-grid{grid-template-columns:1fr}.sheet-left{border-right:none;border-bottom:1.5px solid #1e3a8a}.sheet-cash{grid-template-columns:1fr}.sheet-cash>div:nth-child(odd){border-right:none}}
+
 button.sm{padding:6px 10px;font-size:13px}
 /* ---- side-mounted menu ---- */
 #appMain:not(.hidden){display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;max-width:1400px;align-items:start}
@@ -505,7 +528,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.85</p>
+  <p>Mobile Showroom Management · Version 1.86</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1047,7 +1070,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.85 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.86 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4530,37 +4553,65 @@ function renderReport(){
     const model = r.name + (r.variant ? ' ' + r.variant : '');
     return `<tr><td>${i + 1}</td><td>${nm(r.brand || '')}</td><td>${nm(model)}</td><td>${nm(r.color || '')}</td><td>${r.qty}</td><td>${nm(branchName(r.from))}</td></tr>`;
   });
+  const recQty = received.reduce((a, r) => a + r.qty, 0);
+  const dParts = date.split('-');
+  const sheetDate = dParts.length === 3 ? dParts[2] + '.' + dParts[1] + '.' + dParts[0].slice(2) : date;
   box.innerHTML = `
-    <h3>Daily Account Status</h3>
-    <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(date)}</p>
-    <h3>Daily Sell's &amp; Receiving Status</h3>
-    ${table(saleRows, ['SL No.', 'Particular', 'Memo No.', "Sell's Qty.", 'Amount'])}
-    <p><strong>Total Sale's Tk:</strong> ${money(salesTotal)} &nbsp; (${totalQty} pcs)</p>
-    <h3>Daily Expend Status</h3>
-    ${table(expRows, ['SL No.', 'Particular', 'Amount', ''])}
-    <p><strong>Total Expend Tk:</strong> ${money(expTotal)}</p>
-    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px">
-      <input id="expParticular" placeholder="Particular (e.g. Nasta)" style="flex:2;min-width:140px">
+  <div class="sheet-paper">
+    <div class="sheet-head">
+      <h3>${esc(branch())}</h3>
+      <span class="sheet-title">Sheba Distribution Daily Account Status</span>
+    </div>
+    <div class="sheet-date">Date: ${esc(sheetDate)}</div>
+    <div class="sheet-grid">
+      <div class="sheet-sec sheet-left">
+        <h4>Daily Sell's &amp; Receiving Status</h4>
+        <table><thead><tr><th>SL No.</th><th>Particular</th><th>Memo No.</th><th class="num">Sell's Qty.</th><th class="num">Amount</th></tr></thead>
+        <tbody>${saleRows.join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b">No sales this day.</td></tr>'}
+        <tr class="sheet-total"><td></td><td>Total Sale's Tk</td><td></td><td class="num">${totalQty}</td><td class="num">${money(salesTotal)}</td></tr></tbody></table>
+      </div>
+      <div class="sheet-sec">
+        <h4>Daily Expend Status</h4>
+        <table><thead><tr><th>SL No.</th><th>Particular</th><th class="num">Amount</th><th class="no-print"></th></tr></thead>
+        <tbody>${expRows.join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b">No expense this day.</td></tr>'}
+        <tr class="sheet-total"><td></td><td>Total Expend Tk</td><td class="num">${money(expTotal)}</td><td class="no-print"></td></tr></tbody></table>
+        <div class="sheet-remarks">Remarks</div>
+      </div>
+    </div>
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px">
+      <input id="expParticular" placeholder="Expense particular (e.g. Nasta)" style="flex:2;min-width:140px">
       <input id="expAmount" type="number" min="0" step="0.01" placeholder="Amount (৳)" style="flex:1;min-width:110px">
       <button class="success sm" onclick="addDailyExpense()">+ Add expense</button>
     </div>
-    <h3>Cash Status</h3>
-    <table><tbody>
-      <tr><td>Total Sell's Amount</td><td><b>${money(salesTotal)}</b></td></tr>
-      <tr><td>Opening Balance</td><td><input id="cashOpening" type="number" min="0" step="0.01" value="${opening}" oninput="syncCashCalc()"></td></tr>
-      <tr><td>Total Amount</td><td><b id="cashTotal">${money(totalAmount)}</b></td></tr>
-      <tr><td>Total Expend</td><td><b>${money(expTotal)}</b></td></tr>
-      <tr><td>Net Amount</td><td><b id="cashNet">${money(netAmount)}</b></td></tr>
-      <tr><td>Office Deposit</td><td><input id="cashDeposit" type="number" min="0" step="0.01" value="${deposit}" oninput="syncCashCalc()"></td></tr>
-      <tr><td>Closing Cash</td><td><b id="cashClosing">${money(closing)}</b></td></tr>
-    </tbody></table>
+    <div class="sheet-cash">
+      <h4>Cash Status</h4>
+      <div><span>Total Sell's Amount:</span><b>${money(salesTotal)}</b></div>
+      <div><span>Total Amount:</span><b id="cashTotal">${money(totalAmount)}</b></div>
+      <div><span>Opening Balance:</span><input id="cashOpening" type="number" min="0" step="0.01" value="${opening}" oninput="syncCashCalc()"></div>
+      <div><span>Total Expend:</span><b>${money(expTotal)}</b></div>
+      <div><span>Total Amount:</span><b>${money(totalAmount)}</b></div>
+      <div><span>Net Amount:</span><b id="cashNet">${money(netAmount)}</b></div>
+      <div><span></span><span></span></div>
+      <div><span>Office Deposit:</span><input id="cashDeposit" type="number" min="0" step="0.01" value="${deposit}" oninput="syncCashCalc()"></div>
+      <div><span></span><span></span></div>
+      <div><span>Closing Cash:</span><b id="cashClosing">${money(closing)}</b></div>
+    </div>
     <div class="no-print" style="margin:8px 0"><button class="secondary sm" onclick="saveDailyCash()">Save opening &amp; deposit</button></div>
-    <h3>Daily Stock Receiving Status</h3>
-    ${table(recRows, ['SL No.', 'Brand Name', 'Model', 'Color', 'Qty.', 'Remarks'])}
-    <h3>Daily Stock Return Status</h3>
-    <div class="empty">No returns recorded for this day.</div>
+    <div class="sheet-sec sheet-full">
+      <h4>Daily Stock Receiving Status</h4>
+      <table><thead><tr><th>SL No.</th><th>Brand Name</th><th>Model</th><th>Color</th><th class="num">Qty.</th><th>Remarks</th></tr></thead>
+      <tbody>${recRows.join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b">No stock received this day.</td></tr>'}
+      <tr class="sheet-total"><td></td><td>Total</td><td></td><td></td><td class="num">${recQty}</td><td></td></tr></tbody></table>
+    </div>
+    <div class="sheet-sec sheet-full">
+      <h4>Daily Stock Return Status</h4>
+      <table><thead><tr><th>SL No.</th><th>Brand Name</th><th>Model</th><th>Color</th><th class="num">Qty.</th><th>Remarks</th></tr></thead>
+      <tbody><tr><td colspan="6" style="text-align:center;color:#64748b">No returns recorded for this day.</td></tr>
+      <tr class="sheet-total"><td></td><td>Total</td><td></td><td></td><td class="num">0</td><td></td></tr></tbody></table>
+    </div>
     ${dailyNote ? `<p class="small">⚠️${esc(dailyNote.trim())}</p>` : ''}
-    <p class="small">Voided sales are not counted. Memo numbers appear once the v1.31 SQL is run and new sales carry a memo number.</p>`;
+    <p class="small no-print">Voided sales are not counted.</p>
+  </div>`;
   const repBox = document.getElementById('dailyReportWrap');
   if(repBox) repBox.innerHTML = dailyReportHtml(sales);
   const stockBox = document.getElementById('dailyStockWrap');
