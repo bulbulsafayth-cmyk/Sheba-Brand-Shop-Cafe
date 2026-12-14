@@ -96,6 +96,18 @@ body.dark .bs-row{border-color:#1f2d4d}
 .bs-cols .c1{flex:1}.bs-cols .c2{min-width:52px;text-align:right}.bs-cols .c3{min-width:78px;text-align:right}
 .bs-total{display:flex;align-items:center;gap:9px;padding:12px 13px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:14.5px}
 .bs-total .t1{flex:1}
+tr.cat-head td{background:#eef2ff;font-weight:800;font-size:14.5px}
+body.dark tr.cat-head td{background:#16224a}
+tr.cat-sub td{background:#f8fafc;font-weight:700}
+body.dark tr.cat-sub td{background:#0f1830}
+.card .label{color:#334155;font-size:14px;font-weight:700}
+body.dark .card .label{color:#cbd5e1}
+.card .value{font-size:30px;font-weight:800}
+@media(max-width:600px){.card .value{font-size:24px}}
+.card .split{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:6px}
+.cat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.cat-chip{padding:7px 13px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;font-size:13px;font-weight:700}
+body.dark .cat-chip{border-color:#1f2d4d;background:#0f1830}
 .bulk-table{width:100%;border-collapse:collapse;margin:10px 0}
 .bulk-table th,.bulk-table td{border:1px solid #e2e8f0;padding:6px 8px;font-size:13px}
 .bulk-table input,.bulk-table select{width:100%;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1}
@@ -486,7 +498,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.63</p>
+  <p>Mobile Showroom Management · Version 1.64</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -561,10 +573,10 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <div class="cards">
    <div class="card"><div class="label">Today's sales</div><div class="value" id="todaySales">৳0</div></div>
    <div class="card"><div class="label">Total sales</div><div class="value" id="totalSales">৳0</div></div>
-   <div class="card"><div class="label">Units in stock</div><div class="value" id="stockUnits">0</div></div>
+   <div class="card"><div class="label">Units in stock</div><div class="value" id="stockUnits">0</div><div class="split" id="stockUnitsSplit"></div></div>
    <div class="card"><div class="label">Total purchases</div><div class="value" id="totalPurchases">৳0</div></div>
    <div class="card"><div class="label">Estimated profit*</div><div class="value" id="profit">৳0</div></div>
-   <div class="card"><div class="label">Low stock models (5 or less)</div><div class="value" id="lowStock">0</div></div>
+   <div class="card"><div class="label">Low stock models (5 or less)</div><div class="value" id="lowStock">0</div><div class="split" id="lowStockSplit"></div></div>
    <div class="card"><div class="label">Total due</div><div class="value dueval" id="totalDue">৳0</div></div>
   </div>
   <div class="chart-grid">
@@ -573,6 +585,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   </div>
   <div class="panel">
    <h2 id="stockSummaryTitle">Stock summary of this branch</h2>
+   <div class="cat-chips" id="stockCatChips"></div>
    <div id="stockSummary"></div>
    <p class="small">*Estimated profit = (Sale price − Discount) − recorded purchase price of sold items. Voided sales are excluded. Rent, salary and other expenses are not included.</p>
   </div>
@@ -995,7 +1008,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.63 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.64 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1776,6 +1789,18 @@ function updateSelects(){
 function activeSales(){ return state.sales.filter(s => s.branch === branch() && !s.voided); }
 function activePurchases(){ return state.purchases.filter(s => s.branch === branch() && !s.voided); }
 
+// Product category, normalized for grouping: Mobile / Accessories / Other
+// (the import file says "Accessories", the product form "Accessory").
+function normCategory(c){
+  const k = String(c || '').trim().toLowerCase();
+  if(k === 'mobile') return 'Mobile';
+  if(k === 'accessory' || k === 'accessories') return 'Accessories';
+  if(k === '' || k === 'other') return 'Other';
+  return String(c).trim();
+}
+const CATEGORY_ORDER = ['Mobile','Accessories','Other'];
+function categoryRank(name){ const i = CATEGORY_ORDER.indexOf(name); return i === -1 ? CATEGORY_ORDER.length : i; }
+
 // Stock summary grouped by brand, models summed across IMEI rows, with
 // per-brand and grand totals. Sheba Smartphone Cafe is multi-brand; the
 // other showrooms get the same model-wise grouping (Afia, 2026-12-14).
@@ -1835,9 +1860,20 @@ function render(){
   const lowModels = new Map();
   ps.forEach(p => {
     const k = [p.brand, p.name, p.variant].map(s => String(s || '').trim().toLowerCase()).join('|');
-    lowModels.set(k, (lowModels.get(k) || 0) + p.qty);
+    const g = lowModels.get(k) || { qty: 0, cat: normCategory(p.category) };
+    g.qty += p.qty;
+    lowModels.set(k, g);
   });
-  const low = [...lowModels.values()].filter(q => q > 0 && q <= 5).length;
+  const low = [...lowModels.values()].filter(g => g.qty > 0 && g.qty <= 5).length;
+  // Category split (Mobile / Accessories / Other) for the dashboard cards
+  // and the chips above the stock summary.
+  const catUnits = {}, catLow = {};
+  ps.forEach(p => { const c = normCategory(p.category); catUnits[c] = (catUnits[c] || 0) + p.qty; });
+  [...lowModels.values()].filter(g => g.qty > 0 && g.qty <= 5)
+    .forEach(g => { catLow[g.cat] = (catLow[g.cat] || 0) + 1; });
+  const catNames = [...new Set([...Object.keys(catUnits), ...Object.keys(catLow)])]
+    .sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b));
+  const splitText = counts => catNames.filter(c => counts[c]).map(c => c + ' ' + counts[c]).join(' · ');
   const profit = T ? r2(T.profit) : r2(ss.reduce((a,s) => a + s.profit, 0));
   const dueTotal = T ? r2(T.due) : r2(state.dues.reduce((a,d) => a + d.due, 0));
 
@@ -1847,6 +1883,10 @@ function render(){
   document.getElementById('totalPurchases').textContent = money(purchTotal);
   document.getElementById('profit').textContent = money(profit);
   document.getElementById('lowStock').textContent = low;
+  document.getElementById('stockUnitsSplit').textContent = splitText(catUnits);
+  document.getElementById('lowStockSplit').textContent = splitText(catLow);
+  document.getElementById('stockCatChips').innerHTML =
+    catNames.filter(c => catUnits[c] > 0).map(c => '<span class="cat-chip">' + esc(c) + ' <b>' + catUnits[c] + ' pcs</b></span>').join('');
   document.getElementById('totalDue').textContent = money(dueTotal);
 
   document.getElementById('stockSummaryTitle').textContent = 'Stock summary — ' + branch();
@@ -3727,14 +3767,32 @@ function setReportTab(t){
   const pb = document.getElementById('printBtn');
   if(pb) pb.textContent = labels[reportTab];
 }
-// Stock Report — current stock in the selected branch, one row per
-// product with stock; 0-qty rows are left out.
+// Stock Report — current stock in the selected branch, grouped by
+// category (Mobile / Accessories / Other) with a subtotal per category;
+// one row per product with stock, 0-qty rows left out.
 function stockReportHtml(){
   const items = currentProducts().filter(p => Number(p.qty || 0) > 0).slice()
     .sort((a, b) => String(a.name).localeCompare(String(b.name)) || String(a.variant || '').localeCompare(String(b.variant || '')));
-  const rows = items.map((p, i) => {
-    const name = p.name + (p.variant ? ' ' + p.variant : '') + (p.color ? ' ' + p.color : '');
-    return `<tr><td>${i + 1}</td><td>${nm(name)}</td><td>${nm(p.brand || '')}</td><td>${esc(p.imei || '')}</td><td>${p.qty}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${money(r2(Number(p.qty || 0) * Number(p.cost || 0)))}</td></tr>`;
+  const groups = new Map();
+  items.forEach(p => {
+    const cat = normCategory(p.category);
+    if(!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(p);
+  });
+  const cats = [...groups.keys()].sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b));
+  let sl = 0;
+  const rows = [];
+  cats.forEach(cat => {
+    const list = groups.get(cat);
+    const catQty = list.reduce((a, p) => a + Number(p.qty || 0), 0);
+    const catValue = r2(list.reduce((a, p) => a + Number(p.qty || 0) * Number(p.cost || 0), 0));
+    rows.push(`<tr class="cat-head"><td colspan="8">${esc(cat)} — ${catQty} pcs · ${money(catValue)}</td></tr>`);
+    list.forEach(p => {
+      sl++;
+      const name = p.name + (p.variant ? ' ' + p.variant : '') + (p.color ? ' ' + p.color : '');
+      rows.push(`<tr><td>${sl}</td><td>${nm(name)}</td><td>${nm(p.brand || '')}</td><td>${esc(p.imei || '')}</td><td>${p.qty}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${money(r2(Number(p.qty || 0) * Number(p.cost || 0)))}</td></tr>`);
+    });
+    rows.push(`<tr class="cat-sub"><td colspan="4">${esc(cat)} subtotal</td><td>${catQty}</td><td></td><td></td><td>${money(catValue)}</td></tr>`);
   });
   const totalQty = items.reduce((a, p) => a + Number(p.qty || 0), 0);
   const totalValue = r2(items.reduce((a, p) => a + Number(p.qty || 0) * Number(p.cost || 0), 0));
@@ -3743,7 +3801,7 @@ function stockReportHtml(){
     <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>As of:</strong> now (current stock)</p>
     ${table(rows, ['SL No.', 'Product', 'Brand', 'IMEI', 'Qty', 'Cost', 'Sale Price', 'Stock Value'])}
     <p><strong>Total:</strong> ${totalQty} pcs &nbsp; <strong>Stock value:</strong> ${money(totalValue)} (at cost price)</p>
-    <p class="small">Only products with stock are listed.</p>`;
+    <p class="small">Only products with stock are listed, grouped by category.</p>`;
 }
 // Purchase Report — purchases received on the shown day, in the
 // selected branch.
