@@ -85,6 +85,7 @@ body.dark .bs-group{border-color:#1f2d4d}
 body.dark .bs-head{background:#0f1830;border-color:#1f2d4d}
 .bs-brand{flex:1;font-size:15px;font-weight:800}
 .bs-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.bs-icon{flex:none;font-size:17px;line-height:1}
 .bs-sub{font-size:12.5px;font-weight:700;color:#64748b;white-space:nowrap}
 .bs-row{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid #e2e8f0}
 body.dark .bs-row{border-color:#1f2d4d}
@@ -500,7 +501,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.67</p>
+  <p>Mobile Showroom Management · Version 1.68</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1010,7 +1011,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.67 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.68 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1817,6 +1818,11 @@ function brandColor(brand){
   for(const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return palette[h % palette.length];
 }
+function categoryIcon(cat){
+  if(cat === 'Mobile') return '📱';
+  if(cat === 'Accessories') return '🎧';
+  return '📦';
+}
 
 // Stock summary grouped by brand + category (e.g. "OPPO Mobile",
 // "OPPO Accessories"), models summed across IMEI rows, with per-group
@@ -1858,7 +1864,7 @@ function brandStockSummary(ps){
     if(!models.length) return '';
     const color = brandColor(b.brand);
     return '<div class="bs-group"><div class="bs-head" style="background:' + color + '1a;box-shadow:inset 4px 0 0 ' + color + '">' +
-      '<span class="bs-dot" style="background:' + color + '"></span><span class="bs-brand">' + esc(b.name) + '</span>' +
+      '<span class="bs-dot" style="background:' + color + '"></span><span class="bs-icon">' + categoryIcon(b.cat) + '</span><span class="bs-brand">' + esc(b.name) + '</span>' +
       '<span class="bs-sub">' + b.qty + ' pcs · ' + money(b.value) + '</span></div>' +
       models.map(m => '<div class="bs-row"><span class="bs-model">' + esc(m.name + (m.variant ? ' ' + m.variant : '')) + '</span>' +
         '<span class="bs-stock' + (m.qty <= 5 ? ' low' : '') + '">' + m.qty + '</span>' +
