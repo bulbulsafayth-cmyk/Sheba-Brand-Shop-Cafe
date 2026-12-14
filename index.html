@@ -486,7 +486,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.62</p>
+  <p>Mobile Showroom Management · Version 1.63</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -658,6 +658,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        </div>
        <div class="pos-row" style="margin-top:10px">
         <input name="memo" id="saleMemo" placeholder="🧾 Memo No. (paper memo number, optional)">
+        <div><label class="lbl">Sale date</label><input type="date" name="saleDate" id="saleDate"></div>
        </div>
        <div class="adminOnly" style="margin-top:10px">
         <label class="lbl">Sell to a showroom (Admin only, optional)</label>
@@ -994,7 +995,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.62 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.63 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2458,6 +2459,8 @@ document.getElementById('saleProduct').addEventListener('change', syncSaleQty);
 document.getElementById('saleSearch').addEventListener('input', updateSelects);
 document.getElementById('salesFilter').addEventListener('input', () => { salesLimit = 100; renderSales(); });
 document.getElementById('salesDate').value = today();
+document.getElementById('saleDate').value = today();
+document.getElementById('saleDate').max = today();
 document.getElementById('salesDate').addEventListener('change', () => { salesLimit = 100; renderSales(); });
 document.getElementById('salesTodayBtn').addEventListener('click', () => { document.getElementById('salesDate').value = today(); salesLimit = 100; renderSales(); });
 document.getElementById('salesAllDatesBtn').addEventListener('click', () => { document.getElementById('salesDate').value = ''; salesLimit = 100; renderSales(); });
@@ -2587,6 +2590,8 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   }
   const customer = toShowroomId ? branchName(toShowroomId) : String(f.get('customer') || '').trim();
   if(paid < t.total && !customer){ alert('Enter the customer name to sell on credit.'); return; }
+  const saleDate = String(f.get('saleDate') || '').trim() || today();
+  if(saleDate > today()){ alert('Sale date cannot be in the future.'); return; }
 
   const btn = form.querySelector('button[type=submit]');
   btn.disabled = true;
@@ -2611,8 +2616,25 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
         alert('Sale saved, KINTU memo number save hoyni — memo_no column-er SQL chalano hoyeche kina dekhen.');
       }
     }
+    if(saleDate !== today()){
+      // Backdated entry: move the sale rows to the chosen date (midday
+      // Dhaka time so the calendar date never shifts). Reports read
+      // created_at, so the sale lands on that day everywhere.
+      if(invId){
+        try {
+          const { error: dateErr } = await sb.from('sales')
+            .update({ created_at: saleDate + 'T12:00:00+06:00' }).eq('invoice_id', invId);
+          if(dateErr) throw dateErr;
+        } catch(dateErr2){
+          alert('Sale saved, but its date could not be changed to ' + saleDate + ' — it is saved with today\'s date.');
+        }
+      } else {
+        alert('Sale saved, but its date could not be changed to ' + saleDate + ' — it is saved with today\'s date.');
+      }
+    }
     if(toShowroomId) await createShowroomReceipts(toShowroomId, br.id, invId, cart);
     form.reset();
+    document.getElementById('saleDate').value = today();
     cart = [];
     document.getElementById('saleSearch').value = '';
     await loadProductsOnline();
