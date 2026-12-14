@@ -2772,7 +2772,7 @@ document.getElementById('saleSavePreviewBackBtn').addEventListener('click', () =
 document.getElementById('saleSavePreviewConfirmBtn').addEventListener('click', () => {
   document.getElementById('saleSavePreviewModal').classList.add('hidden');
   salePreviewConfirmed = true;
-  document.getElementById('saleForm').requestSubmit();
+  document.querySelector('#saleForm').requestSubmit();
 });
 document.getElementById('saleForm').addEventListener('submit', async e => {
   e.preventDefault();
