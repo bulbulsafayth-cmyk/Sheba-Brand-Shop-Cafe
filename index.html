@@ -503,7 +503,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.69</p>
+  <p>Mobile Showroom Management · Version 1.70</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -603,7 +603,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <form id="productForm">
     <div class="formgrid">
      <input required name="name" placeholder="Product name / model">
-     <input name="brand" placeholder="Brand">
+     <input id="prodBrand" name="brand" placeholder="Brand">
      <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="prodVariant"></select><input id="prodVariant" name="variant" class="vc-other hidden" placeholder="Type varient — varient"></div>
      <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="prodColor"></select><input id="prodColor" name="color" class="vc-other hidden" placeholder="Type color — color"></div>
      <select name="category"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
@@ -916,7 +916,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <input type="hidden" name="id">
    <div class="formgrid">
     <input required name="name" placeholder="Product name / model">
-    <input name="brand" placeholder="Brand">
+    <input id="editBrand" name="brand" placeholder="Brand">
     <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="editVariant"></select><input id="editVariant" name="variant" class="vc-other hidden" placeholder="Type varient — varient"></div>
     <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="editColor"></select><input id="editColor" name="color" class="vc-other hidden" placeholder="Type color — color"></div>
     <select name="category"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
@@ -1013,7 +1013,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.69 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.70 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1424,7 +1424,8 @@ async function loadBranchesFromSupabase(){
 
     status.textContent = '✅ ' + allowed.length + (allowed.length === 1 ? ' branch' : ' branches') + ' loaded · ' + currentUser.role;
     render();
-    maybeShowLowStockAlert();
+    // Low stock notice turned OFF (Afia, 2026-12-14: "low stock notice ta off kore den").
+    // maybeShowLowStockAlert();
     await loadProductsOnline();
   } catch(err){
     status.textContent = '⚠️ Online branches could not be loaded: ' + (err.message || '');
@@ -1823,9 +1824,34 @@ function brandColor(brand){
 // Varient / Color dropdowns (Afia, 2026-12-14): pick from the list, or
 // "Other (type)" for names not in it. The hidden input keeps the value,
 // so every reader (FormData, .value) works unchanged.
-const VARIANT_OPTIONS = ['2/32','2/64','3/32','3/64','4/64','4/128','4/256','6/64','6/128','6/256','8/128','8/256','8/512','12/256','12/512','16/512','16/1TB'];
+const VARIANT_OPTIONS = ['2/32','3/64','4/64','4/128','6/128','6/256','8/128','8/256','12/256','12/512'];
 const COLOR_OPTIONS = ['Black','White','Blue','Green','Purple','Violet','Gold','Silver','Gray','Pink','Red','Orange','Yellow','Brown','Teal','Cyan'];
-function vcOptions(kind){ return kind === 'variant' ? VARIANT_OPTIONS : COLOR_OPTIONS; }
+// Brand-wise colour names (web-searched 2026-12-14 + colours already in stock).
+const BRAND_COLOR_OPTIONS = {
+  vivo: ['Grand Black','Crest Teal','Satin Black','Starry Blue','Mist Purple','Ancora Red','Black','Blue','Green','White','Gray','Platinum','Orange','Purple','Red','Teal'],
+  oppo: ['Plum Purple','Ice Blue','Sapphire Blue','Aurora Gold','Aurora Blue','Crystal Violet','Crystal Blue','Stone Brown','Feather White','Amber Orange','Luminous Green','Rosewood Red','Opal White','Eclipse Blue','Sakura Pink','Twilight Blue','Black','White','Green'],
+  realme: ['White Swan','Forest Owl','Swan Black','Kingfisher Blue','Parrot Purple','Peacock Green','Dawn Purple','Dusk Gray','Deepblue Tides','Golden Coast','Endurance Brown','Glacier Blue','Victory Purple','Glory White','Velvet Green','Green','Purple','Black','White','Blue'],
+  honor: ['Midnight Black','Ocean Cyan','Moonlight White','Forest Green','Titanium Purple','Titanium Black','Jade Cyan','Sunrise Gold','Desert Gold','Meteor Silver','Velvet Black','Light Blue','Sunrise Orange','Black','Silver'],
+  samsung: ['Black','Blue','Gray','Green','Dark Green','Light Violet','Light Blue','Dark Blue','Silver','Graphite','Awesome Black','Awesome Graphite','White'],
+  nokia: ['Black','Blue','Green','White','Gray','Purple'],
+  zte: ['Dusk Black','Cyber Silver','Space Black','Nebula Black','Shadow Black','Ice Green','Silver Gray','Amber Orange','Sky Cyan','Stardust Purple','Petal Gold','Black','Blue','Green','White'],
+  htc: ['Black','Gray','Gold','Silver','Blue','White']
+};
+const VC_BRAND_SOURCE = { sellColor: 'sellBrand', manualColor: 'manualBrand', prodColor: 'prodBrand', editColor: 'editBrand' };
+function vcOptions(kind, brand){
+  if(kind === 'variant') return VARIANT_OPTIONS;
+  return BRAND_COLOR_OPTIONS[String(brand || '').trim().toLowerCase()] || COLOR_OPTIONS;
+}
+function vcBrandOf(sel){
+  const src = document.getElementById(VC_BRAND_SOURCE[sel.dataset.target] || '');
+  return src ? src.value : '';
+}
+function fillVcSelect(sel){
+  const kind = sel.dataset.kind;
+  sel.innerHTML = '<option value="">— Select ' + (kind === 'variant' ? 'varient' : 'color') + ' —</option>' +
+    vcOptions(kind, vcBrandOf(sel)).map(o => '<option>' + o + '</option>').join('') +
+    '<option value="__other">Other (type)</option>';
+}
 function setVcValue(inputId, value){
   const input = document.getElementById(inputId);
   if(!input) return;
@@ -1833,17 +1859,23 @@ function setVcValue(inputId, value){
   const v = String(value || '').trim();
   input.value = v;
   if(!sel) return;
-  const match = vcOptions(sel.dataset.kind).find(o => o.toLowerCase() === v.toLowerCase());
+  if(sel.dataset.kind === 'color') fillVcSelect(sel);
+  const match = vcOptions(sel.dataset.kind, vcBrandOf(sel)).find(o => o.toLowerCase() === v.toLowerCase());
   if(match){ sel.value = match; input.value = match; input.classList.add('hidden'); }
   else if(v){ sel.value = '__other'; input.classList.remove('hidden'); }
   else { sel.value = ''; input.classList.add('hidden'); }
 }
 function initVcSelects(){
   document.querySelectorAll('.vc-select').forEach(sel => {
-    const kind = sel.dataset.kind;
-    sel.innerHTML = '<option value="">— Select ' + (kind === 'variant' ? 'varient' : 'color') + ' —</option>' +
-      vcOptions(kind).map(o => '<option>' + o + '</option>').join('') +
-      '<option value="__other">Other (type)</option>';
+    fillVcSelect(sel);
+    if(sel.dataset.kind === 'color'){
+      const src = document.getElementById(VC_BRAND_SOURCE[sel.dataset.target] || '');
+      if(src){
+        const refresh = () => setVcValue(sel.dataset.target, document.getElementById(sel.dataset.target).value);
+        src.addEventListener('change', refresh);
+        src.addEventListener('input', refresh);
+      }
+    }
     sel.addEventListener('change', () => {
       const input = document.getElementById(sel.dataset.target);
       if(sel.value === '__other'){ input.value = ''; input.classList.remove('hidden'); input.focus(); }
