@@ -504,7 +504,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.79</p>
+  <p>Mobile Showroom Management · Version 1.80</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -692,7 +692,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
        <div class="pos-row">
         <div><label class="lbl">Quantity</label><div class="stepper"><button type="button" id="qMinus">−</button><input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1"><button type="button" id="qPlus">+</button></div></div>
-        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option><option>Promo</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div></div>
+        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option><option>Promo</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"></div>
        </div>
        <button type="button" class="success wide" id="addCartBtn">+ Add to cart</button>
        <div id="manualAddBox" class="hidden" style="margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px">
@@ -1034,7 +1034,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.79 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.80 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2472,7 +2472,10 @@ function addToCart(){
   const newDisc = r2((existing ? existing.discount : 0) + (Number.isFinite(disc) ? disc : 0));
   if(!Number.isFinite(disc) || disc < 0 || newDisc > maxDisc){ alert('Discount must be between 0 and ' + money(maxDisc) + '.'); return; }
 
-  const discountType = document.getElementById('saleDiscountType').value;
+  const refName = document.getElementById('saleReferenceName').value.trim();
+  if(disc > 0 && document.getElementById('saleDiscountType').value === 'Reference' && !refName){ alert('Type the reference name — whose reference is this discount?'); return; }
+  const discountType = document.getElementById('saleDiscountType').value === 'Reference' && refName
+    ? 'Reference (' + refName + ')' : document.getElementById('saleDiscountType').value;
   if(existing){ existing.qty = newQty; existing.discount = newDisc; if(disc > 0) existing.discountType = discountType; }
   else cart.push({ productId: p.id, qty, discount: r2(disc), discountType });
 
@@ -2626,6 +2629,11 @@ function setSplit(on){
 $id('splitToggle').onclick = () => setSplit(!splitOn);
 document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; $id('cardAccountSel').selectedIndex = 0; $id('installmentSel').selectedIndex = 0; $id('installmentOther').value = ''; $id('installmentOther').classList.add('hidden'); if(splitOn) setSplit(false); syncPayChips(); updateSalePreview(); }, 0));
 document.getElementById('payFull').onclick = () => { if(!cart.length) return; document.getElementById('salePaid').value = cartTotals().total; updateSalePreview(); };
+document.getElementById('saleDiscountType').addEventListener('change', () => {
+  const ref = document.getElementById('saleDiscountType').value === 'Reference';
+  document.getElementById('saleReferenceName').classList.toggle('hidden', !ref);
+  if(ref) document.getElementById('saleReferenceName').focus();
+});
 document.getElementById('saleProduct').addEventListener('change', refreshProdInfo);
 document.getElementById('saleSearch').addEventListener('input', () => setTimeout(refreshProdInfo, 0));
 
