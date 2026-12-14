@@ -504,7 +504,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.76</p>
+  <p>Mobile Showroom Management · Version 1.77</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -692,7 +692,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
        <div class="pos-row">
         <div><label class="lbl">Quantity</label><div class="stepper"><button type="button" id="qMinus">−</button><input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1"><button type="button" id="qPlus">+</button></div></div>
-        <div><label class="lbl">Discount (৳, optional)</label><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option><option>Promo</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div></div>
        </div>
        <button type="button" class="success wide" id="addCartBtn">+ Add to cart</button>
        <div id="manualAddBox" class="hidden" style="margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px">
@@ -721,19 +721,23 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        <div class="chips" id="payChips">
         <button type="button" data-v="Cash" class="active">💵 Cash</button><button type="button" data-v="Bkash">📱 Bkash</button><button type="button" data-v="Nagad">📲 Nagad</button><button type="button" data-v="Bank">🏦 Bank</button><button type="button" data-v="Card">💳 Card</button><button type="button" data-v="Bangla QR">🔳 Bangla QR</button><button type="button" data-v="Installment">🗓️ Installment</button>
        </div>
+       <div id="bkashRow" class="hidden" style="margin-top:8px">
+        <label class="lbl">Bkash — received in which number?</label>
+        <select id="bkashNumberSel" style="width:100%"><option>01991-193948</option><option>01701-755000</option></select>
+       </div>
        <div class="chips qr hidden" id="qrBanks"><span class="lbl" style="width:100%;margin:8px 0 0">Bangla QR — received in which account?</span></div>
        <div id="bankRow" class="hidden" style="margin-top:8px">
         <label class="lbl">Bank — received in which account?</label>
-        <select id="bankAccountSel" style="width:100%"><option>Dutch Bangla Bank</option><option>DBBL 1994</option><option>DBBL 5451</option><option>Dhaka Bank Telecom</option><option>City Bank Telecom</option><option>One Bank Distribution</option></select>
+        <select id="bankAccountSel" style="width:100%"><option>Dutch Bangla Bank</option><option>DBBL 1994</option><option>DBBL 5451</option><option>Dhaka Bank Telecom</option><option>City Bank Telecom</option><option>One Bank Distribution</option><option>Brac Bank</option></select>
        </div>
        <div id="installmentRow" class="hidden" style="margin-top:8px">
         <label class="lbl">Installment — which one?</label>
-        <select id="installmentSel" style="width:100%"><option>Top Pay</option><option>Plam Pay</option><option>Sohoj Kisti</option><option>Hire Purchase</option><option value="__other">Other</option></select>
+        <select id="installmentSel" style="width:100%"><option>Top Pay</option><option>Plam Pay</option><option>Sohoj Kisti</option><option>Hire Purchase</option><option>E-Rin</option><option value="__other">Other</option></select>
         <input id="installmentOther" class="hidden" placeholder="Type installment name" style="width:100%;margin-top:8px">
        </div>
        <div id="cardRow" class="hidden" style="margin-top:8px">
         <label class="lbl">Card — received in which account?</label>
-        <select id="cardAccountSel" style="width:100%"><option>Dbbl Sheba Telecom</option><option>Dbbl Sheba Brand Shop Cafe</option><option>Dbbl Sheba Smartphone Cafe</option><option>Ucbl Sheba Brand Shop Cafe</option></select>
+        <select id="cardAccountSel" style="width:100%"><option>MTB Pos</option><option>City Bank Pos</option><option>Dutch Bangla Bank Pos</option><option>Ucbl Sheba Bs Cafe Pos</option><option>Brac Bank Pos</option></select>
        </div>
        <button type="button" class="secondary sm" id="splitToggle" style="margin-top:12px">✂ Split payment (e.g. Cash + Bkash + Card)</button>
        <div id="splitBox" class="hidden"></div>
@@ -947,14 +951,14 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <form id="payForm">
    <div class="formgrid">
     <input required name="amount" type="number" min="0.01" step="0.01" placeholder="Amount received">
-    <select name="payment" id="payMethodSel"><option>Cash</option><option>Bkash</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR (One Bank)</option><option>Bangla QR (UCBL Sheba BS Cafe)</option><option>Bangla QR (DBBL Sheba BS Cafe)</option><option>Other</option></select>
+    <select name="payment" id="payMethodSel"><option>Cash</option><option>Bkash (01991-193948)</option><option>Bkash (01701-755000)</option><option>Nagad</option><option>Bank</option><option>Card</option><option>Bangla QR (One Bank)</option><option>Bangla QR (UCBL Sheba BS Cafe)</option><option>Bangla QR (DBBL Sheba BS Cafe)</option><option>Bangla QR (Brac Bank)</option><option>Other</option></select>
     <div id="payBankRow" class="hidden" style="grid-column:1/-1">
      <label class="lbl">Bank — received in which account?</label>
-     <select id="payBankAccountSel" style="width:100%"><option>Dutch Bangla Bank</option><option>DBBL 1994</option><option>DBBL 5451</option><option>Dhaka Bank Telecom</option><option>City Bank Telecom</option><option>One Bank Distribution</option></select>
+     <select id="payBankAccountSel" style="width:100%"><option>Dutch Bangla Bank</option><option>DBBL 1994</option><option>DBBL 5451</option><option>Dhaka Bank Telecom</option><option>City Bank Telecom</option><option>One Bank Distribution</option><option>Brac Bank</option></select>
     </div>
     <div id="payCardRow" class="hidden" style="grid-column:1/-1">
      <label class="lbl">Card — received in which account?</label>
-     <select id="payCardAccountSel" style="width:100%"><option>Dbbl Sheba Telecom</option><option>Dbbl Sheba Brand Shop Cafe</option><option>Dbbl Sheba Smartphone Cafe</option><option>Ucbl Sheba Brand Shop Cafe</option></select>
+     <select id="payCardAccountSel" style="width:100%"><option>MTB Pos</option><option>City Bank Pos</option><option>Dutch Bangla Bank Pos</option><option>Ucbl Sheba Bs Cafe Pos</option><option>Brac Bank Pos</option></select>
     </div>
     <input name="note" placeholder="Note (optional)">
    </div>
@@ -1030,7 +1034,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.76 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.77 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2442,7 +2446,7 @@ function renderCart(){
     if(!p) return;
     const line = r2(p.price * c.qty - c.discount);
     rows.push(`<tr><td>${nm(p.name)}${p.imei ? '<div class="small">IMEI: ' + esc(p.imei) + '</div>' : ''}</td>
-      <td><span class="qb">${c.qty}</span></td><td>${money(p.price)}</td><td>${money(c.discount)}</td><td>${money(line)}</td>
+      <td><span class="qb">${c.qty}</span></td><td>${money(p.price)}</td><td>${money(c.discount)}${c.discount > 0 && c.discountType ? '<div class="small">' + esc(c.discountType) + '</div>' : ''}</td><td>${money(line)}</td>
       <td><button type="button" class="danger sm" onclick="removeFromCart(${i})">×</button></td></tr>`);
   });
   box.innerHTML = rows.length
@@ -2468,8 +2472,9 @@ function addToCart(){
   const newDisc = r2((existing ? existing.discount : 0) + (Number.isFinite(disc) ? disc : 0));
   if(!Number.isFinite(disc) || disc < 0 || newDisc > maxDisc){ alert('Discount must be between 0 and ' + money(maxDisc) + '.'); return; }
 
-  if(existing){ existing.qty = newQty; existing.discount = newDisc; }
-  else cart.push({ productId: p.id, qty, discount: r2(disc) });
+  const discountType = document.getElementById('saleDiscountType').value;
+  if(existing){ existing.qty = newQty; existing.discount = newDisc; if(disc > 0) existing.discountType = discountType; }
+  else cart.push({ productId: p.id, qty, discount: r2(disc), discountType });
 
   document.getElementById('saleQty').value = 1;
   document.getElementById('saleDiscount').value = '';
@@ -2510,11 +2515,12 @@ function refreshProdInfo(){
 // POS helpers: qty stepper, payment chips, full-amount button
 document.getElementById('qMinus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; q.value = Math.max(1, (parseInt(q.value) || 1) - 1); };
 document.getElementById('qPlus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; const mx = parseInt(q.max) || Infinity; q.value = Math.min(mx, (parseInt(q.value) || 0) + 1); };
-const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe'];
-const BANK_ACCOUNTS = ['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution'];
-const CARD_ACCOUNTS = ['Dbbl Sheba Telecom', 'Dbbl Sheba Brand Shop Cafe', 'Dbbl Sheba Smartphone Cafe', 'Ucbl Sheba Brand Shop Cafe'];
+const BKASH_NUMBERS = ['01991-193948', '01701-755000'];
+const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe', 'Brac Bank'];
+const BANK_ACCOUNTS = ['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution', 'Brac Bank'];
+const CARD_ACCOUNTS = ['MTB Pos', 'City Bank Pos', 'Dutch Bangla Bank Pos', 'Ucbl Sheba Bs Cafe Pos', 'Brac Bank Pos'];
 const PAY_METHODS = [['Cash','💵'],['Bkash','📱'],['Nagad','📲'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Installment','🗓️']];
-const INSTALLMENT_OPTIONS = ['Top Pay','Plam Pay','Sohoj Kisti','Hire Purchase'];
+const INSTALLMENT_OPTIONS = ['Top Pay','Plam Pay','Sohoj Kisti','Hire Purchase','E-Rin'];
 function installmentName(sel, otherInput){
   return sel.value === '__other' ? (otherInput.value.trim() || 'Other') : sel.value;
 }
@@ -2524,6 +2530,7 @@ const $id = i => document.getElementById(i);
 function syncPayChips(){
   const v = $id('salePayment').value;
   document.querySelectorAll('#payChips button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  $id('bkashRow').classList.toggle('hidden', v !== 'Bkash' || splitOn);
   $id('qrBanks').classList.toggle('hidden', v !== 'Bangla QR' || splitOn);
   $id('bankRow').classList.toggle('hidden', v !== 'Bank' || splitOn);
   $id('cardRow').classList.toggle('hidden', v !== 'Card' || splitOn);
@@ -2545,6 +2552,7 @@ function readSplit(){
     const a = r2(parseNum(r.querySelector('input').value) || 0);
     if(a > 0){
       let m = r.dataset.m;
+      if(m === 'Bkash') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Bangla QR') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Bank') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Card') m += ' (' + r.querySelector('select').value + ')';
@@ -2560,6 +2568,7 @@ window.getSalePaymentMethod = () => {
     return parts.length ? parts.map(x => x.m + ' ৳' + x.a).join(' + ') : 'Cash';
   }
   const v = $id('salePayment').value;
+  if(v === 'Bkash') return 'Bkash (' + $id('bkashNumberSel').value + ')';
   if(v === 'Bangla QR') return 'Bangla QR (' + qrBank + ')';
   if(v === 'Bank') return 'Bank (' + $id('bankAccountSel').value + ')';
   if(v === 'Card') return 'Card (' + $id('cardAccountSel').value + ')';
@@ -2586,6 +2595,7 @@ function buildSplit(){
   const box = $id('splitBox');
   box.innerHTML = '<div class="lbl">Enter the amount received through each method</div>' + PAY_METHODS.map(([m, ic]) =>
     '<div class="sp-row" data-m="' + m + '"><span class="sn">' + ic + ' ' + m + '</span><input type="number" min="0" step="0.01" placeholder="0"><button type="button" class="secondary sm">Rest</button>' +
+    (m === 'Bkash' ? '<select>' + BKASH_NUMBERS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Card' ? '<select>' + CARD_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
@@ -2776,6 +2786,17 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
       p_customer_name: customer || null,
       p_customer_phone: String(f.get('phone') || '').trim() || null
     });
+    const discLines = cart.filter(c => c.discount > 0 && c.discountType);
+    if(discLines.length && invId){
+      try {
+        for(const c of discLines){
+          const { error: dtErr } = await sb.from('sales').update({ discount_type: c.discountType }).eq('invoice_id', invId).eq('product_id', c.productId);
+          if(dtErr) throw dtErr;
+        }
+      } catch(dtErr2){
+        alert('Sale saved, KINTU discount type save hoyni — discount_type column-er SQL chalano hoyeche kina dekhen.');
+      }
+    }
     const memoNo = String(f.get('memo') || '').trim();
     if(memoNo && invId){
       // The paper memo number is typed by hand; it is stored on the sale
@@ -3902,6 +3923,7 @@ let dailyKey = '';
 let dailyLoading = '';
 let dailyNote = '';
 let dailyMemo = {}; // invoiceId -> manual memo number (shown day only)
+let dailyDiscountType = {}; // invoiceId -> discount types (shown day only)
 let dailyDirty = false;
 let reportTab = 'report'; // 'report' = Daily Sales Report, 'sheet' = Daily Sales Sheet,
 // 'stock' / 'purchase' = Stock + Purchase reports, for the selected
@@ -4321,7 +4343,7 @@ function openSalePreview(key){
     <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(first.date)}${first.createdAt ? ' &nbsp; <strong>Time:</strong> ' + esc(timeStr(first.createdAt)) : ''}${memo ? ' &nbsp; <strong>Memo No.:</strong> ' + esc(memo) : ''}</p>
     <p><strong>Customer:</strong> ${nm(first.customer || 'Walk-in')}${first.phone ? ' &nbsp; <strong>Phone:</strong> ' + esc(first.phone) : ''}</p>
     ${itemRows}
-    <p><strong>Payment:</strong> ${nm(first.payment || '—')}</p>
+    <p><strong>Payment:</strong> ${nm(first.payment || '—')}${(first.invoiceId && dailyDiscountType[first.invoiceId]) ? ' &nbsp; <strong>Discount type:</strong> ' + esc([...new Set(dailyDiscountType[first.invoiceId])].join(', ')) : ''}</p>
     <p><strong>Total:</strong> ${money(total)} &nbsp; <strong>Paid:</strong> ${money(paid)} &nbsp; <strong>Due:</strong> ${money(due)}</p>`;
   document.getElementById('salePreviewModal').classList.remove('hidden');
 }
@@ -4356,6 +4378,7 @@ async function loadDailySheet(date, force){
     dailyKey = key;
     dailyNote = '';
     dailyMemo = {};
+    dailyDiscountType = {};
     const y = new Date(date + 'T12:00:00');
     y.setDate(y.getDate() - 1);
     const yesterday = dateFmt.format(y);
@@ -4366,6 +4389,11 @@ async function loadDailySheet(date, force){
         const { data, error } = await sb.from('sales').select('invoice_id,memo_no').eq('branch_id', br.id).in('invoice_id', invIds);
         if(error) throw error;
         (data || []).forEach(r => { if(r.memo_no) dailyMemo[r.invoice_id] = r.memo_no; });
+        try {
+          const { data: dtData, error: dtError } = await sb.from('sales').select('invoice_id,discount_type,discount').eq('branch_id', br.id).in('invoice_id', invIds);
+          if(dtError) throw dtError;
+          (dtData || []).forEach(r => { if(r.discount_type && Number(r.discount || 0) > 0){ (dailyDiscountType[r.invoice_id] = dailyDiscountType[r.invoice_id] || []).push(r.discount_type); } });
+        } catch(e){}
       } catch(e){ dailyNote += ' Memo numbers are not shown yet — the memo_no column SQL has not been run.'; }
     }
     let expRows = [], cashRows = [];
