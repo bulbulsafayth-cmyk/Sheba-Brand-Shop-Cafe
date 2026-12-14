@@ -486,7 +486,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.59</p>
+  <p>Mobile Showroom Management · Version 1.60</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -988,7 +988,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.59 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.60 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1788,13 +1788,18 @@ function brandStockSummary(ps){
   let grandQty = 0, grandValue = 0;
   const html = list.map(b => {
     grandQty += b.qty; grandValue += b.value;
-    const models = [...b.models.values()].sort((x, y) => y.qty - x.qty || x.name.localeCompare(y.name));
+    // Zero-stock leftover rows (e.g. test deliveries undone) stay out of
+    // the summary; they reappear on their own if stock comes back.
+    const models = [...b.models.values()].filter(m => m.qty > 0)
+      .sort((x, y) => y.qty - x.qty || x.name.localeCompare(y.name));
+    if(!models.length) return '';
     return '<div class="bs-group"><div class="bs-head"><span class="bs-brand">' + esc(b.name) + '</span>' +
       '<span class="bs-sub">' + b.qty + ' pcs · ' + money(b.value) + '</span></div>' +
       models.map(m => '<div class="bs-row"><span class="bs-model">' + esc(m.name + (m.variant ? ' ' + m.variant : '')) + '</span>' +
         '<span class="bs-stock' + (m.qty <= 5 ? ' low' : '') + '">' + m.qty + '</span>' +
         '<span class="bs-price">' + money(m.price) + '</span></div>').join('') + '</div>';
   }).join('');
+  if(!html) return '<div class="empty">No data yet.</div>';
   return '<div class="bs-cols"><span class="c1">Product</span><span class="c2">Stock</span><span class="c3">Sale price</span></div>' + html +
     '<div class="bs-total"><span class="t1">Total stock</span><span>' + grandQty + ' pcs · ' + money(grandValue) + '</span></div>';
 }
