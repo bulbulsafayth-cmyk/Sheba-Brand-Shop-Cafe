@@ -569,7 +569,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.45</p>
+  <p>Mobile Showroom Management · Version 2.46</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1126,6 +1126,34 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   </div>
 </div>
 
+<div id="editSaleModal" class="modal-overlay hidden" style="z-index:350">
+  <div class="modal" style="max-width:640px;max-height:92vh;overflow:auto">
+    <h2 style="margin:0 0 12px">Edit Sale</h2>
+    <h3>Step 1 — Customer details</h3>
+    <div class="formgrid">
+      <input id="esCustomer" placeholder="Customer name">
+      <input id="esPhone" placeholder="Customer phone">
+      <input id="esDate" type="date">
+    </div>
+    <h3 style="margin-top:16px">Step 2 — Product details</h3>
+    <div class="formgrid">
+      <input id="esProduct" disabled>
+      <input id="esPrice" type="number" min="0" step="0.01" placeholder="Unit price (৳)">
+      <input id="esDiscount" type="number" min="0" step="0.01" placeholder="Discount (৳)">
+      <select id="esDiscountType"><option value="">Discount type</option><option>Promo</option><option>Reference</option></select>
+    </div>
+    <h3 style="margin-top:16px">Step 3 — Collection</h3>
+    <div class="formgrid">
+      <input id="esPayment" placeholder="Payment method">
+      <input id="esTotal" disabled>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
+      <button type="button" class="ghost" onclick="document.getElementById('editSaleModal').classList.add('hidden')" style="padding:13px;font-weight:800">Cancel</button>
+      <button type="button" class="royal" id="esSaveBtn" style="padding:13px;font-weight:800">Save changes</button>
+    </div>
+  </div>
+</div>
+
 <div id="undoConfirmModal" class="modal-overlay hidden" style="z-index:400">
   <div class="modal" style="max-width:440px;text-align:center">
     <div style="font-size:38px">⚠️</div>
@@ -1175,7 +1203,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.45 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.46 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3230,39 +3258,39 @@ window.deleteInvoice = async invoiceId => {
 };
 
 // ========== INVOICE ==========
-window.editSale = async id => {
+let editSaleId = null;
+window.editSale = id => {
   const s = state.sales.find(x => x.id === id);
   if(!s || s.voided) return;
-  const customer = prompt('Customer name', s.customer || '');
-  if(customer === null) return;
-  const phone = prompt('Customer phone', s.phone || '');
-  if(phone === null) return;
-  const priceStr = prompt('Unit price (৳)', String(s.unitPrice));
-  if(priceStr === null) return;
-  const discStr = prompt('Discount (৳)', String(s.discount || 0));
-  if(discStr === null) return;
-  const type = prompt('Discount type: Promo / Reference / blank', s.discountType || '');
-  if(type === null) return;
-  const payment = prompt('Payment method', s.payment || 'Cash');
-  if(payment === null) return;
-  const date = prompt('Sale date (YYYY-MM-DD)', s.date);
-  if(date === null) return;
-  const price = parseNum(priceStr), discount = parseNum(discStr);
+  editSaleId = id;
+  const set = (el, v) => { document.getElementById(el).value = v; };
+  set('esCustomer', s.customer || ''); set('esPhone', s.phone || ''); set('esDate', s.date);
+  set('esProduct', s.name + (s.variant ? ' ' + s.variant : '') + (s.imei ? ' · ' + s.imei : ''));
+  set('esPrice', s.unitPrice); set('esDiscount', s.discount || 0);
+  set('esDiscountType', /^promo$/i.test(s.discountType || '') ? 'Promo' : (/^reference/i.test(s.discountType || '') ? 'Reference' : ''));
+  set('esPayment', s.payment || 'Cash'); set('esTotal', money(s.total));
+  document.getElementById('editSaleModal').classList.remove('hidden');
+};
+document.getElementById('esSaveBtn').addEventListener('click', async () => {
+  const s = state.sales.find(x => x.id === editSaleId);
+  if(!s) return;
+  const get = el => document.getElementById(el).value.trim();
+  const price = parseNum(get('esPrice')), discount = parseNum(get('esDiscount'));
   if(!Number.isFinite(price) || price < 0 || !Number.isFinite(discount) || discount < 0){ alert('Enter valid price and discount.'); return; }
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())){ alert('Date must be YYYY-MM-DD.'); return; }
   const total = r2(s.qty * price - discount);
-  const upd = { customer_name: customer.trim(), customer_phone: phone.trim(), unit_price: price, discount, payment_method: payment.trim(), paid_amount: total, created_at: date.trim() + 'T12:00:00+06:00' };
+  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount, payment_method: get('esPayment'), paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
   try {
-    const { error } = await sb.from('sales').update(upd).eq('id', id);
+    const { error } = await sb.from('sales').update(upd).eq('id', editSaleId);
     if(error) throw error;
-    if(type.trim()){
-      const { error: dtErr } = await sb.from('sales').update({ discount_type: type.trim() }).eq('id', id);
+    if(get('esDiscountType')){
+      const { error: dtErr } = await sb.from('sales').update({ discount_type: get('esDiscountType') }).eq('id', editSaleId);
       if(dtErr) alert('Sale updated, but discount type was not saved.');
     }
+    document.getElementById('editSaleModal').classList.add('hidden');
     await loadProductsOnline();
     alert('Sale updated.');
   } catch(err){ alert('Could not update sale: ' + friendlyError(err)); }
-};
+});
 window.whatsAppInvoice = id => {
   const line = state.sales.find(x => x.id === id);
   if(!line || !line.phone) return;
