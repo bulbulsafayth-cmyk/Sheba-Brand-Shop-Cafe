@@ -564,7 +564,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.99</p>
+  <p>Mobile Showroom Management · Version 2.00</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -651,6 +651,10 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <div class="card adminOnly"><div class="label">Estimated profit*</div><div class="value" id="profit">৳0</div></div>
    <div class="card"><div class="label">Low stock models (5 or less)</div><div class="value" id="lowStock">0</div><div class="split" id="lowStockSplit"></div></div>
    <div class="card"><div class="label">Total due</div><div class="value dueval" id="totalDue">৳0</div></div>
+  </div>
+  <div class="panel adminOnly" id="allShowroomsPanel" style="margin-bottom:14px">
+   <h2>All Showrooms — Today</h2>
+   <div id="allShowrooms"><p class="small">Loading…</p></div>
   </div>
   <div class="chart-grid">
    <div class="panel"><h2>Last 7 days sales</h2><div id="chartWeek"></div></div>
@@ -1128,7 +1132,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.99 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.00 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2101,6 +2105,7 @@ function render(){
     catNames.filter(c => catUnits[c] > 0).map(c => '<span class="cat-chip">' + esc(c) + ' <b>' + catUnits[c] + ' pcs</b></span>').join('');
   document.getElementById('totalDue').textContent = money(dueTotal);
 
+  if(isAdmin()) loadAllShowrooms();
   document.getElementById('stockSummaryTitle').textContent = 'Stock summary — ' + branch();
   document.getElementById('stockSummary').innerHTML = brandStockSummary(ps);
 
@@ -4787,6 +4792,32 @@ function transferReportHtml(){
   return `<h3 style="margin:6px 0 10px">Transfer Report — ${esc(date)}</h3>` +
     table(rows, ['From', 'To', 'Product', 'Qty', 'Note']) +
     (rows.length ? `<p style="font-weight:800;margin-top:10px">Total transferred: ${total} pcs</p>` : '');
+}
+// All Showrooms — Today (Admin only, Afia 2026-12-15): every showroom's
+// today's sale + stock on one screen, no branch switching.
+let allShowroomsAt = 0;
+async function loadAllShowrooms(){
+  const box = document.getElementById('allShowrooms');
+  if(!box || Date.now() - allShowroomsAt < 60000) return;
+  allShowroomsAt = Date.now();
+  try {
+    const date = today();
+    const [prodRows, saleRows] = await Promise.all([
+      fetchAll(() => sb.from('products').select('branch_id,quantity').order('id', { ascending: true })),
+      fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,created_at,voided')
+        .gte('created_at', date + 'T00:00:00+06:00').eq('voided', false).order('id', { ascending: true }))
+    ]);
+    const stock = {}, sale = {};
+    (prodRows || []).forEach(p => { stock[p.branch_id] = (stock[p.branch_id] || 0) + Number(p.quantity || 0); });
+    (saleRows || []).filter(s => dateOf(s.created_at) === date)
+      .forEach(s => { sale[s.branch_id] = r2((sale[s.branch_id] || 0) + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0)); });
+    const branches = listableBranches();
+    box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">' +
+      branches.map(b => `<div style="background:#fff;border:1px solid #e2e8f0;border-top:4px solid #1d4ed8;border-radius:13px;padding:13px">
+        <h4 style="margin:0 0 8px;font-size:13.5px;color:#0f2a6b">${esc(b.name)}</h4>
+        <div style="font-size:13px;line-height:1.65;color:#475569">Sale: <b style="color:#1e293b">${money(sale[b.id] || 0)}</b><br>Stock: <b style="color:#1e293b">${stock[b.id] || 0} pcs</b></div>
+      </div>`).join('') + '</div>';
+  } catch(err){ box.innerHTML = '<p class="small">Could not load: ' + esc(err.message || '') + '</p>'; }
 }
 // IMEI Search (Afia, 2026-12-15): where is this phone — which showroom,
 // in stock or sold. Searches every branch, not just the selected one.
