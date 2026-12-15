@@ -566,7 +566,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.11</p>
+  <p>Mobile Showroom Management · Version 2.12</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1162,7 +1162,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.11 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.12 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3317,6 +3317,7 @@ function reqStatusPill(s){
   if(s === 'approved') return '<span class="pill">Approved</span>';
   if(s === 'rejected') return '<span class="pill void">Rejected</span>';
   if(s === 'cancelled') return '<span class="pill void">Cancelled</span>';
+  if(s === 'undone') return '<span class="pill void">Undone</span>';
   return '<span class="pill branch">Pending</span>';
 }
 function renderTransferRequests(){
@@ -3397,6 +3398,15 @@ function renderTransferRequests(){
         </div>
       </div>`).join('')
       : '<p class="small">No pending transfer requests.</p>';
+    const approved = rows.filter(r => r.status === 'approved');
+    if(approved.length){
+      adminBox.innerHTML += '<h3 style="margin:16px 0 10px">Approved transfers</h3>' + approved.map(r => `
+        <div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #22c55e;border-radius:13px;padding:14px;margin-bottom:10px;line-height:1.65">
+          <b>${nm(r.product_name || '')} × ${r.quantity}</b>${r.imei ? ` (IMEI ${esc(r.imei)})` : ''}<br>
+          ${esc(branchName(r.from_branch_id))} → <b>${esc(reqToName(r))}</b>
+          <div style="margin-top:10px"><button type="button" class="danger" onclick="undoApprovedTransfer('${esc(r.id)}', this)">↩ Undo transfer — stock back</button></div>
+        </div>`).join('');
+    }
   }
 }
 document.querySelector('[data-tab="transferreq"]')?.addEventListener('click', () => renderTransferRequests());
@@ -3442,6 +3452,47 @@ window.undoTransferRequest = async (id, btn) => {
     await loadTransferRequests();
     alert('Request cancelled.');
   } catch(err){ alert('Could not cancel: ' + (err.message || '')); }
+  finally { if(btn) btn.disabled = false; }
+};
+// Admin undo of an APPROVED transfer (Afia, 2026-12-15): stock returns
+// to the sending showroom.
+window.undoApprovedTransfer = async (id, btn) => {
+  if(!isAdmin()){ alert('Only Admin can undo transfers.'); return; }
+  const r = (transferRequests || []).find(x => x.id === id);
+  if(!r || r.status !== 'approved') return;
+  if(!await askUndoConfirm(`${r.product_name || 'Product'} × ${r.quantity} will go back from ${reqToName(r)} to ${branchName(r.from_branch_id)}. Are you sure?`)) return;
+  if(btn) btn.disabled = true;
+  try {
+    const destName = reqToName(r);
+    const dest = branchRows.find(b => b.name === destName);
+    if(!dest) throw new Error('Destination showroom not found: ' + destName);
+    let pid = r.product_id;
+    if(r.imei){
+      const { data } = await sb.from('products').select('id,branch_id,quantity').eq('imei', r.imei).maybeSingle();
+      if(!data) throw new Error('Product not found: ' + r.product_name);
+      if(data.branch_id !== dest.id) throw new Error('The phone is no longer in ' + destName + ' — Undo is blocked.');
+      if(Number(data.quantity || 0) < r.quantity) throw new Error('Stock is less than the transferred quantity — some may already be sold. Undo is blocked.');
+      pid = data.id;
+    } else {
+      const { data } = await sb.from('products').select('id,name,quantity').eq('branch_id', dest.id);
+      const base = String(r.product_name || '').trim();
+      const found = (data || []).find(p => base.startsWith(p.name) && Number(p.quantity || 0) >= r.quantity);
+      if(!found) throw new Error('Product stock not found in ' + destName + ' — Undo is blocked.');
+      pid = found.id;
+    }
+    const { error } = await sb.rpc('transfer_stock', {
+      p_from_branch: dest.id, p_to_branch: r.from_branch_id,
+      p_product_id: pid, p_quantity: r.quantity,
+      p_note: 'Transfer request undone by Admin'
+    });
+    if(error) throw error;
+    const { error: uErr } = await sb.from('transfer_requests')
+      .update({ status: 'undone', decided_at: new Date().toISOString() }).eq('id', id);
+    if(uErr) throw uErr;
+    await loadTransferRequests();
+    await loadProductsOnline();
+    alert('Transfer undone — stock is back.');
+  } catch(err){ alert('Could not undo: ' + (err.message || '')); }
   finally { if(btn) btn.disabled = false; }
 };
 window.decideTransferRequest = async (id, approve, btn) => {
