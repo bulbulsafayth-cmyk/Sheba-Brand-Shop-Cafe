@@ -52,6 +52,15 @@ button.royal{background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e
 .sheet-cash>div:nth-child(odd){border-right:1px solid #cbd5e1}
 .sheet-cash input{width:130px;text-align:right}
 .sheet-full{border:1.5px solid #1e3a8a;border-top:none}
+/* Stock Report — brand-wise sheet (Afia, 2026-12-15) */
+.sr-group{margin-bottom:12px;border:1.5px solid #cbd5e1;border-radius:9px;overflow:hidden;background:#fff}
+.sr-ghead{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-weight:800;font-size:14px;color:#1e293b}
+.sr-group table{width:100%;min-width:0;border-collapse:collapse;font-size:13px;margin:0;table-layout:fixed}
+.sr-group th,.sr-group td{border-bottom:1px solid #e2e8f0;padding:6px 10px;text-align:left;color:#1e293b;background:transparent;word-break:break-word}
+.sr-group td.num,.sr-group th.num{text-align:right}
+.sr-sub{font-weight:800;background:#f8fafc}
+.sr-grand{display:flex;justify-content:space-between;gap:10px;background:#1e3a8a;color:#fff;font-weight:800;border-radius:9px;padding:11px 14px;font-size:15px}
+
 @media(max-width:700px){.sheet-grid{grid-template-columns:1fr}.sheet-left{border-right:none;border-bottom:1.5px solid #1e3a8a}.sheet-cash{grid-template-columns:1fr}.sheet-cash>div:nth-child(odd){border-right:none}}
 
 button.sm{padding:6px 10px;font-size:13px}
@@ -549,7 +558,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.91</p>
+  <p>Mobile Showroom Management · Version 1.92</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1091,7 +1100,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.91 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.92 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4070,37 +4079,56 @@ function setReportTab(t){
 // category (Mobile / Accessories / Other) with a subtotal per category;
 // one row per product with stock, 0-qty rows left out.
 function stockReportHtml(){
-  const items = currentProducts().filter(p => Number(p.qty || 0) > 0).slice()
-    .sort((a, b) => String(a.name).localeCompare(String(b.name)) || String(a.variant || '').localeCompare(String(b.variant || '')));
+  // Brand-wise stock sheet for every showroom (Afia, 2026-12-15):
+  // groups like "OPPO Mobile" / "OPPO Accessories", models summed
+  // across IMEI rows, per-group pcs/value and a grand total.
+  const items = currentProducts().filter(p => Number(p.qty || 0) > 0);
+  const ORDER = ['Vivo','Oppo','Realme','Honor','Samsung','Nokia','Extra','HTC','ZTE'];
   const groups = new Map();
   items.forEach(p => {
+    const raw = String(p.brand || '').trim();
     const cat = normCategory(p.category);
-    if(!groups.has(cat)) groups.set(cat, []);
-    groups.get(cat).push(p);
-  });
-  const cats = [...groups.keys()].sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b));
-  let sl = 0;
-  const rows = [];
-  cats.forEach(cat => {
-    const list = groups.get(cat);
-    const catQty = list.reduce((a, p) => a + Number(p.qty || 0), 0);
-    const catValue = r2(list.reduce((a, p) => a + Number(p.qty || 0) * Number(p.cost || 0), 0));
-    rows.push(`<tr class="cat-head"><td colspan="8">${esc(cat)} — ${catQty} pcs · ${money(catValue)}</td></tr>`);
-    list.forEach(p => {
-      sl++;
-      const name = p.name + (p.variant ? ' ' + p.variant : '') + (p.color ? ' ' + p.color : '');
-      rows.push(`<tr><td>${sl}</td><td>${nm(name)}</td><td>${nm(p.brand || '')}</td><td>${esc(p.imei || '')}</td><td>${p.qty}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${money(r2(Number(p.qty || 0) * Number(p.cost || 0)))}</td></tr>`);
+    const key = (raw.toLowerCase() || 'other') + '|' + cat;
+    if(!groups.has(key)) groups.set(key, {
+      brand: raw || 'Other', cat,
+      name: (raw || 'Other') === 'Other' && cat === 'Other' ? 'Other' : (raw || 'Other') + ' ' + cat,
+      models: new Map(), qty: 0, value: 0
     });
-    rows.push(`<tr class="cat-sub"><td colspan="4">${esc(cat)} subtotal</td><td>${catQty}</td><td></td><td></td><td>${money(catValue)}</td></tr>`);
+    const g = groups.get(key);
+    const mkey = String(p.name || '').trim().toLowerCase() + '|' + String(p.variant || '').trim().toLowerCase();
+    const m = g.models.get(mkey) || { name: p.name || '', variant: p.variant || '', qty: 0, value: 0 };
+    m.qty += Number(p.qty || 0);
+    m.value = r2(m.value + Number(p.qty || 0) * Number(p.cost || 0));
+    g.models.set(mkey, m);
+    g.qty += Number(p.qty || 0);
+    g.value = r2(g.value + Number(p.qty || 0) * Number(p.cost || 0));
   });
+  const rank = name => { const i = ORDER.findIndex(o => o.toLowerCase() === name.toLowerCase()); return i === -1 ? ORDER.length : i; };
+  const list = [...groups.values()].sort((a, b) =>
+    (a.brand === 'Other') - (b.brand === 'Other') || rank(a.brand) - rank(b.brand) ||
+    a.brand.localeCompare(b.brand) || categoryRank(a.cat) - categoryRank(b.cat) || a.cat.localeCompare(b.cat));
   const totalQty = items.reduce((a, p) => a + Number(p.qty || 0), 0);
   const totalValue = r2(items.reduce((a, p) => a + Number(p.qty || 0) * Number(p.cost || 0), 0));
+  const groupsHtml = list.map(g => {
+    const color = brandColor(g.brand);
+    const models = [...g.models.values()].sort((x, y) => y.qty - x.qty || x.name.localeCompare(y.name));
+    return `<div class="sr-group">
+      <div class="sr-ghead" style="background:${color}1a;box-shadow:inset 4px 0 0 ${color}"><span>${categoryIcon(g.cat)} ${esc(g.name)}</span><span>${g.qty} pcs</span></div>
+      <table><thead><tr><th>Model</th><th class="num">Qty</th><th class="num">Stock Value</th></tr></thead><tbody>
+      ${models.map(m => `<tr><td>${nm(m.name + (m.variant ? ' ' + m.variant : ''))}</td><td class="num">${m.qty}</td><td class="num">${money(m.value)}</td></tr>`).join('')}
+      <tr class="sr-sub"><td>${esc(g.name)} total</td><td class="num">${g.qty}</td><td class="num">${money(g.value)}</td></tr>
+      </tbody></table></div>`;
+  }).join('');
   return `
-    <h3>Stock Report</h3>
-    <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>As of:</strong> now (current stock)</p>
-    ${table(rows, ['SL No.', 'Product', 'Brand', 'IMEI', 'Qty', 'Cost', 'Sale Price', 'Stock Value'])}
-    <p><strong>Total:</strong> ${totalQty} pcs &nbsp; <strong>Stock value:</strong> ${money(totalValue)} (at cost price)</p>
-    <p class="small">Only products with stock are listed, grouped by category.</p>`;
+  <div class="sheet-paper">
+    <div class="sheet-head">
+      <h3>${esc(branch())}</h3>
+      <span class="sheet-title">Stock Report — Brand Wise</span>
+    </div>
+    ${groupsHtml || '<div class="empty">No stock in this branch.</div>'}
+    <div class="sr-grand"><span>Grand Total</span><span>${totalQty} pcs · ${money(totalValue)}</span></div>
+    <p class="small no-print">Stock value at cost price. Only products with stock are listed.</p>
+  </div>`;
 }
 // Purchase Report — purchases received on the shown day, in the
 // selected branch.
