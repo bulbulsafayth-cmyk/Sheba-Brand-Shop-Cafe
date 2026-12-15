@@ -566,7 +566,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.30</p>
+  <p>Mobile Showroom Management · Version 2.31</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -946,6 +946,13 @@ body.dark #sellshowroom .empty{color:#c3cee6}
       </div>
       <p class="small" id="sellImeiStatus">Type, paste or scan a 15-digit IMEI — if the phone was entered before, its details fill in automatically and the product is added to the list.</p>
       <button type="button" class="success" id="sellAddBtn">+ Add to list</button>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0">
+      <label class="lbl">Manual bulk entry — many products at once</label>
+      <div id="sellBulkBox" style="overflow-x:auto"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button type="button" class="secondary" onclick="addSellBulkRow()">+ Add row</button>
+        <button type="button" class="royal" onclick="addAllSellBulk()">+ Add all to list</button>
+      </div>
       <div id="sellLines" style="margin-top:14px"></div>
      </div>
      <div id="sellSuccess" class="hidden">
@@ -1162,7 +1169,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.30 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.31 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4093,6 +4100,49 @@ function addSellLine(){
   return true;
 }
 document.getElementById('sellAddBtn').addEventListener('click', () => addSellLine());
+// Manual bulk entry (Afia, 2026-12-15): many rows, add all at once.
+function sellBulkRowHtml(){
+  const variants = ['','2/32','3/64','4/64','4/128','6/128','6/256','8/128','8/256','12/256','12/512'];
+  return `<tr class="sell-bulk-row">
+    <td><input class="sb-name" placeholder="Product / model"></td>
+    <td><select class="sb-variant">${variants.map(v => `<option>${v}</option>`).join('')}</select></td>
+    <td><input class="sb-color" placeholder="Color"></td>
+    <td><input class="sb-imei" placeholder="IMEI"></td>
+    <td><input class="sb-purchase" type="number" min="0" step="0.01" placeholder="Purchase ৳"></td>
+    <td><input class="sb-sale" type="number" min="0" step="0.01" placeholder="Sale ৳"></td>
+    <td><input class="sb-qty" type="number" min="1" step="1" value="1"></td>
+  </tr>`;
+}
+function renderSellBulk(rows){
+  const box = document.getElementById('sellBulkBox');
+  if(!box) return;
+  box.innerHTML = `<table style="min-width:0"><thead><tr><th>Product / Model</th><th>Varient</th><th>Color</th><th>IMEI</th><th>Purchase ৳</th><th>Sale ৳</th><th>Qty</th></tr></thead><tbody>${Array.from({length: rows || 5}, sellBulkRowHtml).join('')}</tbody></table>`;
+}
+window.addSellBulkRow = () => {
+  const tb = document.querySelector('#sellBulkBox tbody');
+  if(tb) tb.insertAdjacentHTML('beforeend', sellBulkRowHtml());
+};
+window.addAllSellBulk = () => {
+  if(!sellToId){ alert('Select a showroom first.'); return; }
+  const brand = document.getElementById('sellBrand').value.trim();
+  let added = 0;
+  document.querySelectorAll('.sell-bulk-row').forEach(r => {
+    const name = r.querySelector('.sb-name').value.trim();
+    if(!name) return;
+    document.getElementById('sellName').value = name;
+    document.getElementById('sellBrand').value = brand;
+    setVcValue('sellVariant', r.querySelector('.sb-variant').value);
+    setVcValue('sellColor', r.querySelector('.sb-color').value.trim());
+    document.getElementById('sellImei').value = r.querySelector('.sb-imei').value.trim();
+    document.getElementById('sellPurchasePrice').value = r.querySelector('.sb-purchase').value;
+    document.getElementById('sellPrice').value = r.querySelector('.sb-sale').value;
+    document.getElementById('sellQty').value = r.querySelector('.sb-qty').value || '1';
+    if(addSellLine()) added++;
+  });
+  if(added){ renderSellBulk(5); alert(added + ' product(s) added to the list.'); }
+  else alert('No product added — check the rows.');
+};
+renderSellBulk(5);
 
 // IMEI lookup: if the phone was entered before (any branch), fill its details
 // and add it to the list right away (like the demo).
