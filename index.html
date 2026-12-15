@@ -564,7 +564,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.95</p>
+  <p>Mobile Showroom Management · Version 1.96</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1069,6 +1069,18 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 </div>
 
 <!-- SELL PREVIEW MODAL (before Confirm & send) -->
+<div id="undoConfirmModal" class="modal-overlay hidden" style="z-index:400">
+  <div class="modal" style="max-width:440px;text-align:center">
+    <div style="font-size:38px">⚠️</div>
+    <h2 style="margin:8px 0 6px">Undo this delivery?</h2>
+    <p id="undoConfirmText" class="small" style="line-height:1.6"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
+      <button type="button" id="undoConfirmNo" class="ghost" style="padding:13px;font-weight:800">No, keep it</button>
+      <button type="button" id="undoConfirmYes" class="danger" style="padding:13px;font-weight:800">Yes, undo</button>
+    </div>
+  </div>
+</div>
+
 <div id="sellPreviewModal" class="modal-overlay hidden" style="z-index:300">
  <div class="modal" style="max-width:640px">
   <h3>👁️ Delivery preview</h3>
@@ -1106,7 +1118,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.95 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.96 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3504,6 +3516,22 @@ window.cancelDelivery = async (deliveryId, btn) => {
 // the showroom already sold any of the delivered stock, if the purchase
 // record cannot be found, or if any due was collected on the sale. Each
 // step is skipped when it is already done, so a failed undo can be retried.
+// Styled Yes/No window so a mistouch on Undo cannot send stock back
+// (Afia, 2026-12-15). Resolves true only on "Yes, undo".
+function askUndoConfirm(text){
+  return new Promise(resolve => {
+    const m = document.getElementById('undoConfirmModal');
+    const yes = document.getElementById('undoConfirmYes');
+    const no = document.getElementById('undoConfirmNo');
+    if(!m || !yes || !no){ resolve(confirm(text)); return; }
+    document.getElementById('undoConfirmText').textContent = text;
+    m.classList.remove('hidden');
+    const done = v => { m.classList.add('hidden'); yes.onclick = null; no.onclick = null; resolve(v); };
+    yes.onclick = () => done(true);
+    no.onclick = () => done(false);
+  });
+}
+
 window.undoDelivery = async (deliveryId, btn) => {
   if(!isAdmin()){ alert('Only Admin can undo deliveries.'); return; }
   const rows = state.receipts.filter(r => r.deliveryId === deliveryId && r.receivedAt);
@@ -3514,7 +3542,7 @@ window.undoDelivery = async (deliveryId, btn) => {
   const toName = branchName(toId);
   const total = r2(rows.reduce((a, r) => a + r.total, 0));
   const items = rows.map(r => `${r.name}${r.variant ? ' ' + r.variant : ''}${r.color ? ' ' + r.color : ''} × ${r.qty}`).join(', ');
-  if(!confirm(`Undo this delivery?\n\nTo: ${toName} · ${rows[0].date} · ${money(total)}\n${items}\n\nThe sale will be voided, the stock will come out of the showroom, and the delivery will be removed. This cannot be undone.`)) return;
+  if(!await askUndoConfirm(`${items} will go back from ${toName} to ${branchName(rows[0].from)}. The sale will be voided and the delivery removed. Are you sure?`)) return;
   if(btn) btn.disabled = true;
   const done = [];
   try {
