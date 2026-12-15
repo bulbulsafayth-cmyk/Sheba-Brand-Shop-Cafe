@@ -564,7 +564,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.96</p>
+  <p>Mobile Showroom Management · Version 1.97</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -965,6 +965,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <button class="secondary sm rep-tab" id="repTabStock">Stock Report</button>
     <button class="secondary sm rep-tab adminOnly" id="repTabSales">Sales Report</button>
     <button class="secondary sm rep-tab" id="repTabCard">Card Sale Report</button>
+    <button class="secondary sm rep-tab" id="repTabTransfer">Transfer Report</button>
    </div>
    <div id="dailyReportWrap"></div>
    <div id="dailySheetWrap" class="hidden"><div id="reportSummary"></div></div>
@@ -972,6 +973,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <div id="dailyPurchaseWrap" class="hidden"></div>
    <div id="dailySalesWrap" class="hidden"></div>
    <div id="dailyCardWrap" class="hidden"></div>
+   <div id="dailyTransferWrap" class="hidden"></div>
    <button id="printBtn" class="no-print">Print daily report</button>
   </div>
  </section>
@@ -1118,7 +1120,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.96 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.97 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4096,10 +4098,10 @@ function setReportTab(t){
   // Sales stays Admin-only.
   if(t === 'purchase' && isAdmin()) t = 'report';
   if(t === 'sales' && !isAdmin()) t = 'report';
-  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card'].includes(t) ? t : 'report';
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap' };
-  const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales', card: 'repTabCard' };
-  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report' };
+  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer'].includes(t) ? t : 'report';
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap' };
+  const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales', card: 'repTabCard', transfer: 'repTabTransfer' };
+  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report' };
   for(const k of Object.keys(wraps)){
     const w = document.getElementById(wraps[k]);
     if(w) w.classList.toggle('hidden', reportTab !== k);
@@ -4730,9 +4732,49 @@ function renderReport(){
   if(salesBox) salesBox.innerHTML = salesReportHtml();
   const cardBox = document.getElementById('dailyCardWrap');
   if(cardBox) cardBox.innerHTML = cardReportHtml();
+  const trBox = document.getElementById('dailyTransferWrap');
+  if(trBox) trBox.innerHTML = transferReportHtml();
+  if(reportTab === 'transfer' && repDateVal() !== transferReportKey) loadTransferReport(repDateVal());
   if(reportTab === 'sales' && repDateVal() !== salesReportKey) loadSalesReport(repDateVal());
   if(reportTab === 'card' && repDateVal() !== cardReportKey) loadCardReport(repDateVal());
   setReportTab(reportTab);
+}
+// Transfer Report (Afia, 2026-12-15): the day's showroom-to-showroom
+// transfers. Admin sees all showrooms; a manager sees transfers touching
+// their own showroom.
+let transferReportRows = null;
+let transferReportKey = '';
+async function loadTransferReport(date){
+  transferReportKey = date;
+  try {
+    let q = sb.from('stock_transfers')
+      .select('id,from_branch_id,to_branch_id,product_name,imei,quantity,note,created_at')
+      .gte('created_at', date + 'T00:00:00+06:00').lt('created_at', date + 'T23:59:59+06:00')
+      .order('created_at', { ascending: true });
+    if(!isAdmin()){
+      const br = currentBranchRow();
+      if(br) q = q.or('from_branch_id.eq.' + br.id + ',to_branch_id.eq.' + br.id);
+    }
+    const { data, error } = await q;
+    if(error) throw error;
+    transferReportRows = (data || []).filter(x => dateOf(x.created_at) === date).map(x => ({
+      from: x.from_branch_id, to: x.to_branch_id, name: x.product_name,
+      imei: x.imei || '', qty: Number(x.quantity), note: x.note || ''
+    }));
+  } catch(err){ transferReportRows = []; }
+  const box = document.getElementById('dailyTransferWrap');
+  if(box) box.innerHTML = transferReportHtml();
+}
+function transferReportHtml(){
+  const date = repDateVal();
+  if(transferReportKey !== date || transferReportRows === null)
+    return '<div class="empty">Loading transfers…</div>';
+  const rows = transferReportRows.map(t =>
+    `<tr><td>${nm(branchName(t.from))}</td><td>${nm(branchName(t.to))}</td><td>${nm(t.name)}${t.imei ? `<div class="small">${esc(t.imei)}</div>` : ''}</td><td>${t.qty}</td><td>${nm(t.note || '')}</td></tr>`);
+  const total = transferReportRows.reduce((a, t) => a + t.qty, 0);
+  return `<h3 style="margin:6px 0 10px">Transfer Report — ${esc(date)}</h3>` +
+    table(rows, ['From', 'To', 'Product', 'Qty', 'Note']) +
+    (rows.length ? `<p style="font-weight:800;margin-top:10px">Total transferred: ${total} pcs</p>` : '');
 }
 // Recompute Total / Net / Closing live while the cash inputs are edited
 // (no re-render, so the cursor stays in the field).
@@ -4796,6 +4838,7 @@ document.getElementById('repTabStock').addEventListener('click', () => setReport
 // Purchase Report tab removed (Afia, 2026-12-14).
 document.getElementById('repTabSales').addEventListener('click', () => { setReportTab('sales'); loadSalesReport(repDateVal(), true); });
 document.getElementById('repTabCard').addEventListener('click', () => { setReportTab('card'); loadCardReport(repDateVal(), true); });
+document.getElementById('repTabTransfer').addEventListener('click', () => { setReportTab('transfer'); loadTransferReport(repDateVal()); });
 document.getElementById('repToday').addEventListener('click', () => { const el = repDateEl(); if(el){ el.value = today(); renderReport(); } });
 repDateEl().addEventListener('change', () => renderReport());
 
