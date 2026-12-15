@@ -563,7 +563,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.93</p>
+  <p>Mobile Showroom Management · Version 1.94</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1105,7 +1105,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.93 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.94 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4603,11 +4603,26 @@ function renderReport(){
   const netAmount = r2(totalAmount - expTotal);
   const closing = r2(netAmount - deposit);
   const received = (state.receipts || []).filter(r => r.to === br.id && r.receivedAt && r.receivedDate === date);
-  const recRows = received.map((r, i) => {
-    const model = r.name + (r.variant ? ' ' + r.variant : '');
-    return `<tr><td>${i + 1}</td><td>${nm(r.brand || '')}</td><td>${nm(model)}</td><td>${nm(r.color || '')}</td><td>${r.qty}</td><td>${nm(branchName(r.from))}</td></tr>`;
-  });
-  const recQty = received.reduce((a, r) => a + r.qty, 0);
+  // Showroom-to-showroom transfers (Afia, 2026-12-15): the sending
+  // showroom's sheet shows Stock Return "Sent to X", the receiving
+  // showroom's sheet shows Stock Receiving "Received from Y".
+  const trIn = (state.transfers || []).filter(t => t.to === br.id && t.date === date);
+  const trOut = (state.transfers || []).filter(t => t.from === br.id && t.date === date);
+  const trInfo = t => {
+    const p = currentProducts().find(x => (t.imei && x.imei === t.imei) || x.name === t.name) || {};
+    return { brand: p.brand || '', model: t.name + (p.variant && !String(t.name).includes(p.variant) ? ' ' + p.variant : ''), color: p.color || '' };
+  };
+  const recList = [
+    ...received.map(r => ({ brand: r.brand || '', model: r.name + (r.variant ? ' ' + r.variant : ''), color: r.color || '', qty: r.qty, remarks: 'Received from ' + branchName(r.from) })),
+    ...trIn.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Received from ' + branchName(t.from) }))
+  ];
+  const recRows = recList.map((r, i) =>
+    `<tr><td>${i + 1}</td><td>${nm(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
+  const recQty = recList.reduce((a, r) => a + r.qty, 0);
+  const retList = trOut.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Sent to ' + branchName(t.to) }));
+  const retRows = retList.map((r, i) =>
+    `<tr><td>${i + 1}</td><td>${nm(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
+  const retQty = retList.reduce((a, r) => a + r.qty, 0);
   const dParts = date.split('-');
   const sheetDate = dParts.length === 3 ? dParts[2] + '.' + dParts[1] + '.' + dParts[0].slice(2) : date;
   box.innerHTML = `
@@ -4670,8 +4685,8 @@ function renderReport(){
     <div class="sheet-sec sheet-full">
       <h4>Daily Stock Return Status</h4>
       <table><thead><tr><th>SL No.</th><th>Brand Name</th><th>Model</th><th>Color</th><th class="num">Qty.</th><th>Remarks</th></tr></thead>
-      <tbody><tr><td colspan="6" style="text-align:center;color:#64748b">No returns recorded for this day.</td></tr>
-      <tr class="sheet-total"><td></td><td>Total</td><td></td><td></td><td class="num">0</td><td></td></tr></tbody></table>
+      <tbody>${retRows.join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b">No returns recorded for this day.</td></tr>'}
+      <tr class="sheet-total"><td></td><td>Total</td><td></td><td></td><td class="num">${retQty}</td><td></td></tr></tbody></table>
     </div>
     ${dailyNote ? `<p class="small">⚠️${esc(dailyNote.trim())}</p>` : ''}
     <p class="small no-print">Voided sales are not counted.</p>
