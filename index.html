@@ -564,7 +564,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.98</p>
+  <p>Mobile Showroom Management · Version 1.99</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -635,6 +635,14 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
  <!-- DASHBOARD -->
  <section id="dashboard" class="tabcontent">
+  <div class="panel" style="margin-bottom:14px">
+   <h2>IMEI Search</h2>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="imeiSearchInput" placeholder="Type IMEI number" inputmode="numeric" style="flex:1;min-width:200px;padding:12px;border:1.5px solid #cbd5e1;border-radius:11px;font-size:15px">
+    <button type="button" id="imeiSearchBtn" class="royal" style="padding:12px 20px;font-weight:800">Search</button>
+   </div>
+   <div id="imeiSearchResult" style="margin-top:10px"></div>
+  </div>
   <div class="cards">
    <div class="card"><div class="label">Today's sales</div><div class="value" id="todaySales">৳0</div></div>
    <div class="card"><div class="label">Total sales</div><div class="value" id="totalSales">৳0</div></div>
@@ -1120,7 +1128,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.98 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.99 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4780,6 +4788,43 @@ function transferReportHtml(){
     table(rows, ['From', 'To', 'Product', 'Qty', 'Note']) +
     (rows.length ? `<p style="font-weight:800;margin-top:10px">Total transferred: ${total} pcs</p>` : '');
 }
+// IMEI Search (Afia, 2026-12-15): where is this phone — which showroom,
+// in stock or sold. Searches every branch, not just the selected one.
+async function searchImei(){
+  const box = document.getElementById('imeiSearchResult');
+  const q = String(document.getElementById('imeiSearchInput')?.value || '').trim();
+  if(!box) return;
+  if(q.length < 4){ box.innerHTML = '<p class="small">Type at least 4 digits of the IMEI.</p>'; return; }
+  box.innerHTML = '<p class="small">Searching…</p>';
+  try {
+    const { data: prods, error } = await sb.from('products')
+      .select('id,branch_id,name,brand,variant,color,imei,quantity,purchase_price,selling_price')
+      .ilike('imei', '%' + q + '%').limit(10);
+    if(error) throw error;
+    if(!prods || !prods.length){ box.innerHTML = '<p class="small">No phone found with this IMEI.</p>'; return; }
+    const parts = [];
+    for(const p of prods){
+      let soldHtml = '';
+      const { data: sales } = await sb.from('sales')
+        .select('branch_id,created_at,voided,quantity,unit_price,discount')
+        .eq('product_imei', p.imei).eq('voided', false).order('created_at', { ascending: false }).limit(1);
+      const inStock = Number(p.quantity || 0) > 0;
+      if(sales && sales.length && !inStock){
+        soldHtml = `<br>Sold from <b>${esc(branchName(sales[0].branch_id))}</b> on ${esc(dateOf(sales[0].created_at))} · ${money(Number(sales[0].quantity || 1) * Number(sales[0].unit_price || 0) - Number(sales[0].discount || 0))}`;
+      }
+      parts.push(`<div style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:14px;margin-bottom:8px;line-height:1.7">
+        <b>${nm(p.name)}${p.variant ? ' ' + esc(p.variant) : ''}${p.color ? ' — ' + esc(p.color) : ''}</b>
+        <span class="pill ${inStock ? '' : 'void'}">${inStock ? 'In stock' : 'Not in stock'}</span><br>
+        IMEI: ${esc(p.imei)}<br>
+        Showroom: <b>${esc(branchName(p.branch_id))}</b><br>
+        Purchase price: ${money(p.purchase_price || 0)} · Sale price: ${money(p.selling_price || 0)}${soldHtml}
+      </div>`);
+    }
+    box.innerHTML = parts.join('');
+  } catch(err){ box.innerHTML = '<p class="small">Search failed: ' + esc(err.message || '') + '</p>'; }
+}
+document.getElementById('imeiSearchBtn')?.addEventListener('click', searchImei);
+document.getElementById('imeiSearchInput')?.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); searchImei(); } });
 // Daily Sales Sheet as a picture: share (WhatsApp etc.) or save
 // (Afia, 2026-12-15). html2canvas loads on first use.
 window.shareSheetImage = async (mode) => {
