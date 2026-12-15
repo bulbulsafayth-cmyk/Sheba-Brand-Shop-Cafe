@@ -566,7 +566,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.24</p>
+  <p>Mobile Showroom Management · Version 2.25</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1162,7 +1162,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.24 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.25 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2649,7 +2649,7 @@ function refreshProdInfo(){
 // POS helpers: qty stepper, payment chips, full-amount button
 document.getElementById('qMinus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; q.value = Math.max(1, (parseInt(q.value) || 1) - 1); };
 document.getElementById('qPlus').onclick = () => { const q = document.getElementById('saleQty'); if(q.readOnly) return; const mx = parseInt(q.max) || Infinity; q.value = Math.min(mx, (parseInt(q.value) || 0) + 1); };
-const BKASH_NUMBERS = ['01991-193948', '01701-755000'];
+const BKASH_NUMBERS = ['to One Bank', 'to Ucbl Sheba Bs Cafe', 'to Dbbl Sheba Bs Cafe'];
 const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe', 'Brac Bank'];
 const BANK_ACCOUNTS = ['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution', 'Brac Bank'];
 const CARD_ACCOUNTS = ['MTB Pos', 'City Bank Pos', 'Dutch Bangla Bank Pos', 'Ucbl Sheba Bs Cafe Pos', 'Brac Bank Pos'];
@@ -2686,7 +2686,7 @@ function readSplit(){
     const a = r2(parseNum(r.querySelector('input').value) || 0);
     if(a > 0){
       let m = r.dataset.m;
-      if(m === 'Bkash') m += ' (' + r.querySelector('select').value + ')';
+      if(m === 'Bkash' || m === 'Nagad') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Bangla QR') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Bank') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Card') m += ' (' + r.querySelector('select').value + ')';
@@ -2729,7 +2729,7 @@ function buildSplit(){
   const box = $id('splitBox');
   box.innerHTML = '<div class="lbl">Enter the amount received through each method</div>' + PAY_METHODS.map(([m, ic]) =>
     '<div class="sp-row" data-m="' + m + '"><span class="sn">' + ic + ' ' + m + '</span><input type="number" min="0" step="0.01" placeholder="0"><button type="button" class="secondary sm">Reset</button>' +
-    (m === 'Bkash' ? '<select>' + BKASH_NUMBERS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
+    (m === 'Bkash' || m === 'Nagad' ? '<select>' + BKASH_NUMBERS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Card' ? '<select>' + CARD_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
@@ -4582,7 +4582,7 @@ function cardParts(payment, received){
     // Keep colliding names apart in the boss sheet (Afia, 2026-12-14):
     // Bkash numbers keep "Bkash" in front, and Brac Bank says whether it
     // came through Bank or Bangla QR.
-    if(paren && /^bkash$/i.test(paren[1].trim())) name = 'Bkash ' + name;
+    if(paren && /^(bkash|nagad)$/i.test(paren[1].trim())) name = paren[1].trim() + ' ' + name;
     if(paren && /^brac bank$/i.test(name) && /^(bank|bangla qr)$/i.test(paren[1].trim())) name = paren[1].trim() + ' ' + name;
     if(amt > 0) out.push({ name, amount: amt });
   }
@@ -4667,7 +4667,7 @@ async function loadCardReport(date, force){
     if(cardReportLoading === key) cardReportLoading = '';
   }
 }
-const CHARGE_METHODS = ['MTB Pos','City Bank Pos','Dutch Bangla Bank Pos','Ucbl Sheba Bs Cafe Pos','Brac Bank Pos','Bkash 01991-193948','Bkash 01701-755000','Nagad','Bangla QR One Bank','Bangla QR UCBL Sheba BS Cafe','Bangla QR DBBL Sheba BS Cafe','Bangla QR Brac Bank'];
+const CHARGE_METHODS = ['MTB Pos','City Bank Pos','Dutch Bangla Bank Pos','Ucbl Sheba Bs Cafe Pos','Brac Bank Pos','Bkash to One Bank','Bkash to Ucbl Sheba Bs Cafe','Bkash to Dbbl Sheba Bs Cafe','Nagad to One Bank','Nagad to Ucbl Sheba Bs Cafe','Nagad to Dbbl Sheba Bs Cafe','Bangla QR One Bank','Bangla QR UCBL Sheba BS Cafe','Bangla QR DBBL Sheba BS Cafe','Bangla QR Brac Bank'];
 function chargeRates(){
   try { return JSON.parse(localStorage.getItem('cafeChargeRates') || '{}'); } catch(e){ return {}; }
 }
