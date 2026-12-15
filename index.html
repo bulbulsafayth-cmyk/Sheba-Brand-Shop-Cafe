@@ -570,7 +570,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.60</p>
+  <p>Mobile Showroom Management · Version 2.61</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1212,7 +1212,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.60 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.61 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1799,6 +1799,13 @@ async function loadTransactionsOnline(br, seq){
     id: x.id, from: x.from_branch_id, to: x.to_branch_id, name: x.product_name,
     imei: x.imei || '', qty: Number(x.quantity), note: x.note || '', date: dateOf(x.created_at)
   }));
+  try {
+    const { data: trReqs } = await sb.from('transfer_requests').select('imei,note,to_branch_id,status');
+    (trReqs || []).forEach(r => {
+      const m = String(r.note || '').match(/^\[To: ([^\]]+)\]/);
+      if(m) state.transfers.forEach(t => { if(t.imei && t.imei === r.imei) t.toName = m[1]; });
+    });
+  } catch(e){}
   try {
     const imeis = [...new Set(state.transfers.map(t => t.imei).filter(Boolean))];
     if(imeis.length){
@@ -5258,12 +5265,12 @@ function renderReport(){
   };
   const recList = [
     ...received.map(r => ({ brand: r.brand || '', model: r.name + (r.variant ? ' ' + r.variant : ''), color: r.color || '', qty: r.qty, remarks: 'Received from ' + branchName(r.from) })),
-    ...trIn.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Received from ' + branchName(t.from) }))
+    ...trIn.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Received from ' + (branchName(t.from) !== '—' ? branchName(t.from) : (t.fromName || '—')) }))
   ];
   const recRows = recList.map((r, i) =>
     `<tr><td>${i + 1}</td><td>${nm(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
   const recQty = recList.reduce((a, r) => a + r.qty, 0);
-  const retList = trOut.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Sent to ' + branchName(t.to) }));
+  const retList = trOut.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Sent to ' + (t.toName || branchName(t.to)) }));
   const retRows = retList.map((r, i) =>
     `<tr><td>${i + 1}</td><td>${nm(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
   const retQty = retList.reduce((a, r) => a + r.qty, 0);
