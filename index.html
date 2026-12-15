@@ -570,7 +570,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.61</p>
+  <p>Mobile Showroom Management · Version 2.62</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1150,6 +1150,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
       <input id="esPrice" type="number" min="0" step="0.01" placeholder="Unit price (৳)">
       <input id="esDiscount" type="number" min="0" step="0.01" placeholder="Discount (৳)">
       <select id="esDiscountType"><option value="">Discount type</option><option>Promo</option><option>Reference</option></select>
+      <input id="esReferenceName" placeholder="Reference — whose name?">
     </div>
     <h3 style="margin-top:16px">Step 3 — Collection</h3>
     <div class="formgrid">
@@ -1212,7 +1213,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.61 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.62 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3307,6 +3308,8 @@ window.editSale = id => {
   set('esProduct', s.name + (s.variant ? ' ' + s.variant : '') + (s.imei ? ' · ' + s.imei : ''));
   set('esPrice', s.unitPrice); set('esDiscount', s.discount || 0);
   set('esDiscountType', /^promo$/i.test(s.discountType || '') ? 'Promo' : (/^reference/i.test(s.discountType || '') ? 'Reference' : ''));
+  const refMatch = String(s.discountType || '').match(/^reference\s*\((.*)\)$/i);
+  set('esReferenceName', refMatch ? refMatch[1] : '');
   set('esPayment', s.payment || 'Cash'); set('esTotal', money(s.total));
   document.getElementById('editSaleModal').classList.remove('hidden');
 };
@@ -3322,7 +3325,8 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
     const { error } = await sb.from('sales').update(upd).eq('id', editSaleId);
     if(error) throw error;
     if(get('esDiscountType')){
-      const { error: dtErr } = await sb.from('sales').update({ discount_type: get('esDiscountType') }).eq('id', editSaleId);
+      const dt = get('esDiscountType') === 'Reference' && get('esReferenceName') ? 'Reference (' + get('esReferenceName') + ')' : get('esDiscountType');
+      const { error: dtErr } = await sb.from('sales').update({ discount_type: dt }).eq('id', editSaleId);
       if(dtErr) alert('Sale updated, but discount type was not saved.');
     }
     document.getElementById('editSaleModal').classList.add('hidden');
