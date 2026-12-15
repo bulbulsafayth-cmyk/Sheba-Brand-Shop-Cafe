@@ -564,7 +564,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.03</p>
+  <p>Mobile Showroom Management · Version 2.04</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1160,7 +1160,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.03 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.04 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3309,6 +3309,13 @@ function reqStatusPill(s){
 }
 function renderTransferRequests(){
   if(transferRequests === null && currentUser) loadTransferRequests();
+  // Destination list must never be empty: if branches are not loaded yet,
+  // fetch them and refill (Afia, 2026-12-15).
+  if(currentUser && !branchRows.length && sb){
+    sb.from('branches').select('id,name').order('name', { ascending: true }).then(({ data }) => {
+      if(data && data.length){ branchRows = data; renderTransferRequests(); }
+    });
+  }
   const ps = currentProducts().filter(p => p.qty > 0);
   const sel = document.getElementById('reqProduct');
   if(sel){
@@ -3368,6 +3375,8 @@ function renderTransferRequests(){
       : '<p class="small">No pending transfer requests.</p>';
   }
 }
+document.querySelector('[data-tab="transferreq"]')?.addEventListener('click', () => renderTransferRequests());
+document.getElementById('reqTo')?.addEventListener('focus', () => renderTransferRequests());
 document.getElementById('transferReqForm')?.addEventListener('submit', async e => {
   e.preventDefault();
   const f = new FormData(e.currentTarget);
