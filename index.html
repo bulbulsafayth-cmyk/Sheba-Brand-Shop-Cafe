@@ -566,7 +566,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.33</p>
+  <p>Mobile Showroom Management · Version 2.34</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1169,7 +1169,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.33 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.34 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4651,6 +4651,7 @@ async function loadCardReport(date, force){
     const yesterday = dateFmt.format(y);
     const start = new Date(yesterday + 'T00:00:00+06:00');
     const end = new Date(new Date(date + 'T00:00:00+06:00').getTime() + 24 * 60 * 60 * 1000);
+    await loadChargeRates();
     const [saleRows, transitRows] = await Promise.all([
       fetchAll(() => sb.from('sales')
         .select('id,branch_id,payment_method,paid_amount,invoice_id,created_at')
@@ -4724,8 +4725,21 @@ async function loadCardReport(date, force){
   }
 }
 const CHARGE_METHODS = ['MTB Pos','City Bank Pos','Dutch Bangla Bank Pos','Ucbl Sheba Bs Cafe Pos','Brac Bank Pos','Bkash to One Bank','Bkash to Ucbl Sheba Bs Cafe','Bkash to Dbbl Sheba Bs Cafe','Nagad to One Bank','Nagad to Ucbl Sheba Bs Cafe','Nagad to Dbbl Sheba Bs Cafe','Bangla QR One Bank','Bangla QR UCBL Sheba BS Cafe','Bangla QR DBBL Sheba BS Cafe','Bangla QR Brac Bank'];
+let serverChargeRates = null;
 function chargeRates(){
+  if(serverChargeRates) return serverChargeRates;
   try { return JSON.parse(localStorage.getItem('cafeChargeRates') || '{}'); } catch(e){ return {}; }
+}
+async function loadChargeRates(){
+  try {
+    const { data, error } = await sb.from('charge_rates').select('method,rate');
+    if(error) throw error;
+    if(data && data.length){
+      serverChargeRates = {};
+      data.forEach(r => { serverChargeRates[r.method] = Number(r.rate); });
+      localStorage.setItem('cafeChargeRates', JSON.stringify(serverChargeRates));
+    }
+  } catch(e){}
 }
 function autoChargeFor(parts){
   const rates = chargeRates();
@@ -4743,15 +4757,23 @@ function autoChargeFor(parts){
     return a + (Number.isFinite(rate) ? p.amount * rate / 100 : 0);
   }, 0));
 }
-window.saveChargeRates = () => {
+window.saveChargeRates = async () => {
   const rates = {};
   document.querySelectorAll('.charge-rate-input').forEach(inp => {
     const v = parseNum(inp.value);
     if(Number.isFinite(v) && v >= 0) rates[inp.dataset.m] = v;
   });
   localStorage.setItem('cafeChargeRates', JSON.stringify(rates));
+  serverChargeRates = rates;
+  try {
+    const rows = Object.keys(rates).map(m => ({ method: m, rate: rates[m] }));
+    const { error } = await sb.from('charge_rates').upsert(rows, { onConflict: 'method' });
+    if(error) throw error;
+    alert('Charge rates saved on the server.');
+  } catch(e){
+    alert('Saved on this device only — run the charge_rates SQL to save on the server.');
+  }
   loadCardReport(repDateVal(), true);
-  alert('Charge rates saved.');
 };
 function chargeRateFormHtml(){
   const rates = chargeRates();
