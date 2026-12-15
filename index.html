@@ -564,7 +564,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.00</p>
+  <p>Mobile Showroom Management · Version 2.01</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -613,6 +613,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <button data-tab="sales" class="managerOnly"><span class="ico">🛒</span>Sales</button>
    <button data-tab="dues" class="managerOnly"><span class="ico">💰</span>Collect due</button>
    <button data-tab="transfers" class="adminOnly"><span class="ico">🔁</span>Transfer</button>
+   <button data-tab="transferreq" class="managerOnly"><span class="ico">📨</span>Transfer Request</button>
    <button data-tab="reports"><span class="ico">📊</span>Report</button>
   </nav>
  </aside>
@@ -887,7 +888,26 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <button type="submit">Transfer</button>
    </form>
   </div>
+  <div class="panel"><h2>Transfer Requests 🔔</h2><div id="adminTransferRequests"><p class="small">Loading…</p></div></div>
   <div class="panel"><h2>Transfer history (this branch)</h2><div id="transfersTable"></div></div>
+ </section>
+
+ <!-- TRANSFER REQUEST (manager) -->
+ <section id="transferreq" class="tabcontent hidden">
+  <div class="panel">
+   <h2>Transfer Request</h2>
+   <p class="small">Select a product from your showroom stock and the showroom it should go to. The request goes to Admin — the product moves only after Admin approves.</p>
+   <form id="transferReqForm">
+    <div class="formgrid">
+     <select required name="product" id="reqProduct"></select>
+     <input required name="qty" id="reqQty" type="number" min="1" step="1" placeholder="Quantity">
+     <select required name="to" id="reqTo"></select>
+     <input name="note" placeholder="Note (optional)">
+    </div>
+    <button type="submit" class="royal" style="padding:13px 20px;font-weight:800">Send request to Admin</button>
+   </form>
+  </div>
+  <div class="panel"><h2>My requests</h2><div id="myTransferRequests"><p class="small">Loading…</p></div></div>
  </section>
 
  <!-- SELL TO SHOWROOM (Admin) -->
@@ -1083,6 +1103,14 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 </div>
 
 <!-- SELL PREVIEW MODAL (before Confirm & send) -->
+<div id="transferReqModal" class="modal-overlay hidden" style="z-index:390">
+  <div class="modal" style="max-width:520px">
+    <h2 style="margin:0 0 6px">Transfer Requests 🔔</h2>
+    <p class="small" style="margin:0 0 14px">Approve or reject each request to continue.</p>
+    <div id="transferReqModalList"></div>
+  </div>
+</div>
+
 <div id="undoConfirmModal" class="modal-overlay hidden" style="z-index:400">
   <div class="modal" style="max-width:440px;text-align:center">
     <div style="font-size:38px">⚠️</div>
@@ -1132,7 +1160,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.00 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.01 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2113,6 +2141,7 @@ function render(){
   renderSales();
   renderPurchases();
   renderTransfers();
+  renderTransferRequests();
   renderSellShowroom();
   renderDues();
   updateSelects();
@@ -3260,6 +3289,132 @@ document.getElementById('transferForm').addEventListener('submit', async e => {
   } catch(err){ alert('Transfer failed: ' + (err.message || '')); }
   finally { btn.disabled = false; }
 });
+
+// ========== TRANSFER REQUESTS (Afia, 2026-12-15) ==========
+// Manager requests; Admin approves -> transfer_stock moves the product.
+let transferRequests = null;
+async function loadTransferRequests(){
+  try {
+    const { data, error } = await sb.from('transfer_requests')
+      .select('*').order('created_at', { ascending: false }).limit(100);
+    if(error) throw error;
+    transferRequests = data || [];
+  } catch(err){ transferRequests = []; }
+  renderTransferRequests();
+}
+function reqStatusPill(s){
+  if(s === 'approved') return '<span class="pill">Approved</span>';
+  if(s === 'rejected') return '<span class="pill void">Rejected</span>';
+  return '<span class="pill branch">Pending</span>';
+}
+function renderTransferRequests(){
+  if(transferRequests === null && currentUser) loadTransferRequests();
+  const ps = currentProducts().filter(p => p.qty > 0);
+  const sel = document.getElementById('reqProduct');
+  if(sel){
+    const old = sel.value;
+    sel.innerHTML = ps.length
+      ? ps.map(p => `<option value="${esc(p.id)}">${esc(productLabel(p))} (Stock: ${p.qty})</option>`).join('')
+      : '<option value="">No products in stock</option>';
+    if(ps.some(p => p.id === old)) sel.value = old;
+  }
+  const cur = currentBranchRow();
+  const to = document.getElementById('reqTo');
+  if(to){
+    const oldTo = to.value;
+    to.innerHTML = listableBranches().filter(b => !cur || b.id !== cur.id)
+      .map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+    if(Array.from(to.options).some(o => o.value === oldTo)) to.value = oldTo;
+  }
+  const rows = transferRequests || [];
+  const myBox = document.getElementById('myTransferRequests');
+  if(myBox && cur){
+    const mine = rows.filter(r => r.from_branch_id === cur.id);
+    myBox.innerHTML = table(mine.map(r => `<tr><td>${esc(dateOf(r.created_at))}</td><td>${nm(r.product_name || '')}${r.imei ? `<div class="small">${esc(r.imei)}</div>` : ''}</td><td>${r.quantity}</td><td>${esc(branchName(r.to_branch_id))}</td><td>${reqStatusPill(r.status)}</td></tr>`),
+      ['Date','Product','Qty','To','Status']);
+  }
+  // Blocking notice for Admin (Afia, 2026-12-15): no other work until
+  // every pending request is approved or rejected.
+  const reqModal = document.getElementById('transferReqModal');
+  if(reqModal && isAdmin()){
+    const pendingNow = rows.filter(r => r.status === 'pending');
+    if(pendingNow.length){
+      document.getElementById('transferReqModalList').innerHTML = pendingNow.map(r => `
+        <div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #f59e0b;border-radius:13px;padding:14px;margin-bottom:10px;line-height:1.65">
+          <b>${esc(branchName(r.from_branch_id))}</b> wants to send <b>${nm(r.product_name || '')} × ${r.quantity}</b>${r.imei ? ` (IMEI ${esc(r.imei)})` : ''} to <b>${esc(branchName(r.to_branch_id))}</b>.
+          ${r.note ? `<div class="small">Note: ${esc(r.note)}</div>` : ''}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+            <button type="button" class="success" onclick="decideTransferRequest('${esc(r.id)}', true, this)">✓ Approve — transfer now</button>
+            <button type="button" class="danger" onclick="decideTransferRequest('${esc(r.id)}', false, this)">✕ Reject</button>
+          </div>
+        </div>`).join('');
+      reqModal.classList.remove('hidden');
+    } else {
+      reqModal.classList.add('hidden');
+    }
+  }
+  const adminBox = document.getElementById('adminTransferRequests');
+  if(adminBox){
+    const pending = rows.filter(r => r.status === 'pending');
+    adminBox.innerHTML = pending.length ? pending.map(r => `
+      <div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #f59e0b;border-radius:13px;padding:14px;margin-bottom:10px;line-height:1.65">
+        <b>${esc(branchName(r.from_branch_id))}</b> wants to send <b>${nm(r.product_name || '')} × ${r.quantity}</b>${r.imei ? ` (IMEI ${esc(r.imei)})` : ''} to <b>${esc(branchName(r.to_branch_id))}</b>.
+        ${r.note ? `<div class="small">Note: ${esc(r.note)}</div>` : ''}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <button type="button" class="success" onclick="decideTransferRequest('${esc(r.id)}', true, this)">✓ Approve — transfer now</button>
+          <button type="button" class="danger" onclick="decideTransferRequest('${esc(r.id)}', false, this)">✕ Reject</button>
+        </div>
+      </div>`).join('')
+      : '<p class="small">No pending transfer requests.</p>';
+  }
+}
+document.getElementById('transferReqForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(e.currentTarget);
+  const p = productById(f.get('product'));
+  const qty = parseNum(f.get('qty'));
+  const from = currentBranchRow();
+  const toId = String(f.get('to') || '');
+  if(!p || !from){ alert('Select a product.'); return; }
+  if(!toId){ alert('Select a destination showroom.'); return; }
+  if(!Number.isInteger(qty) || qty < 1 || qty > p.qty){ alert('Quantity must be between 1 and ' + p.qty + '.'); return; }
+  try {
+    const { error } = await sb.from('transfer_requests').insert([{
+      from_branch_id: from.id, to_branch_id: toId, product_id: p.id,
+      product_name: p.name + (p.variant ? ' ' + p.variant : '') + (p.color ? ' ' + p.color : ''),
+      imei: p.imei || null, quantity: qty,
+      note: String(f.get('note') || '').trim() || null, status: 'pending'
+    }]);
+    if(error) throw error;
+    e.currentTarget.reset();
+    await loadTransferRequests();
+    alert('Request sent to Admin. The product will move after Admin approves.');
+  } catch(err){ alert('Could not send request: ' + (err.message || '')); }
+});
+window.decideTransferRequest = async (id, approve, btn) => {
+  if(!isAdmin()){ alert('Only Admin can decide transfer requests.'); return; }
+  const r = (transferRequests || []).find(x => x.id === id);
+  if(!r || r.status !== 'pending') return;
+  if(btn) btn.disabled = true;
+  try {
+    if(approve){
+      const { error } = await sb.rpc('transfer_stock', {
+        p_from_branch: r.from_branch_id, p_to_branch: r.to_branch_id,
+        p_product_id: r.product_id, p_quantity: r.quantity,
+        p_note: r.note || 'Transfer request approved'
+      });
+      if(error) throw error;
+    }
+    const { error: uErr } = await sb.from('transfer_requests')
+      .update({ status: approve ? 'approved' : 'rejected', decided_at: new Date().toISOString() })
+      .eq('id', id);
+    if(uErr) throw uErr;
+    await loadTransferRequests();
+    await loadProductsOnline();
+    alert(approve ? 'Approved — product transferred.' : 'Request rejected.');
+  } catch(err){ alert('Could not complete: ' + (err.message || '')); }
+  finally { if(btn) btn.disabled = false; }
+};
 
 // ========== SHOWROOM DELIVERIES ==========
 // When Admin sells to a showroom, the manager of that branch sees a blocking
