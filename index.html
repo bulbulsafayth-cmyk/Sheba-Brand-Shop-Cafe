@@ -569,7 +569,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.39</p>
+  <p>Mobile Showroom Management · Version 2.40</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -654,7 +654,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <div class="card"><div class="label">Total sales</div><div class="value" id="totalSales">৳0</div></div>
    <div class="card"><div class="label">Units in stock</div><div class="value" id="stockUnits">0</div><div class="split" id="stockUnitsSplit"></div></div>
    <div class="card adminOnly"><div class="label">Total purchases</div><div class="value" id="totalPurchases">৳0</div></div>
-   <div class="card adminOnly"><div class="label">Estimated profit*</div><div class="value" id="profit">৳0</div></div>
+   <div class="card"><div class="label">Estimated profit*</div><div class="value" id="profit">৳0</div></div>
    <div class="card"><div class="label">Low stock models (5 or less)</div><div class="value" id="lowStock">0</div><div class="split" id="lowStockSplit"></div></div>
    <div class="card"><div class="label">Total due</div><div class="value dueval" id="totalDue">৳0</div></div>
   </div>
@@ -670,7 +670,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <h2 id="stockSummaryTitle">Stock summary of this branch</h2>
    <div class="cat-chips" id="stockCatChips"></div>
    <div id="stockSummary"></div>
-   <p class="small adminOnly">*Estimated profit = (Sale price − Discount) − recorded purchase price of sold items. Voided sales are excluded. Rent, salary and other expenses are not included.</p>
+   <p class="small">*Estimated profit = (Sale price − Discount) − recorded purchase price of sold items. Voided sales are excluded. Rent, salary and other expenses are not included.</p>
   </div>
  </section>
 
@@ -1172,7 +1172,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.39 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.40 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1409,7 +1409,7 @@ async function setSessionUI(expectedRole){
   authPanel.classList.add('hidden');
   appMain.classList.remove('hidden');
   logoutBtn.classList.remove('hidden');
-  document.getElementById('passkeyBtn').classList.remove('hidden');
+  document.getElementById('passkeyBtn').classList.add('hidden'); // Face login off (Afia, 2026-12-15)
   userBadge.classList.remove('hidden');
   document.querySelectorAll('.adminOnly').forEach(el => el.classList.toggle('hidden', !isAdmin()));
   document.querySelectorAll('.managerOnly').forEach(el => el.classList.toggle('hidden', isAdmin()));
@@ -1480,8 +1480,7 @@ async function initPasskeyButtons(){
   // fingerprint they look faded, and tapping one explains why instead
   // of silently hiding (v1.51 hid them, so on a desktop with no
   // biometric they were nowhere to be found).
-  document.getElementById('passkeyLoginBtn').classList.remove('hidden');
-  document.getElementById('passkeyNote').classList.remove('hidden');
+  // Face login turned off (Afia, 2026-12-15) — buttons stay hidden.
   if(!passkeySupported){
     document.getElementById('passkeyLoginBtn').style.opacity = '.55';
     document.getElementById('passkeyBtn').style.opacity = '.55';
@@ -2068,12 +2067,12 @@ function brandStockSummary(ps){
     });
     const b = brands.get(key);
     const mkey = String(p.name || '').trim().toLowerCase() + '|' + String(p.variant || '').trim().toLowerCase();
-    const m = b.models.get(mkey) || { name: p.name || '', variant: p.variant || '', qty: 0, price: p.price };
+    const m = b.models.get(mkey) || { name: p.name || '', variant: p.variant || '', qty: 0, price: p.cost };
     m.qty += p.qty;
-    if(!m.price && p.price) m.price = p.price;
+    if(!m.price && p.cost) m.price = p.cost;
     b.models.set(mkey, m);
     b.qty += p.qty;
-    b.value += p.qty * p.price;
+    b.value += p.qty * p.cost;
   });
   const rank = name => { const i = ORDER.findIndex(o => o.toLowerCase() === name.toLowerCase()); return i === -1 ? ORDER.length : i; };
   const list = [...brands.values()].sort((a, b) =>
@@ -2096,7 +2095,7 @@ function brandStockSummary(ps){
         '<span class="bs-price">' + money(m.price) + '</span></div>').join('') + '</div>';
   }).join('');
   if(!html) return '<div class="empty">No data yet.</div>';
-  return '<div class="bs-cols"><span class="c1">Product</span><span class="c2">Stock</span><span class="c3">Sale price</span></div>' + html +
+  return '<div class="bs-cols"><span class="c1">Product</span><span class="c2">Stock</span><span class="c3">Purchase price</span></div>' + html +
     '<div class="bs-total"><span class="t1">Total stock</span><span>' + grandQty + ' pcs · ' + money(grandValue) + '</span></div>';
 }
 
