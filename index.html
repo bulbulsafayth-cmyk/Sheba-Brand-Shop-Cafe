@@ -564,7 +564,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 1.97</p>
+  <p>Mobile Showroom Management · Version 1.98</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1120,7 +1120,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 1.97 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 1.98 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4721,6 +4721,10 @@ function renderReport(){
     </div>
     ${dailyNote ? `<p class="small">⚠️${esc(dailyNote.trim())}</p>` : ''}
     <p class="small no-print">Voided sales are not counted.</p>
+  </div>
+  <div class="no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+    <button type="button" onclick="shareSheetImage('share')" style="padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:800;font-size:15px">💬 Share sheet (WhatsApp)</button>
+    <button type="button" onclick="shareSheetImage('save')" style="padding:14px;border:1.5px solid #1d4ed8;border-radius:13px;background:#eff6ff;color:#1d4ed8;font-weight:800;font-size:15px">🖼️ Save sheet picture</button>
   </div>`;
   const repBox = document.getElementById('dailyReportWrap');
   if(repBox) repBox.innerHTML = dailyReportHtml(sales);
@@ -4776,6 +4780,40 @@ function transferReportHtml(){
     table(rows, ['From', 'To', 'Product', 'Qty', 'Note']) +
     (rows.length ? `<p style="font-weight:800;margin-top:10px">Total transferred: ${total} pcs</p>` : '');
 }
+// Daily Sales Sheet as a picture: share (WhatsApp etc.) or save
+// (Afia, 2026-12-15). html2canvas loads on first use.
+window.shareSheetImage = async (mode) => {
+  const paper = document.querySelector('#dailySheetWrap .sheet-paper');
+  if(!paper){ alert('Sheet not found.'); return; }
+  try {
+    if(!window.html2canvas){
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+        s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+    const canvas = await window.html2canvas(paper, { backgroundColor: '#ffffff', scale: 2 });
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    if(!blob) throw new Error('Picture could not be made.');
+    const name = 'daily-sales-sheet-' + repDateVal() + '.png';
+    const file = new File([blob], name, { type: 'image/png' });
+    if(mode === 'share' && navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: 'Daily Sales Sheet' });
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      if(mode === 'share') alert('Share is not available on this device — the picture was saved instead. Send it from your gallery.');
+    }
+  } catch(err){
+    if(err && err.name === 'AbortError') return;
+    alert('Could not make the sheet picture: ' + (err.message || ''));
+  }
+};
 // Recompute Total / Net / Closing live while the cash inputs are edited
 // (no re-render, so the cursor stays in the field).
 window.syncCashCalc = () => {
