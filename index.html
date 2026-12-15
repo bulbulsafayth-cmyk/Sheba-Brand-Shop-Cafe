@@ -566,7 +566,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.10</p>
+  <p>Mobile Showroom Management · Version 2.11</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1162,7 +1162,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.10 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.11 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3316,6 +3316,7 @@ function reqNoteText(r){
 function reqStatusPill(s){
   if(s === 'approved') return '<span class="pill">Approved</span>';
   if(s === 'rejected') return '<span class="pill void">Rejected</span>';
+  if(s === 'cancelled') return '<span class="pill void">Cancelled</span>';
   return '<span class="pill branch">Pending</span>';
 }
 function renderTransferRequests(){
@@ -3360,8 +3361,8 @@ function renderTransferRequests(){
   const myBox = document.getElementById('myTransferRequests');
   if(myBox && cur){
     const mine = rows.filter(r => r.from_branch_id === cur.id);
-    myBox.innerHTML = table(mine.map(r => `<tr><td>${esc(dateOf(r.created_at))}</td><td>${nm(r.product_name || '')}${r.imei ? `<div class="small">${esc(r.imei)}</div>` : ''}</td><td>${r.quantity}</td><td>${esc(reqToName(r))}</td><td>${reqStatusPill(r.status)}</td></tr>`),
-      ['Date','Product','Qty','To','Status']);
+    myBox.innerHTML = table(mine.map(r => `<tr><td>${esc(dateOf(r.created_at))}</td><td>${nm(r.product_name || '')}${r.imei ? `<div class="small">${esc(r.imei)}</div>` : ''}</td><td>${r.quantity}</td><td>${esc(reqToName(r))}</td><td>${reqStatusPill(r.status)}</td><td>${r.status === 'pending' ? `<button type="button" class="danger sm" onclick="undoTransferRequest('${esc(r.id)}', this)">↩ Undo request</button>` : ''}</td></tr>`),
+      ['Date','Product','Qty','To','Status','']);
   }
   // Blocking notice for Admin (Afia, 2026-12-15): no other work until
   // every pending request is approved or rejected.
@@ -3429,6 +3430,20 @@ document.getElementById('transferReqForm')?.addEventListener('submit', async e =
     alert('Request sent to Admin. The product will move after Admin approves.');
   } catch(err){ alert('Could not send request: ' + (err.message || '')); }
 });
+// Undo a sent request before Admin decides (Afia, 2026-12-15).
+window.undoTransferRequest = async (id, btn) => {
+  if(!await askUndoConfirm('This transfer request will be cancelled and Admin will no longer see it. Are you sure?')) return;
+  if(btn) btn.disabled = true;
+  try {
+    const { error } = await sb.from('transfer_requests')
+      .update({ status: 'cancelled', decided_at: new Date().toISOString() })
+      .eq('id', id).eq('status', 'pending');
+    if(error) throw error;
+    await loadTransferRequests();
+    alert('Request cancelled.');
+  } catch(err){ alert('Could not cancel: ' + (err.message || '')); }
+  finally { if(btn) btn.disabled = false; }
+};
 window.decideTransferRequest = async (id, approve, btn) => {
   if(!isAdmin()){ alert('Only Admin can decide transfer requests.'); return; }
   const r = (transferRequests || []).find(x => x.id === id);
