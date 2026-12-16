@@ -571,7 +571,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.99</p>
+  <p>Mobile Showroom Management · Version 3.00</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1247,7 +1247,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.99 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.00 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2743,7 +2743,7 @@ function addToCart(){
   if(!Number.isFinite(disc) || disc < 0 || newDisc > maxDisc){ alert('Discount must be between 0 and ' + money(maxDisc) + '.'); return; }
 
   const refName = document.getElementById('saleReferenceName').value.trim();
-  if(disc > 0 && document.getElementById('saleDiscountType').value === 'Reference' && !refName){ alert('Type the reference name — whose reference is this discount?'); return; }
+  if(disc > 0 && !refName){ alert(document.getElementById('saleDiscountType').value === 'Promo' ? 'Type the promo brand name.' : 'Type the reference name — whose reference is this discount?'); return; }
   const discountType = document.getElementById('saleDiscountType').value === 'Reference' && refName
     ? 'Reference (' + refName + ')' : (document.getElementById('saleDiscountType').value === 'Promo' && refName ? 'Promo (' + refName + ')' : document.getElementById('saleDiscountType').value);
   if(existing){ existing.qty = newQty; existing.discount = newDisc; if(disc > 0) existing.discountType = discountType; }
@@ -4770,7 +4770,7 @@ async function loadSalesReport(date, force){
       const d = Number(r.discount || 0);
       const promo = /^promo\b/i.test(r.discount_type || '') ? d : 0;
       g.pcs += Number(r.quantity || 0);
-      g.discount = r2(g.discount + d);
+      g.discount = r2(g.discount + (promo ? 0 : d));
       g.promo = r2(g.promo + promo);
       g.amount = r2(g.amount + Number(r.quantity || 0) * Number(r.unit_price || 0) - d);
       g.profit = r2(g.profit + Number(r.quantity || 0) * Number(r.unit_price || 0) - d + promo - Number(r.quantity || 0) * Number(r.unit_cost || 0));
@@ -5337,6 +5337,7 @@ function renderReport(){
   const expenses = state.expenses || [];
   const expRows = expenses.map((e, i) => `<tr><td>${i + 1}</td><td>${nm(e.particular)}</td><td>${money(e.amount)}</td><td class="no-print"><button class="danger sm" onclick="deleteDailyExpense('${esc(e.id)}')">✕</button></td></tr>`);
   const expTotal = r2(expenses.reduce((a, e) => a + e.amount, 0));
+  const promoTotal = r2(sales.filter(s => /^promo\b/i.test(s.discountType || '')).reduce((a, s) => a + s.discount, 0));
   // Yesterday's closing becomes today's opening automatically; today's
   // deposit stays blank until the manager enters it at day end
   // (Afia, 2026-12-15).
@@ -5410,6 +5411,7 @@ function renderReport(){
         <h4>Daily Expend Status</h4>
         <table><thead><tr><th>SL No.</th><th>Particular</th><th class="num">Amount</th><th class="no-print"></th></tr></thead>
         <tbody>${expRows.join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b">No expense this day.</td></tr>'}
+        ${promoTotal > 0 ? `<tr><td></td><td>Promo (company will pay back)</td><td class="num">${money(promoTotal)}</td><td class="no-print"></td></tr>` : ''}
         <tr class="sheet-total"><td></td><td>Total Expend Tk</td><td class="num">${money(expTotal)}</td><td class="no-print"></td></tr></tbody></table>
         <div class="sheet-remarks">Remarks</div>
       </div>
