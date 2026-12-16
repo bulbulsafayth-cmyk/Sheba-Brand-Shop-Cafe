@@ -571,7 +571,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.98</p>
+  <p>Mobile Showroom Management · Version 2.99</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1029,7 +1029,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <button type="button" class="rep-card" data-rep="card" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">💳 Card Sale Report</button>
     <button type="button" class="rep-card" data-rep="transfer" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔁 Transfer Report</button>
     <button type="button" class="rep-card" data-rep="allshowroom" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🏪 All Showroom Sales Info</button>
-    <button type="button" class="rep-card" data-rep="purchasehistory" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Purchase History</button>
+    <button type="button" class="rep-card" data-rep="purchasehistory" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Purchase Report</button>
     <button type="button" class="rep-card" data-rep="target" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🎯 Daily Target vs Achievement</button>
    </div>
    <div class="no-print hidden" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
@@ -1055,7 +1055,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <div id="dailyTargetWrap" class="hidden"></div>
    <div id="dailyPurchaseHistoryWrap" class="hidden">
     <h3>Purchase History</h3>
-    <input id="phModelInput" placeholder="Type model name — e.g. Realme" style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px">
+    <input id="phModelInput" placeholder="Search model / IMEI" style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px">
     <div id="phModelList" style="margin-top:8px"></div>
     <div id="phResult" style="margin-top:12px"></div>
    </div>
@@ -1247,7 +1247,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.98 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.99 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5751,6 +5751,7 @@ document.querySelectorAll('.rep-card').forEach(btn => btn.addEventListener('clic
   if(t === 'transfer') loadTransferReport(repDateVal());
   if(t === 'allshowroom') loadAllShowroom(repDateVal(), true);
   if(t === 'target') renderDailyTarget();
+  if(t === 'purchasehistory') loadPurchaseReport();
 }));
 window.saveDailyTarget = async () => {
   const qty = Number(document.getElementById('dtQty').value || 0);
@@ -5810,6 +5811,27 @@ async function loadTargetCompile(date){
     box.innerHTML += '<div style="margin-top:16px;background:#fff;border-radius:14px;overflow:auto;box-shadow:0 14px 34px rgba(8,28,79,.18)"><div style="background:#cbd5e1;text-align:center;font-weight:800;padding:14px">Today Target VS Achievement ' + esc(date) + '</div><table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th>SL</th><th>Name</th><th>Brand</th><th>In-Charge Name</th><th>Morning Target QTY</th><th>Morning Target Value</th><th>Today Achievement QTY</th><th>Today Achievement Value</th><th>QTY %</th><th>Value %</th><th>Remarks</th></tr>' + rows + '<tr style="background:#facc15;font-weight:800"><td colspan="4">Sub-Total</td><td>' + tq + '</td><td>' + tv + '</td><td>' + aq + '</td><td>' + av + '</td><td>' + (tq ? (aq / tq * 100).toFixed(2) : '0.00') + '</td><td>' + (tv ? (av / tv * 100).toFixed(2) : '0.00') + '</td><td></td></tr></table></div>';
   } catch(e){}
 }
+window.loadPurchaseReport = async (branchId) => {
+  const box = document.getElementById('phResult');
+  const cards = document.getElementById('phShowrooms');
+  if(cards && isAdmin()){
+    cards.innerHTML = listableBranches().filter(b => b.name !== 'Sheba Warehouse').map(b => '<button type="button" onclick="loadPurchaseReport(\'' + b.id + '\')" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">' + esc(b.name) + '</button>').join('');
+  }
+  const bid = branchId || (currentUser && currentUser.branchId);
+  if(!bid || !box) return;
+  box.innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    let rows = await fetchAll(() => sb.from('purchases').select('branch_id,product_id,quantity,unit_cost,created_at,voided').eq('branch_id', bid).eq('voided', false).order('created_at', { ascending: false }));
+    const ids = [...new Set((rows || []).map(r => r.product_id).filter(Boolean))];
+    let prods = [];
+    if(ids.length) prods = await fetchAll(() => sb.from('products').select('id,name,variant,imei').in('id', ids));
+    const byId = new Map((prods || []).map(p => [p.id, p]));
+    const q = (document.getElementById('phModelInput').value || '').trim().toLowerCase();
+    const trs = (rows || []).filter(r => { const p = byId.get(r.product_id) || {}; return !q || ((p.name || '') + ' ' + (p.variant || '') + ' ' + (p.imei || '')).toLowerCase().includes(q); })
+      .map(r => { const p = byId.get(r.product_id) || {}; return '<tr><td>' + esc(dateOf(r.created_at)) + '</td><td>' + esc((p.name || '') + (p.variant ? ' ' + p.variant : '')) + '</td><td>' + esc(p.imei || '') + '</td><td>' + Number(r.quantity || 0) + '</td><td>' + money(r.unit_cost || 0) + '</td><td>' + esc(branchName(r.branch_id)) + '</td></tr>'; });
+    box.innerHTML = '<div style="border:1px solid #94a3b8;border-radius:12px;padding:12px;background:#fff">' + table(trs, ['Date', 'Model', 'IMEI', 'Qty', 'Purchase Price', 'Showroom']) + '</div>';
+  } catch(e){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>'; }
+};
 let phTimer = null;
 document.getElementById('phModelInput')?.addEventListener('input', e => {
   clearTimeout(phTimer);
