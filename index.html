@@ -570,7 +570,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.87</p>
+  <p>Mobile Showroom Management · Version 2.88</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1029,6 +1029,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <button class="secondary sm rep-tab" id="repTabTransfer">Transfer Report</button>
     <button class="secondary sm rep-tab adminOnly" id="repTabAllShowroom">All Showroom Sales Info</button>
     <button class="secondary sm rep-tab" id="repTabPurchaseHistory">Purchase History</button>
+    <button class="secondary sm rep-tab" id="repTabTarget">Daily Target</button>
    </div>
    <div id="dailyReportWrap"></div>
    <div id="dailySheetWrap" class="hidden"><div id="reportSummary"></div></div>
@@ -1039,6 +1040,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <div id="dailyCardWrap" class="hidden"></div>
    <div id="dailyTransferWrap" class="hidden"></div>
    <div id="dailyAllShowroomWrap" class="hidden"></div>
+   <div id="dailyTargetWrap" class="hidden"></div>
    <div id="dailyPurchaseHistoryWrap" class="hidden">
     <h3>Purchase History</h3>
     <input id="phModelInput" placeholder="Type model name — e.g. Realme" style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px">
@@ -1233,7 +1235,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.87 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.88 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4622,10 +4624,10 @@ function setReportTab(t){
   // Sales stays Admin-only.
   if(t === 'purchase' && isAdmin()) t = 'report';
   if(t === 'sales' && !isAdmin()) t = 'report';
-  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer', 'allshowroom', 'purchasehistory'].includes(t) ? t : 'report';
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap' };
-  const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales', card: 'repTabCard', transfer: 'repTabTransfer', allshowroom: 'repTabAllShowroom', purchasehistory: 'repTabPurchaseHistory' };
-  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report', allshowroom: 'Print all showroom sales info', purchasehistory: 'Print purchase history' };
+  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer', 'allshowroom', 'purchasehistory', 'target'].includes(t) ? t : 'report';
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap' };
+  const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales', card: 'repTabCard', transfer: 'repTabTransfer', allshowroom: 'repTabAllShowroom', purchasehistory: 'repTabPurchaseHistory', target: 'repTabTarget' };
+  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report', allshowroom: 'Print all showroom sales info', purchasehistory: 'Print purchase history', target: 'Print daily target' };
   for(const k of Object.keys(wraps)){
     const w = document.getElementById(wraps[k]);
     if(w) w.classList.toggle('hidden', reportTab !== k);
@@ -5729,6 +5731,35 @@ document.getElementById('repTabCard').addEventListener('click', () => { setRepor
 document.getElementById('repTabTransfer').addEventListener('click', () => { setReportTab('transfer'); loadTransferReport(repDateVal()); });
 document.getElementById('repTabAllShowroom').addEventListener('click', () => { setReportTab('allshowroom'); loadAllShowroom(repDateVal(), true); });
 document.getElementById('repTabPurchaseHistory')?.addEventListener('click', () => setReportTab('purchasehistory'));
+document.getElementById('repTabTarget')?.addEventListener('click', () => { setReportTab('target'); renderDailyTarget(); });
+window.saveDailyTarget = () => {
+  const key = 'dailyTarget-' + branch() + '-' + repDateVal();
+  localStorage.setItem(key, JSON.stringify({ qty: Number(document.getElementById('dtQty').value || 0), value: Number(document.getElementById('dtValue').value || 0) }));
+  renderDailyTarget();
+};
+function renderDailyTarget(){
+  const box = document.getElementById('dailyTargetWrap');
+  if(!box) return;
+  const date = repDateVal();
+  const saved = JSON.parse(localStorage.getItem('dailyTarget-' + branch() + '-' + date) || '{"qty":0,"value":0}');
+  const todaySales = activeSales().filter(s => s.date === date);
+  const todayQty = todaySales.reduce((a, s) => a + Number(s.qty || 0), 0);
+  const todayValue = r2(todaySales.reduce((a, s) => a + s.total, 0));
+  const month = date.slice(0, 7);
+  const tillNow = r2(activeSales().filter(s => s.date.startsWith(month) && s.date <= date).reduce((a, s) => a + s.total, 0));
+  const pct = saved.value ? Math.min(100, Math.round(todayValue / saved.value * 100)) : 0;
+  box.innerHTML = '<div style="background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18);border:1px solid #dbeafe">'
+    + '<div style="background:linear-gradient(135deg,#0f2a6b,#2563eb);color:#fff;padding:18px;text-align:center"><b style="font-size:18px">' + esc(branch()) + '</b><br>Daily Target vs Achievement · ' + esc(date) + '</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px">'
+    + '<div style="background:#eff6ff;border-radius:14px;padding:14px;text-align:center">Target Qty<br><b style="font-size:20px;color:#0f2a6b">' + saved.qty + ' pcs</b></div>'
+    + '<div style="background:#eff6ff;border-radius:14px;padding:14px;text-align:center">Target Value<br><b style="font-size:20px;color:#0f2a6b">' + money(saved.value) + '</b></div>'
+    + '<div style="background:#f0fdf4;border-radius:14px;padding:14px;text-align:center">Today Achievement<br><b style="font-size:20px;color:#166534">' + money(todayValue) + ' · ' + todayQty + ' pcs</b></div>'
+    + '<div style="background:#fffbeb;border-radius:14px;padding:14px;text-align:center">Till Now Ach<br><b style="font-size:20px;color:#92400e">' + money(tillNow) + '</b></div></div>'
+    + '<div style="height:12px;background:#e2e8f0;border-radius:99px;margin:0 16px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#22c55e,#16a34a)"></div></div>'
+    + '<p style="text-align:center;font-weight:800;color:#166534">' + pct + '% achieved</p>'
+    + '<div style="padding:0 16px 16px">' + todaySales.map((s, i) => '<p style="margin:6px 0">' + String(i + 1).padStart(2, '0') + '. ' + esc(s.name) + ' — ' + money(s.total) + '</p>').join('') + '</div></div>'
+    + '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><input id="dtQty" type="number" placeholder="Target Qty" value="' + saved.qty + '" style="flex:1;padding:11px;border:1.5px solid #cbd5e1;border-radius:11px"><input id="dtValue" type="number" placeholder="Target Value" value="' + saved.value + '" style="flex:1;padding:11px;border:1.5px solid #cbd5e1;border-radius:11px"><button type="button" class="royal" onclick="saveDailyTarget()">Save target</button></div>';
+}
 let phTimer = null;
 document.getElementById('phModelInput')?.addEventListener('input', e => {
   clearTimeout(phTimer);
@@ -5761,7 +5792,7 @@ window.pickPurchaseModel = async (name, variant) => {
   } catch(err){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(err)) + '</div>'; }
 };
 function currentReportWrap(){
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap' };
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap' };
   return document.getElementById(wraps[reportTab] || 'dailyReportWrap');
 }
 document.getElementById('excelBtn').addEventListener('click', () => {
