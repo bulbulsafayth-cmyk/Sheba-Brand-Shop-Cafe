@@ -571,7 +571,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.05</p>
+  <p>Mobile Showroom Management · Version 3.06</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1032,6 +1032,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <button type="button" class="rep-card" data-rep="purchasehistory" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Purchase Report</button>
     <button type="button" class="rep-card" data-rep="target" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🎯 Daily Target vs Achievement</button>
     <button type="button" class="rep-card" data-rep="ranking" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🏆 Staff Ranking</button>
+    <button type="button" class="rep-card" data-rep="tracking" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔍 Transfer Tracking</button>
    </div>
    <div class="no-print hidden" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
     <button class="secondary sm rep-tab active" id="repTabReport">Daily Sales Report</button>
@@ -1055,6 +1056,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
    <div id="dailyAllShowroomWrap" class="hidden"></div>
    <div id="dailyTargetWrap" class="hidden"></div>
    <div id="dailyRankingWrap" class="hidden"></div>
+   <div id="dailyTrackingWrap" class="hidden"><h3>Transfer Tracking</h3><div style="display:flex;gap:8px"><input id="trackImei" placeholder="Type IMEI" style="flex:1;padding:12px;border:1.5px solid #2563eb;border-radius:12px"><button type="button" class="royal" onclick="loadTransferTracking()">Search</button></div><div id="trackResult" style="margin-top:12px"></div></div>
    <div id="dailyPurchaseHistoryWrap" class="hidden">
     <h3>Purchase History</h3>
     <input id="phModelInput" placeholder="Search model / IMEI" style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px">
@@ -1250,7 +1252,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.05 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.06 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4639,8 +4641,8 @@ function setReportTab(t){
   // Sales stays Admin-only.
   if(t === 'purchase' && isAdmin()) t = 'report';
   if(t === 'sales' && !isAdmin()) t = 'report';
-  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer', 'allshowroom', 'purchasehistory', 'target', 'ranking'].includes(t) ? t : 'report';
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap' };
+  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer', 'allshowroom', 'purchasehistory', 'target', 'ranking', 'tracking'].includes(t) ? t : 'report';
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap' };
   const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales', card: 'repTabCard', transfer: 'repTabTransfer', allshowroom: 'repTabAllShowroom', purchasehistory: 'repTabPurchaseHistory', target: 'repTabTarget' };
   const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report', allshowroom: 'Print all showroom sales info', purchasehistory: 'Print purchase history', target: 'Print daily target' };
   for(const k of Object.keys(wraps)){
@@ -5857,6 +5859,20 @@ async function loadStaffRanking(){
       + '</table></div><p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
   } catch(e){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>'; }
 }
+window.loadTransferTracking = async () => {
+  const imei = document.getElementById('trackImei').value.trim();
+  const box = document.getElementById('trackResult');
+  if(!imei){ box.innerHTML = '<div class="empty">Type an IMEI.</div>'; return; }
+  box.innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const prods = await fetchAll(() => sb.from('products').select('id,name,variant,color,imei,quantity,branch_id,created_at').eq('imei', imei));
+    const sales = await fetchAll(() => sb.from('sales').select('branch_id,product_name,product_imei,quantity,unit_price,created_at,voided').eq('product_imei', imei).eq('voided', false).order('created_at', { ascending: true }));
+    const lines = [];
+    (prods || []).forEach(p => lines.push('📦 ' + esc(p.name + (p.variant ? ' ' + p.variant : '')) + ' — now at <b>' + esc(branchName(p.branch_id)) + '</b>, stock ' + Number(p.quantity || 0)));
+    (sales || []).forEach(s => lines.push('🧾 ' + esc(dateOf(s.created_at)) + ' — sale/delivery from <b>' + esc(branchName(s.branch_id)) + '</b> · ' + esc(s.product_name || '') + ' · ' + money(Number(s.quantity || 0) * Number(s.unit_price || 0))));
+    box.innerHTML = '<div style="background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:16px">' + (lines.length ? lines.map(l => '<p style="margin:8px 0">' + l + '</p>').join('') : 'No record found for this IMEI.') + '</div><p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
+  } catch(e){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>'; }
+};
 let phTimer = null;
 document.getElementById('phModelInput')?.addEventListener('input', e => {
   clearTimeout(phTimer);
@@ -5889,7 +5905,7 @@ window.pickPurchaseModel = async (name, variant) => {
   } catch(err){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(err)) + '</div>'; }
 };
 function currentReportWrap(){
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap' };
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap' };
   return document.getElementById(wraps[reportTab] || 'dailyReportWrap');
 }
 document.getElementById('excelBtn').addEventListener('click', () => {
