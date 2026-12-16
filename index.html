@@ -570,7 +570,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.63</p>
+  <p>Mobile Showroom Management · Version 2.64</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -955,7 +955,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
       <button type="button" class="success" id="sellAddBtn">+ Add to list</button>
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0">
       <label class="lbl">Manual bulk entry — many products at once</label>
-      <div id="sellBulkBox" style="overflow-x:auto"></div>
+      <div id="sellBulkBox"></div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button type="button" class="secondary" onclick="addSellBulkRow()">+ Add row</button>
         <button type="button" class="royal" onclick="addAllSellBulk()">+ Add all to list</button>
@@ -1213,7 +1213,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.63 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.64 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4281,7 +4281,7 @@ function sellBulkRowHtml(){
 function renderSellBulk(rows){
   const box = document.getElementById('sellBulkBox');
   if(!box) return;
-  box.innerHTML = `<table style="min-width:0"><thead><tr><th>Product / Model</th><th>Varient</th><th>Color</th><th>IMEI</th><th>Purchase ৳</th><th>Sale ৳</th><th>Qty</th></tr></thead><tbody>${Array.from({length: rows || 5}, sellBulkRowHtml).join('')}</tbody></table>`;
+  box.innerHTML = `<table style="min-width:0;width:100%;table-layout:fixed"><colgroup><col style="width:22%"><col style="width:12%"><col style="width:14%"><col style="width:22%"><col style="width:12%"><col style="width:12%"><col style="width:6%"></colgroup><thead><tr><th>Product / Model</th><th>Varient</th><th>Color</th><th>IMEI</th><th>Purchase ৳</th><th>Sale ৳</th><th>Qty</th></tr></thead><tbody>${Array.from({length: rows || 5}, sellBulkRowHtml).join('')}</tbody></table>`;
 }
 window.addSellBulkRow = () => {
   const tb = document.querySelector('#sellBulkBox tbody');
