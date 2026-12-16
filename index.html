@@ -570,7 +570,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.85</p>
+  <p>Mobile Showroom Management · Version 2.86</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1232,7 +1232,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.85 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.86 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2067,7 +2067,7 @@ function brandColor(brand){
 // Varient / Color dropdowns (Afia, 2026-12-14): pick from the list, or
 // "Other (type)" for names not in it. The hidden input keeps the value,
 // so every reader (FormData, .value) works unchanged.
-const VARIANT_OPTIONS = ['2/32','3/64','4/64','4/128','6/128','6/256','8/128','8/256','12/256','12/512'];
+const VARIANT_OPTIONS = ['2/32GB','3/64GB','4/64GB','4/128GB','6/128GB','6/256GB','8/128GB','8/256GB','12/256GB','12/512GB'];
 const COLOR_OPTIONS = ['Black','White','Blue','Green','Purple','Violet','Gold','Silver','Gray','Pink','Red','Orange','Yellow','Brown','Teal','Cyan'];
 // Brand-wise colour names (web-searched 2026-12-14 + colours already in stock).
 const BRAND_COLOR_OPTIONS = {
@@ -2481,8 +2481,8 @@ function buildSampleWorkbook(){
   const wb = XLSX.utils.book_new();
   const products = XLSX.utils.aoa_to_sheet([
     ['Branch Name', 'Product Name', 'Product Varient', 'Product Color', 'IMEI No.', 'Brand Name', 'Purchase Price', 'Sale Price', 'Quantity', 'Product Category'],
-    ['', 'Samsung Galaxy A15', '8/256', 'Black', '356789012345678', 'Samsung', 18500, 21500, 1, 'Mobile'],
-    ['', 'Redmi Note 13', '8/128', 'Blue', '861234567890123', 'Xiaomi', 22000, 25500, 1, 'Mobile'],
+    ['', 'Samsung Galaxy A15', '8/256GB', 'Black', '356789012345678', 'Samsung', 18500, 21500, 1, 'Mobile'],
+    ['', 'Redmi Note 13', '8/128GB', 'Blue', '861234567890123', 'Xiaomi', 22000, 25500, 1, 'Mobile'],
     ['', 'AirPods Pro 2', '', '', '', 'Apple', 19500, 23500, 5, 'Accessories'],
   ]);
   products['!cols'] = [{ wch: 14 }, { wch: 22 }, { wch: 14 }, { wch: 13 }, { wch: 17 }, { wch: 12 }, { wch: 15 }, { wch: 12 }, { wch: 10 }, { wch: 17 }];
@@ -4291,7 +4291,7 @@ function addSellLine(){
 document.getElementById('sellAddBtn').addEventListener('click', () => addSellLine());
 // Manual bulk entry (Afia, 2026-12-15): many rows, add all at once.
 function sellBulkRowHtml(){
-  const variants = ['','2/32','3/64','4/64','4/128','6/128','6/256','8/128','8/256','12/256','12/512'];
+  const variants = ['','2/32GB','3/64GB','4/64GB','4/128GB','6/128GB','6/256GB','8/128GB','8/256GB','12/256GB','12/512GB'];
   return `<tr class="sell-bulk-row">
     <td><input class="sb-name" placeholder="Product / model"></td>
     <td><select class="sb-variant">${variants.map(v => `<option>${v}</option>`).join('')}</select></td>
