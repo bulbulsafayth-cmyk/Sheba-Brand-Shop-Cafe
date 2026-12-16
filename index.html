@@ -570,7 +570,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.88</p>
+  <p>Mobile Showroom Management · Version 2.89</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1020,7 +1020,12 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     <button class="secondary sm" id="repNextDay">Next day ›</button>
     <button class="secondary sm" id="repToday">Today</button>
    </div>
-   <div class="no-print" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
+   <div class="no-print" style="margin:8px 0">
+    <select id="repDropdown" style="width:100%;padding:13px;border:1.5px solid #2563eb;border-radius:12px;background:#fff;font-weight:700;color:#0f2a6b">
+     <option value="report">Daily Sales Report</option><option value="sheet">Daily Sales Sheet</option><option value="stock">Stock Report</option><option value="sales">Sales Report</option><option value="card">Card Sale Report</option><option value="transfer">Transfer Report</option><option value="allshowroom">All Showroom Sales Info</option><option value="purchasehistory">Purchase History</option><option value="target">Daily Target</option>
+    </select>
+   </div>
+   <div class="no-print hidden" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
     <button class="secondary sm rep-tab active" id="repTabReport">Daily Sales Report</button>
     <button class="secondary sm rep-tab" id="repTabSheet">Daily Sales Sheet</button>
     <button class="secondary sm rep-tab" id="repTabStock">Stock Report</button>
@@ -1235,7 +1240,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.88 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.89 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5732,6 +5737,15 @@ document.getElementById('repTabTransfer').addEventListener('click', () => { setR
 document.getElementById('repTabAllShowroom').addEventListener('click', () => { setReportTab('allshowroom'); loadAllShowroom(repDateVal(), true); });
 document.getElementById('repTabPurchaseHistory')?.addEventListener('click', () => setReportTab('purchasehistory'));
 document.getElementById('repTabTarget')?.addEventListener('click', () => { setReportTab('target'); renderDailyTarget(); });
+document.getElementById('repDropdown')?.addEventListener('change', e => {
+  const t = e.target.value;
+  setReportTab(t);
+  if(t === 'sales') loadSalesReport(repDateVal(), true);
+  if(t === 'card') loadCardReport(repDateVal(), true);
+  if(t === 'transfer') loadTransferReport(repDateVal());
+  if(t === 'allshowroom') loadAllShowroom(repDateVal(), true);
+  if(t === 'target') renderDailyTarget();
+});
 window.saveDailyTarget = () => {
   const key = 'dailyTarget-' + branch() + '-' + repDateVal();
   localStorage.setItem(key, JSON.stringify({ qty: Number(document.getElementById('dtQty').value || 0), value: Number(document.getElementById('dtValue').value || 0) }));
