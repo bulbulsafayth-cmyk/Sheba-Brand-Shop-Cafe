@@ -570,7 +570,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.67</p>
+  <p>Mobile Showroom Management · Version 2.68</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1216,7 +1216,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.67 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.68 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4975,7 +4975,7 @@ function cardReportHtml(){
     <div class="empty">${cardReportLoading ? 'Loading…' : 'No data yet.'}</div>
     ${cardReportNote ? `<p class="small">⚠️${esc(cardReportNote)}</p>` : ''}`;
   }
-  const rows = cardReportRows.map((r, i) => `<tr><td>${i + 1}</td><td>${nm(r.name)}</td><td class="num">${money(r.opening)}</td><td>${esc(r.pos || '—')}</td><td class="num">${money(r.sale)}</td><td>${esc(date)}</td><td class="num">${money(r.credit)}</td><td>${esc(r.creditDate || '')}</td><td class="num">${money(r.charge)}</td><td class="num">${money(r.closing)}</td><td>${esc(r.remarks || '')}</td>${isAdmin() ? `<td class="no-print">${r.opening > 0 && r.credit < r.opening ? `<button type="button" class="royal sm" onclick="autoCardCredit('${esc(r.branchId)}', this)">Auto Credit</button>` : ''}${r.credit > 0 ? `<button type="button" class="danger sm" onclick="undoAutoCardCredit('${esc(r.branchId)}', this)">↩ Undo Auto Credit</button>` : ''}</td>` : ''}</tr>`);
+  const rows = cardReportRows.map((r, i) => `<tr><td>${i + 1}</td><td>${nm(r.name)}</td><td class="num">${money(r.opening)}</td><td>${esc(r.pos || '—')}</td><td class="num">${money(r.sale)}</td><td>${esc(date)}</td><td class="num">${money(r.credit)}</td><td>${esc(r.creditDate || '')}</td><td class="num">${money(r.charge)}</td><td class="num">${money(r.closing)}</td><td>${esc(r.remarks || '')}</td>${isAdmin() ? `<td class="no-print">${r.opening > 0 && r.credit < r.opening ? `<button type="button" class="royal sm" onclick="openSettlement('${esc(r.branchId)}')">Settlement</button>` : ''}${r.credit > 0 ? `<button type="button" class="danger sm" onclick="undoAutoCardCredit('${esc(r.branchId)}', this)">↩ Undo Settlement</button>` : ''}</td>` : ''}</tr>`);
   const tOpening = r2(cardReportRows.reduce((a, r) => a + r.opening, 0));
   const tSale = r2(cardReportRows.reduce((a, r) => a + r.sale, 0));
   const tCredit = r2(cardReportRows.reduce((a, r) => a + r.credit, 0));
@@ -4991,7 +4991,7 @@ function cardReportHtml(){
     </div>
     <div class="sheet-date">Date: ${esc(sheetDate)}</div>
     <div class="sheet-sec sheet-full">
-      <table><thead><tr><th>SL No.</th><th>Showroom</th><th class="num">Opening Transit</th><th>POS Name / Card Type</th><th class="num">Sale Amount</th><th>Sale Date</th><th class="num">Credit Amount</th><th>Credit Date</th><th class="num">Card Sale Charge</th><th class="num">Closing Transit</th><th>Remarks</th>${isAdmin() ? '<th class="no-print">Auto Credit</th>' : ''}</tr></thead>
+      <table><thead><tr><th>SL No.</th><th>Showroom</th><th class="num">Opening Transit</th><th>POS Name / Card Type</th><th class="num">Sale Amount</th><th>Sale Date</th><th class="num">Credit Amount</th><th>Credit Date</th><th class="num">Card Sale Charge</th><th class="num">Closing Transit</th><th>Remarks</th>${isAdmin() ? '<th class="no-print">Settlement</th>' : ''}</tr></thead>
       <tbody>${rows.join('') || '<tr><td colspan="11" style="text-align:center;color:#64748b">No data yet.</td></tr>'}
       <tr class="sheet-total"><td></td><td>Total</td><td class="num">${money(tOpening)}</td><td></td><td class="num">${money(tSale)}</td><td></td><td class="num">${money(tCredit)}</td><td></td><td class="num">${money(tCharge)}</td><td class="num">${money(tClosing)}</td><td></td>${isAdmin() ? '<td class="no-print"></td>' : ''}</tr></tbody></table>
     </div>
@@ -5033,6 +5033,36 @@ window.syncCardTransitForm = () => {
   set('cardCredit', String(r.credit));
   set('cardCreditDate', r.creditDate || '');
   set('cardCharge', String(r.charge));
+};
+window.openSettlement = (branchId) => {
+  const r = (cardReportRows || []).find(x => x.branchId === branchId);
+  if(!r) return;
+  const parts = parseBreakdownParts(r.openingBreakdown || r.remarks || '');
+  let ov = document.getElementById('settlementModal');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'settlementModal'; ov.className = 'modal-overlay'; ov.style.zIndex = '380'; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="modal"><h3>' + esc(r.name) + ' — Settlement</h3><p class="small">Which entry do you want to settle?</p>'
+    + (parts.length ? parts.map((p, i) => '<label style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #dbeafe;border-radius:12px;margin-bottom:8px;background:#fff"><input type="checkbox" class="settle-part" value="' + i + '"> ' + esc(p.name) + ' — ' + money(p.amount) + '</label>').join('') : '<p>No entry found in Remarks.</p>')
+    + '<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="royal" onclick="confirmSettlement(\'' + esc(branchId) + '\')">Settlement</button><button type="button" class="secondary" onclick="document.getElementById(\'settlementModal\').classList.add(\'hidden\')">Cancel</button></div></div>';
+  ov.classList.remove('hidden');
+};
+window.confirmSettlement = async (branchId) => {
+  const r = (cardReportRows || []).find(x => x.branchId === branchId);
+  if(!r) return;
+  const parts = parseBreakdownParts(r.openingBreakdown || r.remarks || '');
+  const picked = [...document.querySelectorAll('.settle-part:checked')].map(el => parts[Number(el.value)]).filter(Boolean);
+  if(!picked.length){ alert('Select at least one entry to settle.'); return; }
+  const gross = r2(picked.reduce((a, p) => a + p.amount, 0));
+  const charge = autoChargeFor(picked);
+  const credit = r2(gross - charge);
+  try {
+    const date = repDateVal();
+    const { error } = await sb.from('card_transit').upsert({ branch_id: branchId, transit_date: date, opening_amount: r.opening, opening_breakdown: r.openingBreakdown, credit_amount: r2((r.credit || 0) + credit), credit_date: date, charge_amount: r2((r.charge || 0) + charge) }, { onConflict: 'branch_id,transit_date' });
+    if(error) throw error;
+    document.getElementById('settlementModal').classList.add('hidden');
+    cardReportKey = '';
+    await loadCardReport(date, true);
+    alert('Settlement saved for ' + r.name + ': credit ' + money(credit) + ', charge ' + money(charge) + '.');
+  } catch(err){ alert('Settlement could not be saved: ' + friendlyError(err)); }
 };
 window.autoCardCredit = async (branchId, btn) => {
   if(!isAdmin()){ alert('Only Admin can use Auto Credit.'); return; }
