@@ -570,7 +570,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 2.74</p>
+  <p>Mobile Showroom Management · Version 2.75</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -827,7 +827,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
        </div>
        <div id="cardRow" class="hidden" style="margin-top:8px">
         <label class="lbl">Card — received in which account?</label>
-        <select id="cardAccountSel" style="width:100%"><option>MTB Pos</option><option>City Bank Pos</option><option>Dutch Bangla Bank Pos</option><option>Ucbl Sheba Bs Cafe Pos</option><option>Brac Bank Pos</option></select>
+        <select id="cardAccountSel" style="width:100%"><option>MTB Pos</option><option>City Bank Pos</option><option>Dutch Bangla Bank Pos</option><option>Ucbl Sheba Bs Cafe Pos</option><option>Brac Bank Pos</option><option>EBL Pos</option></select>
        </div>
        <button type="button" class="secondary sm hidden" id="splitToggle" style="display:none">✂ Split payment</button>
        <div id="splitBox" class="hidden"></div>
@@ -1087,7 +1087,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
     </div>
     <div id="payCardRow" class="hidden" style="grid-column:1/-1">
      <label class="lbl">Card — received in which account?</label>
-     <select id="payCardAccountSel" style="width:100%"><option>MTB Pos</option><option>City Bank Pos</option><option>Dutch Bangla Bank Pos</option><option>Ucbl Sheba Bs Cafe Pos</option><option>Brac Bank Pos</option></select>
+     <select id="payCardAccountSel" style="width:100%"><option>MTB Pos</option><option>City Bank Pos</option><option>Dutch Bangla Bank Pos</option><option>Ucbl Sheba Bs Cafe Pos</option><option>Brac Bank Pos</option><option>EBL Pos</option></select>
     </div>
     <input name="note" placeholder="Note (optional)">
    </div>
@@ -1224,7 +1224,7 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 2.74 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 2.75 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1785,7 +1785,7 @@ async function loadTransactionsOnline(br, seq){
       imei: x.product_imei || '',
       qty, unitPrice: price, discount, total, paidInitial, due,
       discountType: discountTypes.get(x.id) || '',
-      profit: r2(total - qty * cost + (/^promo$/i.test(discountTypes.get(x.id) || '') ? discount : 0)),
+      profit: r2(total - qty * cost + (/^promo\b/i.test(discountTypes.get(x.id) || '') ? discount : 0)),
       payment: (x.payment_method || '').replace(/\bbkash\b/gi, 'Bkash'), customer: x.customer_name || '', phone: x.customer_phone || '',
       date: dateOf(x.created_at), createdAt: x.created_at,
       voided: !!x.voided, voidReason: x.void_reason || '',
@@ -2721,7 +2721,7 @@ function addToCart(){
   const refName = document.getElementById('saleReferenceName').value.trim();
   if(disc > 0 && document.getElementById('saleDiscountType').value === 'Reference' && !refName){ alert('Type the reference name — whose reference is this discount?'); return; }
   const discountType = document.getElementById('saleDiscountType').value === 'Reference' && refName
-    ? 'Reference (' + refName + ')' : document.getElementById('saleDiscountType').value;
+    ? 'Reference (' + refName + ')' : (document.getElementById('saleDiscountType').value === 'Promo' && refName ? 'Promo (' + refName + ')' : document.getElementById('saleDiscountType').value);
   if(existing){ existing.qty = newQty; existing.discount = newDisc; if(disc > 0) existing.discountType = discountType; }
   else cart.push({ productId: p.id, qty, discount: r2(disc), discountType });
 
@@ -2767,7 +2767,7 @@ document.getElementById('qPlus').onclick = () => { const q = document.getElement
 const BKASH_NUMBERS = ['to One Bank', 'to Ucbl Sheba Bs Cafe', 'to Dbbl Sheba Bs Cafe'];
 const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe', 'Brac Bank'];
 const BANK_ACCOUNTS = ['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution', 'Brac Bank'];
-const CARD_ACCOUNTS = ['MTB Pos', 'City Bank Pos', 'Dutch Bangla Bank Pos', 'Ucbl Sheba Bs Cafe Pos', 'Brac Bank Pos'];
+const CARD_ACCOUNTS = ['MTB Pos', 'City Bank Pos', 'Dutch Bangla Bank Pos', 'Ucbl Sheba Bs Cafe Pos', 'Brac Bank Pos', 'EBL Pos'];
 const PAY_METHODS = [['Cash','💵'],['Bkash','📱'],['Nagad','📲'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Installment','🗓️']];
 const INSTALLMENT_OPTIONS = ['Top Pay','Plam Pay','Sohoj Kisti','Hire Purchase','E-Rin'];
 function installmentName(sel, otherInput){
@@ -3320,7 +3320,7 @@ window.editSale = id => {
   set('esCustomer', s.customer || ''); set('esPhone', s.phone || ''); set('esDate', s.date);
   set('esProduct', s.name + (s.variant ? ' ' + s.variant : '') + (s.imei ? ' · ' + s.imei : ''));
   set('esPrice', s.unitPrice); set('esDiscount', s.discount || 0);
-  set('esDiscountType', /^promo$/i.test(s.discountType || '') ? 'Promo' : (/^reference/i.test(s.discountType || '') ? 'Reference' : ''));
+  set('esDiscountType', /^promo\b/i.test(s.discountType || '') ? 'Promo' : (/^reference/i.test(s.discountType || '') ? 'Reference' : ''));
   const refMatch = String(s.discountType || '').match(/^reference\s*\((.*)\)$/i);
   set('esReferenceName', refMatch ? refMatch[1] : '');
   set('esPayment', s.payment || 'Cash'); set('esTotal', money(s.total));
@@ -3338,7 +3338,7 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
     const { error } = await sb.from('sales').update(upd).eq('id', editSaleId);
     if(error) throw error;
     if(get('esDiscountType')){
-      const dt = get('esDiscountType') === 'Reference' && get('esReferenceName') ? 'Reference (' + get('esReferenceName') + ')' : get('esDiscountType');
+      const dt = get('esDiscountType') === 'Reference' && get('esReferenceName') ? 'Reference (' + get('esReferenceName') + ')' : (get('esDiscountType') === 'Promo' && get('esReferenceName') ? 'Promo (' + get('esReferenceName') + ')' : get('esDiscountType'));
       const { error: dtErr } = await sb.from('sales').update({ discount_type: dt }).eq('id', editSaleId);
       if(dtErr) alert('Sale updated, but discount type was not saved.');
     }
@@ -4742,7 +4742,7 @@ async function loadSalesReport(date, force){
       const g = byBranch.get(r.branch_id) || { invoices: new Set(), nullInv: 0, pcs: 0, amount: 0, discount: 0, promo: 0, profit: 0 };
       if(r.invoice_id) g.invoices.add(r.invoice_id); else g.nullInv++;
       const d = Number(r.discount || 0);
-      const promo = /^promo$/i.test(r.discount_type || '') ? d : 0;
+      const promo = /^promo\b/i.test(r.discount_type || '') ? d : 0;
       g.pcs += Number(r.quantity || 0);
       g.discount = r2(g.discount + d);
       g.promo = r2(g.promo + promo);
@@ -5284,10 +5284,10 @@ function renderReport(){
   const rt = document.getElementById('reportTotals');
   if(rt){
     const ss = activeSales();
-    const promo = r2(ss.filter(s => /^promo$/i.test(s.discountType || '')).reduce((a,s) => a + s.discount, 0));
+    const promo = r2(ss.filter(s => /^promo\b/i.test(s.discountType || '')).reduce((a,s) => a + s.discount, 0));
     const profit = r2(ss.reduce((a,s) => a + s.profit, 0));
     const discount = r2(ss.reduce((a,s) => a + s.discount, 0));
-    const cost = r2(ss.reduce((a,s) => a + (s.total - s.profit + (/^promo$/i.test(s.discountType || '') ? s.discount : 0)), 0));
+    const cost = r2(ss.reduce((a,s) => a + (s.total - s.profit + (/^promo\b/i.test(s.discountType || '') ? s.discount : 0)), 0));
     rt.innerHTML = [['Total Promo', promo], ['Total Profit', profit], ['Total Cost', cost], ['Total Discount', discount]]
       .map(([label, v]) => '<div class="card"><div class="label">' + label + '</div><div class="value">' + money(v) + '</div></div>').join('');
   }
@@ -5478,12 +5478,12 @@ function allShowroomHtml(){
     const lines = sales.length ? sales : [null];
     lines.forEach((r, i) => {
       const qty = r ? Number(r.quantity || 0) : 0;
-      const promoOnly = r && /^promo$/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0;
+      const promoOnly = r && /^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0;
       const promo = r ? Number(r.discount || 0) : 0;
       const amt = r ? r2(qty * Number(r.unit_price || 0) - Number(r.discount || 0) + promoOnly) : 0;
       totQty += qty; totAmt += amt; totPromo += promo;
       body += '<tr>' + (i === 0 ? '<td rowspan="' + lines.length + '" style="background:' + bg + ';color:' + fg + ';font-weight:800;text-align:center;vertical-align:middle;border:1px solid #94a3b8">' + label + '</td>' : '') +
-        '<td>' + (r ? esc(r.product_name || '') : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (/^promo$/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (Number(r.discount || 0) > 0 ? 'Discount' : 'MRP'))) : '') + '</td></tr>';
+        '<td>' + (r ? esc(r.product_name || '') : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (/^promo\b/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (Number(r.discount || 0) > 0 ? 'Discount' : 'MRP'))) : '') + '</td></tr>';
     });
   });
   return '<div style="overflow:auto"><div style="background:#ffc000;text-align:center;font-weight:800;padding:10px;border:1px solid #94a3b8;min-width:640px">' + esc(title) + '</div>' +
