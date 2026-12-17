@@ -573,7 +573,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.34</p>
+  <p>Mobile Showroom Management · Version 3.35</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1258,7 +1258,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.34 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.35 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1889,7 +1889,7 @@ function renderProducts(){
   if(q) ps = ps.filter(p => [p.name, p.brand, p.variant, p.color, p.imei].join(' ').toLowerCase().includes(q));
   const canEdit = isAdmin();
   const headers = canEdit
-    ? ['Product','Brand','Varient','Color','Type','IMEI','Purchase price','Sale price','Stock','Action']
+    ? ['Select','Product','Brand','Varient','Color','Type','IMEI','Purchase price','Sale price','Stock','Action']
     : ['Product','Brand','Varient','Color','Type','IMEI','Purchase price','Sale price','Stock'];
 
   document.getElementById('productsTable').innerHTML = table(
@@ -1900,7 +1900,7 @@ function renderProducts(){
             <button class="danger sm" onclick="deleteProduct('${esc(p.id)}')">Delete</button>
           </td>` : '';
       return `<tr>
-        <td>${nm(p.name)}</td><td>${nm(p.brand)}</td><td>${esc(p.variant || '—')}</td><td>${esc(p.color || '—')}</td><td>${esc(p.category)}</td>
+        ${canEdit ? `<td><input type="checkbox" class="bulk-edit-check" value="${esc(p.id)}"></td>` : ''}<td>${nm(p.name)}</td><td>${nm(p.brand)}</td><td>${esc(p.variant || '—')}</td><td>${esc(p.color || '—')}</td><td>${esc(p.category)}</td>
         <td>${esc(p.imei || '—')}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td>
         <td class="${p.qty <= 5 ? 'low' : ''}">${p.qty}</td>${actions}
       </tr>`;
