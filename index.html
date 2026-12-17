@@ -573,7 +573,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.26</p>
+  <p>Mobile Showroom Management · Version 3.27</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1258,7 +1258,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.26 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.27 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1928,6 +1928,7 @@ function renderSales(){
   const rows = shown.map(s => {
     let btns = `<button class="secondary sm" onclick="printInvoice('${esc(s.id)}')">Invoice</button>`;
     if(s.phone) btns += ` <button class="sm" style="background:#25d366;border-color:#25d366;color:#fff" onclick="whatsAppInvoice('${esc(s.id)}')">💬 WhatsApp</button>`;
+    btns += ` <button class="secondary sm" onclick="shareInvoiceImage('${esc(s.id)}')">🖼 Picture</button>`;
     if(!s.voided) btns += ` <button class="secondary sm" onclick="editSale('${esc(s.id)}')">✏️ Edit</button>`;
     if(isAdmin() && !s.voided){
       btns += ` <button class="danger sm" onclick="voidSale('${esc(s.id)}')">Void</button>`;
@@ -3394,9 +3395,9 @@ window.whatsAppInvoice = id => {
   const num = String(line.phone).replace(/\D/g, '').replace(/^0/, '880');
   window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
 };
-window.printInvoice = id => {
+function buildInvoiceHtml(id){
   const s0 = state.sales.find(x => x.id === id);
-  if(!s0){ alert('Sale information not found.'); return; }
+  if(!s0) return null;
   const lines = (s0.invoiceId ? state.sales.filter(x => x.invoiceId === s0.invoiceId) : [s0]).slice()
     .sort((a, b) => a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : (a.id < b.id ? -1 : 1));
   const live = lines.filter(x => !x.voided);
@@ -3430,10 +3431,47 @@ window.printInvoice = id => {
     <div class="c">Thank you! Please visit again.</div>
     <div class="c" style="font-size:11px">This invoice must be shown when returning sold items.</div>
    </div>`;
-  document.getElementById('invoiceArea').innerHTML = html;
+  return { html, label: invLabel(s0.invoiceNo, s0.id) };
+}
+window.printInvoice = id => {
+  const built = buildInvoiceHtml(id);
+  if(!built){ alert('Sale information not found.'); return; }
+  document.getElementById('invoiceArea').innerHTML = built.html;
   document.body.classList.remove('print-report');
   document.body.classList.add('print-invoice');
   window.print();
+};
+// Invoice as a picture (Afia, 2026-12-17): WhatsApp link can only send text,
+// so share the invoice picture through the phone share sheet instead.
+window.shareInvoiceImage = async id => {
+  const built = buildInvoiceHtml(id);
+  if(!built){ alert('Sale information not found.'); return; }
+  const wrap = document.createElement('div');
+  wrap.innerHTML = built.html;
+  wrap.style.cssText = 'position:fixed;left:-10000px;top:0;width:420px;background:#ffffff;padding:24px 20px';
+  document.body.appendChild(wrap);
+  try {
+    if(!window.html2canvas){
+      await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    }
+    const canvas = await window.html2canvas(wrap, { backgroundColor: '#ffffff', scale: 2 });
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    if(!blob) throw new Error('Picture could not be made.');
+    const file = new File([blob], 'invoice-' + built.label + '.png', { type: 'image/png' });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: 'Invoice ' + built.label });
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      alert('Share is not available on this device — the invoice picture was saved instead. Send it from your gallery.');
+    }
+  } catch(err){
+    if(err && err.name === 'AbortError') return;
+    alert('Could not make the invoice picture.');
+  } finally { wrap.remove(); }
 };
 
 window.addEventListener('afterprint', () => document.body.classList.remove('print-invoice', 'print-report'));
