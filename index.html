@@ -573,7 +573,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.37</p>
+  <p>Mobile Showroom Management · Version 3.38</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1258,7 +1258,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.37 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.38 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2444,27 +2444,38 @@ function addBulkRow(data = {}){
   document.getElementById('bulkBody').appendChild(tr);
 }
 
-window.bulkEditProducts = async () => {
+window.bulkEditProducts = () => {
   const ids = [...document.querySelectorAll('.bulk-edit-check:checked')].map(el => el.value);
   if(!ids.length){ alert('Select products first.'); return; }
-  const name = prompt('New product name for selected (blank = no change)');
-  if(name === null) return;
-  const brand = prompt('New brand for selected (blank = no change)');
-  if(brand === null) return;
-  const variant = prompt('New variant for selected (blank = no change)');
-  if(variant === null) return;
-  const color = prompt('New color for selected (blank = no change)');
-  if(color === null) return;
-  const price = prompt('New sale price for selected (blank = no change)');
-  if(price === null) return;
+  let box = document.getElementById('bulkEditBox');
+  if(!box){ box = document.createElement('div'); box.id = 'bulkEditBox'; document.getElementById('productsTable').before(box); }
+  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 26px rgba(8,28,79,.16)"><b>Bulk Edit — ' + ids.length + ' selected</b>'
+    + '<input id="beName" placeholder="New product name (blank = no change)" style="width:100%;padding:10px;margin-top:10px;border:1.5px solid #cbd5e1;border-radius:10px">'
+    + '<input id="beBrand" placeholder="New brand (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
+    + '<input id="beVariant" placeholder="New variant (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
+    + '<input id="beColor" placeholder="New color (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
+    + '<input id="bePrice" type="number" placeholder="New sale price (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
+    + '<button type="button" class="royal" style="margin-top:12px" onclick="saveBulkEdit()">Save all</button></div>';
+  window._bulkIds = ids;
+};
+window.saveBulkEdit = async () => {
   const patch = {};
+  const name = document.getElementById('beName').value.trim();
+  const brand = document.getElementById('beBrand').value.trim();
+  const variant = document.getElementById('beVariant').value.trim();
+  const color = document.getElementById('beColor').value.trim();
+  const price = document.getElementById('bePrice').value.trim();
   if(name) patch.name = name;
   if(brand) patch.brand = brand;
   if(variant) patch.variant = variant;
   if(color) patch.color = color;
   if(price) patch.selling_price = Number(price);
-  for(const id of ids) await sb.from('products').update(patch).eq('id', id);
-  alert('Bulk edit done.');
+  let ok = 0, fail = 0;
+  for(const id of (window._bulkIds || [])){
+    const { error } = await sb.from('products').update(patch).eq('id', id);
+    if(error) fail++; else ok++;
+  }
+  alert('Bulk edit: ' + ok + ' saved, ' + fail + ' failed.');
   location.reload();
 };
 document.getElementById('addBulkRowBtn').addEventListener('click', () => addBulkRow());
