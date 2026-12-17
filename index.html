@@ -572,7 +572,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.12</p>
+  <p>Mobile Showroom Management · Version 3.13</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1257,7 +1257,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.12 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.13 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5796,16 +5796,28 @@ function renderDailyTarget(){
   const month = date.slice(0, 7);
   const tillNow = r2(activeSales().filter(s => s.date.startsWith(month) && s.date <= date).reduce((a, s) => a + s.total, 0));
   const now = new Date().toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
-  const field = (label, value) => '<div><label style="font-size:12px;font-weight:700;color:#64748b">' + label + '</label><input readonly value="' + esc(value) + '" style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px;margin-top:5px;background:#fff"></div>';
-  box.innerHTML = branch() === 'Sheba Warehouse' ? '<div class="empty">Warehouse is not included in Daily Target vs Achievement. Select a showroom.</div>' : '<div style="background:#fff;border-radius:18px;padding:18px;box-shadow:0 14px 34px rgba(8,28,79,.18)">'
-    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' + field('Date', date) + field('Time', now) + field('Brandshop Name', branch()) + '</div>'
-    + '<table style="width:100%;border-collapse:collapse;margin-top:16px"><tr><th style="background:#f1f5f9;color:#64748b;padding:11px;text-align:left"></th><th style="background:#f1f5f9;color:#64748b;padding:11px;text-align:left">TARGET</th><th style="background:#f1f5f9;color:#64748b;padding:11px;text-align:left">ACHIEVEMENT</th></tr>'
-    + '<tr><td style="padding:11px;border-bottom:1px solid #e2e8f0"><b>Today\'s Target Qty</b></td><td style="padding:11px;border-bottom:1px solid #e2e8f0"><input id="dtQty" type="number" value="' + saved.qty + '" style="width:100%;padding:11px;border:1.5px solid #cbd5e1;border-radius:11px"></td><td style="padding:11px;border-bottom:1px solid #e2e8f0">' + todayQty + '<br><small style="color:#64748b">from sales</small></td></tr>'
-    + '<tr><td style="padding:11px;border-bottom:1px solid #e2e8f0"><b>Today Target Value</b></td><td style="padding:11px;border-bottom:1px solid #e2e8f0"><input id="dtValue" type="number" value="' + saved.value + '" style="width:100%;padding:11px;border:1.5px solid #cbd5e1;border-radius:11px"></td><td style="padding:11px;border-bottom:1px solid #e2e8f0">' + money(todayValue) + '<br><small style="color:#64748b">from sales</small></td></tr>'
-    + '<tr><td style="padding:11px;border-bottom:1px solid #e2e8f0"><b>Total Achievement</b></td><td colspan="2" style="padding:11px;border-bottom:1px solid #e2e8f0">' + money(todayValue) + '</td></tr>'
-    + '<tr><td style="padding:11px"><b>Till Now Achievement</b></td><td colspan="2" style="padding:11px">' + money(tillNow) + '</td></tr></table>'
-    + '<div style="padding-top:12px">' + todaySales.map((s, i) => '<p style="margin:6px 0">' + String(i + 1).padStart(2, '0') + '. ' + esc(s.name) + ' — ' + money(s.total) + '</p>').join('') + '</div>'
-    + '<button type="button" class="royal no-print" onclick="saveDailyTarget()">Save</button></div>';
+  const pct = (ach, tar) => tar ? Math.round(ach / tar * 100) : 0;
+  const colour = p => p >= 100 ? '#16a34a' : p >= 50 ? '#f59e0b' : '#dc2626';
+  const row = (label, target, ach, inputId) => {
+    const p = pct(ach, target);
+    return '<div style="padding:16px;border-bottom:1px solid #e2e8f0"><b>' + label + '</b><span style="float:right;color:' + colour(p) + ';font-weight:800">' + p + '%</span>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px"><div><small style="color:#64748b">TARGET</small><br>'
+      + (inputId ? '<input id="' + inputId + '" type="number" value="' + target + '" style="width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:18px;font-weight:800">' : '<b style="font-size:20px">' + target + '</b>')
+      + '</div><div><small style="color:#64748b">ACHIEVEMENT</small><br><b style="font-size:20px">' + ach + '</b></div></div>'
+      + '<div style="height:10px;background:#e2e8f0;border-radius:99px;margin-top:12px;overflow:hidden"><div style="height:100%;width:' + Math.min(100, p) + '%;background:' + colour(p) + '"></div></div></div>';
+  };
+  box.innerHTML = branch() === 'Sheba Warehouse'
+    ? '<div class="empty">Warehouse is not included in Daily Target vs Achievement. Select a showroom.</div>'
+    : '<div style="background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)">'
+    + '<div style="background:linear-gradient(135deg,#0f2a6b,#2563eb);color:#fff;padding:18px">Sheba Brand Shop Cafe<br><b style="font-size:20px">Today\'s Target vs Achievement</b></div>'
+    + '<div style="background:#eff6ff;padding:14px"><b>Brandshop:</b> ' + esc(branch()) + ' &nbsp; <b>Date:</b> ' + esc(date) + ' &nbsp; <b>Time:</b> ' + esc(now) + '</div>'
+    + row('Sales Qty', saved.qty, todayQty, 'dtQty')
+    + row('Sales Value', saved.value, todayValue, 'dtValue')
+    + row('Total Achievement', saved.value, todayValue, '')
+    + row('Till Now Achievement', saved.value, tillNow, '')
+    + '<div style="padding:16px">' + todaySales.map((s, i) => '<p style="margin:6px 0">' + String(i + 1).padStart(2, '0') + '. ' + esc(s.name) + ' — ' + money(s.total) + '</p>').join('')
+    + '<button type="button" class="royal no-print" onclick="saveDailyTarget()">Save</button></div>'
+    + '<p style="text-align:center;color:#64748b;font-size:12px;padding:10px">Design by Safayth Hossen Bulbul</p></div>';
   if(isAdmin()) loadTargetCompile(date);
   clearInterval(window._dtTimer);
   window._dtTimer = setInterval(() => { if(reportTab === 'target') renderDailyTarget(); }, 60000);
