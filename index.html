@@ -289,7 +289,7 @@ table tbody tr:hover{background:#eaf1ff}
 @keyframes popIn{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 /* login — screenshot-style card (v1.38): blue gradient header, Admin /
    Showroom Manager toggle, one User ID + password form */
-#authPanel{max-width:420px;margin:32px auto}
+#authPanel{max-width:360px;margin:32px auto}
 .login-card-new{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(15,23,42,.18)}
 .login-head{background:linear-gradient(135deg,#0b2a6b,#1d4ed8 55%,#2563eb);color:#fff;text-align:center;padding:28px 20px 22px}
 .login-logo{width:64px;height:64px;margin:0 auto 12px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.25)}
@@ -572,7 +572,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.20</p>
+  <p>Mobile Showroom Management · Version 3.21</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1257,7 +1257,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.20 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.21 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5814,7 +5814,7 @@ function renderDailyTarget(){
     + '<div style="margin-top:14px"><button type="button" class="royal no-print" onclick="saveDailyTarget()">Save</button></div></div>';
   box.innerHTML = branch() === 'Sheba Warehouse'
     ? '<div class="empty">Warehouse is not included in Daily Target vs Achievement. Select a showroom.</div>'
-    : form + '<div id="targetReportCard" style="max-width:420px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)">'
+    : form + '<div id="targetReportCard" style="max-width:360px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)">'
     + '<div style="background:linear-gradient(135deg,#0f2a6b,#2563eb);color:#fff;padding:18px">Sheba Brand Shop Cafe<br><b style="font-size:20px">Today\'s Target vs Achievement</b></div>'
     + '<div style="background:#eff6ff;padding:14px"><b>Brandshop:</b> ' + esc(branch()) + ' &nbsp; <b>Date:</b> ' + esc(date) + ' &nbsp; <b>Time:</b> ' + esc(now) + '</div>'
     + row('Sales Qty', saved.qty, todayQty, '')
