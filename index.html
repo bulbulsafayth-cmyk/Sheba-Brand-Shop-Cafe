@@ -573,7 +573,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.28</p>
+  <p>Mobile Showroom Management · Version 3.29</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -957,7 +957,7 @@ body{transition:background 3s ease}
         <select id="sellCategory"><option>Mobile</option><option>Accessory</option><option>Other</option></select>
        </div>
        <select id="sellBrand"><option value="">— Select brand —</option><option>Vivo</option><option>Oppo</option><option>Realme</option><option>Honor</option><option>Samsung</option><option>Nokia</option><option>Extra</option><option>HTC</option><option>ZTE</option></select>
-       <input id="sellName" placeholder="Product name / model">
+       <input id="sellName" list="sellModelList" placeholder="Product name / model"><datalist id="sellModelList"><option value="vivo Y05e"></option><option value="vivo Y05"></option><option value="vivo Y11d"></option><option value="vivo Y21d"></option><option value="vivo Y31d"></option><option value="vivo Y32"></option><option value="vivo Y500"></option><option value="VIVO V70 FE"></option><option value="VIVO V70"></option><option value="VIVO V80 Lite"></option><option value="VIVO V80"></option><option value="OPPO A6 C"></option><option value="OPPO A6 X"></option><option value="OPPO A6 k"></option><option value="OPPO A6"></option><option value="OPPO A6pro"></option><option value="OPPO A6s pro"></option><option value="OPPO Reno12 F 5G"></option><option value="OPPO Reno14 F"></option><option value="OPPO Reno14"></option><option value="OPPO Reno15 F"></option><option value="Samsung Tab A11 Wifi"></option><option value="Samsung Tab A11 LTE"></option><option value="Samsung A07"></option><option value="Samsung A08"></option><option value="Samsung M06"></option><option value="Samsung A17 5G"></option><option value="Samsung A18 5G"></option><option value="Samsung A27 5G"></option><option value="Samsung A36 5G"></option><option value="Samsung A37 5G"></option><option value="Samsung A56 5G"></option><option value="Samsung A57 5G"></option><option value="Samsung M14 LTE"></option><option value="Samsung S26"></option><option value="Samsung S26 Ultra"></option><option value="ZTE Blade A35e"></option><option value="ZTE Blade A37e"></option><option value="ZTE Blade A36"></option><option value="ZTE Nubia A57"></option><option value="ZTE Nubia V 80 Max"></option><option value="ZTE Nubia V 80 Design"></option><option value="ZTE Nubia V 80pro"></option><option value="ZTE Nubia NEO3 5G"></option><option value="ZTE Nubia Neo 5 GT"></option><option value="Nokia 105 DS 2026 New"></option><option value="Nokia 106 DS 2023 New"></option><option value="Nokia 108 DS 2025 New"></option><option value="Nokia 110 power 2026 New"></option><option value="Nokia 130 DS 2023"></option><option value="Nokia 130 DS 2026 New"></option><option value="Nokia 150 DS 2023 New"></option><option value="Nokia 225 New"></option><option value="Nokia 3210 New"></option><option value="XTRA X40"></option><option value="XTRA X30"></option><option value="XTRA X20"></option><option value="XTRA X10"></option><option value="XTRA X24"></option><option value="XTRA X1"></option><option value="HMD 101"></option><option value="HTC Wildfire E7 Life"></option><option value="Nokia C2"></option><option value="Nokia C22"></option><option value="Nokia C32"></option></datalist>
        <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="sellVariant"></select><input id="sellVariant" class="vc-other hidden" placeholder="Type varient — varient"></div>
        <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="sellColor"></select><input id="sellColor" class="vc-other hidden" placeholder="Type color — color"></div>
        <input id="sellQty" type="number" min="1" step="1" placeholder="Quantity" value="1">
@@ -1258,7 +1258,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.28 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.29 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
