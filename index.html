@@ -461,6 +461,13 @@ td{font-variant-numeric:tabular-nums}
 .vn-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 @media print{.vn-card,.vn-item{display:none!important}}
 .vn-msg{margin:10px 0;padding:11px 14px;border-radius:12px;font-weight:700}.vn-msg.ok{background:#dcfce7;color:#15803d;border:1px solid #86efac}.vn-msg.err{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5}
+/* Blocking Voice Notice (v3.73): manager must listen in full */
+.vn-block-track{height:10px;border-radius:999px;background:#dbeafe;overflow:hidden;margin:14px 0 6px}
+.vn-block-bar{height:100%;width:0%;background:#1d4ed8;border-radius:999px;transition:width .3s linear}
+.vn-block-play{width:100%;padding:13px;font-weight:800;font-size:16px}
+.vn-block-ok{width:100%;padding:13px;font-weight:800;font-size:16px;margin-top:10px}
+.vn-block-ok:disabled{opacity:.45;cursor:not-allowed}
+@media print{#vnBlockModal{display:none!important}}
 
 @keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* modals: overlay fades, the card springs in */
@@ -595,7 +602,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.72</p>
+  <p>Mobile Showroom Management · Version 3.73</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1178,6 +1185,27 @@ body{transition:background 3s ease}
  </div>
 </div>
 
+<!-- VOICE NOTICE BLOCKING MODAL (manager must listen in full) -->
+<div id="vnBlockModal" class="modal-overlay hidden" style="z-index:500">
+ <div class="modal" style="max-width:480px;text-align:center">
+  <h3 style="margin:0 0 6px">🎙 Voice Notice</h3>
+  <p class="small" style="margin:0 0 4px">Please listen to the full notice to continue.</p>
+  <p class="small" id="vnBlockCount" style="margin:0;font-weight:800;color:#dc2626"></p>
+  <div id="vnBlockTitle" style="font-weight:800;font-size:17px;color:#1d4ed8;margin-top:10px;overflow-wrap:anywhere"></div>
+  <p class="small hidden" id="vnBlockNote" style="margin:6px 0 0;overflow-wrap:anywhere"></p>
+  <div class="vn-block-track"><div class="vn-block-bar" id="vnBlockBar"></div></div>
+  <div class="small" id="vnBlockTime">0:00 / 0:00</div>
+  <p class="small" id="vnBlockErr" style="color:#b91c1c;font-weight:700;margin:8px 0 0"></p>
+  <audio id="vnBlockAudio" preload="auto"></audio>
+  <div style="margin-top:14px">
+   <button type="button" class="vn-block-play" id="vnBlockPlay">▶ Play notice</button>
+   <button type="button" class="vn-block-ok" id="vnBlockOk" disabled>OK — I Have Listened</button>
+   <button type="button" class="secondary sm" id="vnBlockLogout" style="margin-top:12px">Logout</button>
+  </div>
+  <p class="small" style="margin-top:12px">You cannot use anything else in the software until you listen to the full notice and press OK.</p>
+ </div>
+</div>
+
 <!-- SHOWROOM DELIVERY RECEIPT MODAL (blocking) -->
 <div id="receiptModal" class="modal-overlay hidden" style="z-index:300">
  <div class="modal" style="max-width:640px">
@@ -1291,7 +1319,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.72 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.73 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1507,6 +1535,7 @@ function showLoggedOut(message){
   lowStockAlertShown = false;
   if(typeof stopVoiceAutoRefresh === 'function') stopVoiceAutoRefresh();
   if(typeof clearVoiceBadge === 'function') clearVoiceBadge();
+  if(typeof hideVoiceBlock === 'function') hideVoiceBlock();
   if(message !== undefined) authStatus.textContent = message;
 }
 
@@ -1538,6 +1567,7 @@ async function setSessionUI(expectedRole){
   await loadBranchesFromSupabase();
   if(typeof startVoiceAutoRefresh === 'function') startVoiceAutoRefresh();
   if(typeof refreshVoiceBadge === 'function') refreshVoiceBadge();
+  if(typeof checkVoiceBlock === 'function') checkVoiceBlock();
 }
 
 let pendingDenyMessage = '';
@@ -6257,8 +6287,110 @@ function stopVoiceAutoRefresh(){if(_voiceTimer){clearInterval(_voiceTimer);_voic
 function startVoiceAutoRefresh(){
   stopVoiceAutoRefresh();
   if(!currentUser||isAdmin())return;
-  _voiceTimer=setInterval(()=>{if(currentUser&&!isAdmin())refreshVoiceBadge()},60000);
+  _voiceTimer=setInterval(()=>{if(currentUser&&!isAdmin()){refreshVoiceBadge();checkVoiceBlock()}},60000);
 }
+
+/* Blocking Voice Notice (v3.73): a manager with an unread notice
+   cannot use the app until each notice is played in full (no seek,
+   no speed-up) and OK — I Have Listened is pressed; multiple
+   notices come one by one, oldest first. Checked on login and on
+   the 60s refresh, so a notice sent while logged in also blocks.
+   Read is marked only on OK, so leaving (logout/close) before OK
+   keeps it unread and it blocks again next login. Admin is never
+   blocked. If the table/audio cannot load nothing playable exists,
+   so no block is shown and the rest of the app is unaffected. */
+let _vnBlockQueue=[],_vnBlockIdx=0,_vnBlockBusy=false,_vnBlockDone=false,_vnBlockMax=0;
+function vnBlockEl(id){return document.getElementById(id)}
+function vnBlockDur(s){s=Math.max(0,Math.round(Number(s)||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function hideVoiceBlock(){
+  const m=vnBlockEl('vnBlockModal');if(m)m.classList.add('hidden');
+  const a=vnBlockEl('vnBlockAudio');if(a&&a.getAttribute('src')){try{a.pause()}catch(e){}a.removeAttribute('src')}
+  _vnBlockQueue=[];_vnBlockIdx=0;_vnBlockDone=false;_vnBlockMax=0;
+}
+function vnBlockFinish(){
+  if(_vnBlockDone)return;
+  _vnBlockDone=true;
+  const ok=vnBlockEl('vnBlockOk');if(ok)ok.disabled=false;
+  const bar=vnBlockEl('vnBlockBar');if(bar)bar.style.width='100%';
+  const p=vnBlockEl('vnBlockPlay');if(p)p.textContent='▶ Play again';
+}
+async function checkVoiceBlock(){
+  if(!currentUser||isAdmin()||!sb||_vnBlockBusy)return;
+  const m=vnBlockEl('vnBlockModal');
+  if(m&&!m.classList.contains('hidden'))return;
+  _vnBlockBusy=true;
+  try{
+    const rows=await fetchAll(()=>sb.from('cafe_voice_notices').select('*').order('created_at',{ascending:true}).order('id'));
+    const read=vnReadSet();
+    const queue=rows.filter(n=>vnForMe(n)&&!read.has(String(n.id)));
+    if(queue.length&&currentUser&&!isAdmin()){
+      _vnBlockQueue=queue;_vnBlockIdx=0;
+      await showVoiceBlockItem();
+    }
+  }catch(e){/* setup not done / offline: never lock the manager out */}
+  _vnBlockBusy=false;
+}
+async function showVoiceBlockItem(){
+  const m=vnBlockEl('vnBlockModal');if(!m)return;
+  const read=vnReadSet();
+  while(_vnBlockIdx<_vnBlockQueue.length&&read.has(String(_vnBlockQueue[_vnBlockIdx].id)))_vnBlockIdx++;
+  if(_vnBlockIdx>=_vnBlockQueue.length){hideVoiceBlock();refreshVoiceBadge();return}
+  const n=_vnBlockQueue[_vnBlockIdx];
+  _vnBlockDone=false;_vnBlockMax=0;
+  vnBlockEl('vnBlockCount').textContent=_vnBlockQueue.length>1?('Notice '+(_vnBlockIdx+1)+' of '+_vnBlockQueue.length):'';
+  vnBlockEl('vnBlockTitle').textContent=n.title||'Voice Notice';
+  const note=vnBlockEl('vnBlockNote');note.textContent=n.note||'';note.classList.toggle('hidden',!n.note);
+  vnBlockEl('vnBlockTime').textContent='0:00 / '+vnBlockDur(n.duration_sec);
+  vnBlockEl('vnBlockBar').style.width='0%';
+  vnBlockEl('vnBlockErr').textContent='';
+  vnBlockEl('vnBlockOk').disabled=true;
+  const play=vnBlockEl('vnBlockPlay');play.disabled=true;play.textContent='Loading…';
+  m.classList.remove('hidden');
+  let url='';
+  try{const r=await sb.storage.from('cafe-voice-notices').createSignedUrl(n.audio_path,3600);
+    if(r&&r.data&&r.data.signedUrl)url=r.data.signedUrl}catch(e){}
+  if(!currentUser||isAdmin()){hideVoiceBlock();return}
+  const a=vnBlockEl('vnBlockAudio');
+  if(!url){
+    play.disabled=false;play.textContent='▶ Play notice';
+    vnBlockEl('vnBlockErr').textContent='Audio could not be loaded. Check internet and tap Play notice to try again.';
+    play.onclick=()=>showVoiceBlockItem();
+    return;
+  }
+  if(a.getAttribute('src')){try{a.pause()}catch(e){}}
+  a.src=url;a.playbackRate=1;
+  play.disabled=false;play.textContent='▶ Play notice';
+  play.onclick=()=>{
+    if(a.paused)a.play().catch(()=>{vnBlockEl('vnBlockErr').textContent='Could not play. Tap Play notice again.'});
+    else a.pause();
+  };
+  vnBlockEl('vnBlockOk').onclick=()=>{
+    if(!_vnBlockDone)return;
+    vnMarkRead(n.id);
+    _vnBlockIdx++;
+    refreshVoiceBadge();
+    showVoiceBlockItem();
+  };
+}
+(function(){
+  const a=vnBlockEl('vnBlockAudio');if(!a)return;
+  a.addEventListener('play',()=>{const p=vnBlockEl('vnBlockPlay');if(p)p.textContent='⏸ Pause'});
+  a.addEventListener('pause',()=>{const p=vnBlockEl('vnBlockPlay');if(p)p.textContent=_vnBlockDone?'▶ Play again':'▶ Play notice'});
+  a.addEventListener('timeupdate',()=>{
+    if(a.currentTime>_vnBlockMax)_vnBlockMax=a.currentTime;
+    const n=_vnBlockQueue[_vnBlockIdx];
+    const total=(isFinite(a.duration)&&a.duration>0)?a.duration:(Number(n&&n.duration_sec)||0);
+    const bar=vnBlockEl('vnBlockBar');if(bar&&total>0)bar.style.width=Math.min(100,(a.currentTime/total)*100)+'%';
+    const t=vnBlockEl('vnBlockTime');if(t)t.textContent=vnBlockDur(a.currentTime)+' / '+vnBlockDur(total);
+    if(isFinite(a.duration)&&a.duration>0&&a.currentTime>=a.duration-0.25)vnBlockFinish();
+  });
+  a.addEventListener('seeking',()=>{if(a.currentTime>_vnBlockMax+1.5){try{a.currentTime=_vnBlockMax}catch(e){}}});
+  a.addEventListener('ratechange',()=>{if(a.playbackRate!==1)a.playbackRate=1});
+  a.addEventListener('ended',vnBlockFinish);
+  a.addEventListener('error',()=>{const e=vnBlockEl('vnBlockErr');if(e&&!_vnBlockDone)e.textContent='Audio could not be loaded. Check internet and tap Play notice to try again.'});
+  const lo=vnBlockEl('vnBlockLogout');
+  if(lo)lo.onclick=async()=>{hideVoiceBlock();try{await sb.auth.signOut()}catch(e){}};
+})();
 
 
 /* ---------- Voice Notice (v3.72) ----------
@@ -6366,14 +6498,14 @@ async function loadVoiceNotice(){
     });
     document.querySelectorAll('audio[data-vnaudio]').forEach(a=>{
       const btn=document.querySelector(`[data-vnplay="${CSS.escape(a.dataset.vnaudio)}"]`);
-      a.addEventListener('play',()=>{
-        if(btn)btn.textContent='⏸';
+      a.addEventListener('play',()=>{if(btn)btn.textContent='⏸'});
+      a.addEventListener('pause',()=>{if(btn)btn.textContent='▶'});
+      a.addEventListener('ended',()=>{
+        if(btn)btn.textContent='▶';
         if(!admin){vnMarkRead(a.dataset.vnaudio);
           const item=a.closest('.vn-item'),tag=item&&item.querySelector('.vn-new');if(tag)tag.remove();
           refreshVoiceBadge();}
       });
-      a.addEventListener('pause',()=>{if(btn)btn.textContent='▶'});
-      a.addEventListener('ended',()=>{if(btn)btn.textContent='▶'});
     });
     document.querySelectorAll('[data-vndel]').forEach(b=>b.onclick=()=>deleteNotice(b.dataset.vndel));
   }
