@@ -602,7 +602,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.74</p>
+  <p>Mobile Showroom Management · Version 3.75</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1319,7 +1319,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.74 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.75 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4486,7 +4486,7 @@ function sellBulkRowHtml(){
   return `<tr class="sell-bulk-row">
     <td><select class="sb-name"><option value="">— Select model —</option></select></td>
     <td><select class="sb-variant">${variants.map(v => `<option>${v}</option>`).join('')}</select></td>
-    <td><input class="sb-color" placeholder="Color"></td>
+    <td><select class="sb-color" onchange="this.nextElementSibling.style.display=this.value==='Other'?'block':'none'"><option value="">— Colour —</option>${['Black', 'Space Black', 'Swan Black', 'Velvet Black', 'Midnight Black', 'Voyage Black', 'White', 'Pearl White', 'Ice White', 'Moonlight White', 'Blue', 'Light Blue', 'Sapphire Blue', 'Stellar Blue', 'Haze Blue', 'Midnight Blue', 'Kingfisher Blue', 'Deepblue Tides', 'Green', 'Peacock Green', 'Light Violet', 'Lavender', 'Purple', 'Parrot Purple', 'Stardust Purple', 'Silver', 'Stellar Silver', 'Grey', 'Velvet Grey', 'Gold', 'Aurora Gold', 'Aurellia Gold', 'Golden Coast', 'Sunrise Gold', 'Pink', 'Coral Pink', 'Sakura Pink', 'Red', 'Rosewood Red', 'Brown', 'Cappuccino Brown', 'Reddish Brown', 'Titanium', 'Lunar Titanium', 'Platinum', 'Summit Platinum', 'Cyan', 'Sky Cyan', 'Ocean Cyan', 'Olive', 'Other'].map(c => `<option>${c}</option>`).join('')}</select><input class="sb-color-other" placeholder="Type colour" style="display:none;margin-top:4px"></td>
     <td><input class="sb-imei" placeholder="IMEI"></td>
     <td><input class="sb-purchase" type="number" min="0" step="0.01" placeholder="Purchase ৳"></td>
     <td><input class="sb-sale" type="number" min="0" step="0.01" placeholder="Sale ৳"></td>
@@ -4512,7 +4512,7 @@ window.addAllSellBulk = () => {
     document.getElementById('sellName').value = name;
     document.getElementById('sellBrand').value = brand;
     setVcValue('sellVariant', r.querySelector('.sb-variant').value);
-    setVcValue('sellColor', r.querySelector('.sb-color').value.trim());
+    const sbCol = r.querySelector('.sb-color').value; setVcValue('sellColor', sbCol === 'Other' ? r.querySelector('.sb-color-other').value.trim() : sbCol);
     document.getElementById('sellImei').value = r.querySelector('.sb-imei').value.trim();
     document.getElementById('sellPurchasePrice').value = r.querySelector('.sb-purchase').value;
     document.getElementById('sellPrice').value = r.querySelector('.sb-sale').value;
