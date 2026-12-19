@@ -440,6 +440,28 @@ td{font-variant-numeric:tabular-nums}
 :root{--ease-spring:cubic-bezier(.34,1.56,.64,1);--ease-smooth:cubic-bezier(.22,1,.36,1)}
 /* tab sections fade + rise when opened (like a macOS window appearing) */
 .tabcontent{animation:tabIn .28s var(--ease-smooth)}
+/* Voice Notice (v3.72) */
+.vn-badge{float:right;background:#dc2626;color:#fff;border-radius:999px;min-width:24px;height:24px;line-height:24px;text-align:center;padding:0 7px;margin-left:8px;font-size:12.5px;font-weight:800;box-sizing:border-box}
+
+.vn-card{border:1px solid #dbeafe;border-radius:14px;padding:16px;margin:14px 0;background:#fff}
+.vn-rec{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.vn-recbtn{width:84px;height:84px;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;font-size:15px;flex:0 0 auto;box-shadow:0 4px 14px #dc262655}
+.vn-recbtn.recording{animation:vnPulse 1.1s infinite}
+@keyframes vnPulse{0%{box-shadow:0 0 0 0 #dc262666}70%{box-shadow:0 0 0 16px #dc262600}100%{box-shadow:0 0 0 0 #dc262600}}
+.vn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.vn-grid{grid-template-columns:1fr}}
+.vn-item{display:flex;gap:14px;align-items:flex-start;border:1px solid #bfdbfe;background:#eff6ff;border-radius:14px;padding:14px;margin:10px 0}
+.vn-play{width:56px;height:56px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:20px;flex:0 0 auto}
+.vn-item .vn-t{font-weight:800;font-size:16px;color:#1d4ed8;overflow-wrap:anywhere}
+.vn-item .vn-s{font-size:13px;color:#475569;margin-top:2px}
+.vn-item .vn-note{font-size:13.5px;margin-top:6px;overflow-wrap:anywhere}
+.vn-item audio{width:100%;margin-top:10px;height:36px}
+.vn-new{background:#dc2626;color:#fff;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;margin-left:8px;vertical-align:2px}
+.vn-main{flex:1 1 auto;min-width:0}
+.vn-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+@media print{.vn-card,.vn-item{display:none!important}}
+.vn-msg{margin:10px 0;padding:11px 14px;border-radius:12px;font-weight:700}.vn-msg.ok{background:#dcfce7;color:#15803d;border:1px solid #86efac}.vn-msg.err{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5}
+
 @keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* modals: overlay fades, the card springs in */
 .modal-overlay{animation:overlayIn .2s ease-out}
@@ -573,7 +595,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.71</p>
+  <p>Mobile Showroom Management · Version 3.72</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -624,6 +646,7 @@ body{transition:background 3s ease}
    <button data-tab="transfers" class="adminOnly"><span class="ico">🔁</span>Transfer</button>
    <button data-tab="transferreq" class="managerOnly"><span class="ico">📨</span>Transfer Request</button>
    <button data-tab="reports"><span class="ico">📊</span>Report</button>
+   <button data-tab="voice"><span class="ico">🎙</span>Voice Notice <span id="voiceNavBadge" class="vn-badge hidden"></span></button>
   </nav>
   <div style="margin-top:26px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px">
    <label for="branch" style="color:#0f2a6b;font-weight:800;display:block;margin-bottom:8px">Showroom</label>
@@ -1082,6 +1105,16 @@ body{transition:background 3s ease}
 </main>
 
 <!-- EDIT PRODUCT MODAL -->
+ <!-- VOICE NOTICE -->
+ <section id="voice" class="tabcontent hidden">
+  <div class="panel">
+   <h2>Voice Notice</h2>
+   <p class="small" id="vnSub">Voice notices from Admin - tap play to listen</p>
+   <div id="vnMsg"></div>
+   <div id="vnOut"><p class="small">Loading…</p></div>
+  </div>
+ </section>
+
 <div id="editModal" class="modal-overlay hidden">
  <div class="modal">
   <h3>Edit product</h3>
@@ -1258,7 +1291,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.71 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.72 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1472,6 +1505,8 @@ function showLoggedOut(message){
   document.getElementById('receiptModal').classList.add('hidden');
   document.getElementById('lowStockAlertModal').classList.add('hidden');
   lowStockAlertShown = false;
+  if(typeof stopVoiceAutoRefresh === 'function') stopVoiceAutoRefresh();
+  if(typeof clearVoiceBadge === 'function') clearVoiceBadge();
   if(message !== undefined) authStatus.textContent = message;
 }
 
@@ -1501,6 +1536,8 @@ async function setSessionUI(expectedRole){
   document.querySelectorAll('.managerOnly').forEach(el => el.classList.toggle('hidden', isAdmin()));
   document.getElementById('connectionStatus').textContent = '✅ Logged in';
   await loadBranchesFromSupabase();
+  if(typeof startVoiceAutoRefresh === 'function') startVoiceAutoRefresh();
+  if(typeof refreshVoiceBadge === 'function') refreshVoiceBadge();
 }
 
 let pendingDenyMessage = '';
@@ -6183,6 +6220,251 @@ document.getElementById('printBtn').addEventListener('click', () => {
   document.body.classList.add('print-report');
   window.print();
 });
+
+// ========== VOICE NOTICE (v3.72) ==========
+/* Voice Notice unread badge (managers only). A notice is for this
+   showroom when recipient_branch_id is empty (All Showrooms) or
+   their own branch. Read state is kept per showroom in localStorage;
+   playing a notice marks it read (NEW clears). Refreshed on login
+   and every 60 seconds while a manager stays logged in. If
+   cafe_voice_notices is not set up yet the badge simply stays
+   hidden and the rest of the app is unaffected. */
+let _voiceUnread=null,_voiceTimer=null,_voiceBusy=false;
+const vnReadKey=()=>'cafeVnRead_'+(currentUser?(currentUser.branch_id||currentUser.id):'');
+function vnReadSet(){try{return new Set(JSON.parse(localStorage.getItem(vnReadKey())||'[]').map(String))}catch(e){return new Set()}}
+function vnMarkRead(id){try{const st=vnReadSet();st.add(String(id));localStorage.setItem(vnReadKey(),JSON.stringify([...st].slice(-500)))}catch(e){}}
+function vnForMe(n){return !n.recipient_branch_id||(currentUser&&String(n.recipient_branch_id)===String(currentUser.branch_id))}
+function paintVoiceBadge(){
+  const b=document.getElementById('voiceNavBadge');if(!b)return;
+  const n=(currentUser&&!isAdmin()&&typeof _voiceUnread==='number')?_voiceUnread:0;
+  b.textContent=n?String(n):'';b.classList.toggle('hidden',!n);
+}
+function clearVoiceBadge(){_voiceUnread=null;paintVoiceBadge()}
+async function refreshVoiceBadge(){
+  if(!currentUser||isAdmin()||!sb){clearVoiceBadge();return null}
+  if(_voiceBusy)return _voiceUnread;
+  _voiceBusy=true;
+  try{
+    const rows=await fetchAll(()=>sb.from('cafe_voice_notices').select('id,recipient_branch_id').order('created_at',{ascending:false}).order('id'));
+    const read=vnReadSet();
+    _voiceUnread=rows.filter(n=>vnForMe(n)&&!read.has(String(n.id))).length;
+  }catch(e){_voiceUnread=null}
+  _voiceBusy=false;
+  paintVoiceBadge();
+  return _voiceUnread;
+}
+function stopVoiceAutoRefresh(){if(_voiceTimer){clearInterval(_voiceTimer);_voiceTimer=null}}
+function startVoiceAutoRefresh(){
+  stopVoiceAutoRefresh();
+  if(!currentUser||isAdmin())return;
+  _voiceTimer=setInterval(()=>{if(currentUser&&!isAdmin())refreshVoiceBadge()},60000);
+}
+
+
+/* ---------- Voice Notice (v3.72) ----------
+   Admin records a voice notice in the browser and sends it to All
+   Showrooms or one showroom; managers play it from their account
+   (newest first, unread badge on the menu, NEW clears after
+   listening, old notices stay in the list). Audio lives in the
+   private Supabase Storage bucket 'cafe-voice-notices' and is
+   played through short-lived signed URLs; table cafe_voice_notices
+   holds title/note/recipient/path. Both are created by
+   supabase-voice-notice-v372.sql (Afia runs it once in the Cafe
+   Supabase project); until then this page shows a setup notice and
+   nothing else in the app is affected. Recording cap: 3 minutes. */
+async function loadVoiceNotice(){
+  const admin=isAdmin();
+  if(!currentUser)return;
+  const sub=document.getElementById('vnSub');
+  if(sub)sub.textContent=admin?'Record a voice notice and send it to showrooms':'Voice notices from Admin - tap play to listen';
+  const MAX_SEC=180,MAX_BYTES=10*1024*1024;
+  let notices=[],setupNeeded=false,loadErr='';
+  const showrooms=branchRows.filter(b=>b.name!=='Sheba Warehouse'&&b.name!=='Infinix Brand Shop Ctg');
+  const $=id=>document.getElementById(id);
+  const msg=(el,text,ok)=>{const m=document.getElementById('vnMsg');if(m)m.innerHTML=text?`<div class="vn-msg ${ok?'ok':'err'}">${esc(text)}</div>`:''};
+  let rec=null,recChunks=[],recStream=null,recBlob=null,recMime='',recDur=0,recStart=0,recTick=null,previewUrl='';
+  const out0=$('vnOut');if(out0)out0.innerHTML='<p class="small">Loading…</p>';
+  const isSetupErr=e=>/cafe_voice_notices|cafe-voice-notices|relation|schema cache|does not exist|PGRST205|bucket/i.test(String(e&&e.message||e||''));
+  const durFmt=s=>{s=Math.max(0,Math.round(Number(s)||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  const dateFmt=iso=>{const d=new Date(iso);if(isNaN(d))return '';return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()};
+  async function load(){
+    setupNeeded=false;loadErr='';
+    try{
+      const rows=await fetchAll(()=>sb.from('cafe_voice_notices').select('*').order('created_at',{ascending:false}).order('id'));
+      notices=admin?rows:rows.filter(vnForMe);
+    }catch(e){notices=[];if(isSetupErr(e))setupNeeded=true;else loadErr=e.message||String(e)}
+    /* signed play URLs (private bucket); a failed one just leaves that item unplayable */
+    await Promise.all(notices.map(async n=>{
+      n._url='';
+      try{const r=await sb.storage.from('cafe-voice-notices').createSignedUrl(n.audio_path,3600);
+        if(r&&r.data&&r.data.signedUrl)n._url=r.data.signedUrl}catch(e){}
+    }));
+  }
+  function stopTracks(){if(recStream){recStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});recStream=null}}
+  function clearRecording(){
+    recBlob=null;recDur=0;recChunks=[];
+    if(previewUrl){try{URL.revokeObjectURL(previewUrl)}catch(e){}previewUrl=''}
+    const pv=$('vnPreview');if(pv){pv.removeAttribute('src');pv.classList.add('hidden')}
+    const sd=$('vnSend');if(sd)sd.disabled=true;
+    const del=$('vnDelRec');if(del)del.classList.add('hidden');
+    const st=$('vnRecStatus');if(st)st.textContent='Tap the red button and speak. Maximum 3 minutes.';
+  }
+  function render(){
+    const out=$('vnOut');if(!out)return;
+    const read=admin?new Set():vnReadSet();
+    let h='';
+    if(setupNeeded)h+=`<div class="vn-msg err">Voice Notice setup needed: run supabase-voice-notice-v372.sql once in Supabase (SQL Editor), then reload this page. Until then notices cannot be sent or played.</div>`;
+    else if(loadErr)h+=`<div class="vn-msg err">${esc(loadErr)}</div>`;
+    if(admin){
+      h+=`<div class="vn-card"><h3 style="margin:0 0 12px">Record and send</h3>
+      <div class="vn-grid">
+        <div><label>Title (optional)</label><input id="vnTitle" placeholder="e.g. Tomorrow's delivery notice" style="width:100%;box-sizing:border-box"></div>
+        <div><label>Send to</label><select id="vnTo" style="width:100%;box-sizing:border-box"><option value="">All Showrooms</option>${showrooms.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select></div>
+      </div>
+      <label>Text note (optional)</label><input id="vnNote" placeholder="Short note shown with the voice notice" style="width:100%;box-sizing:border-box">
+      <div class="vn-rec" style="margin-top:16px">
+        <button type="button" class="vn-recbtn" id="vnRecBtn">● REC</button>
+        <div><div style="font-weight:800" id="vnRecStatus">Tap the red button and speak. Maximum 3 minutes.</div>
+        <div class="small" style="margin-top:3px">Your browser will ask for microphone permission the first time.</div></div>
+      </div>
+      <audio id="vnPreview" controls class="hidden" style="width:100%;margin-top:14px"></audio>
+      <div class="vn-actions">
+        <button type="button" id="vnSend" disabled>Send Notice</button>
+        <button type="button" class="secondary hidden" id="vnDelRec">Delete recording</button>
+      </div></div>`;
+    }
+    h+=`<div class="vn-card"><h3 style="margin:0 0 6px">${admin?'Sent notices':'Notices for you'}</h3>`;
+    if(!notices.length)h+=`<p class="small">${setupNeeded?'':'No voice notice yet.'}</p>`;
+    h+=notices.map(n=>{
+      const unread=!admin&&!read.has(String(n.id));
+      const who=n.recipient_branch_id?(admin?esc(n.recipient_name||'One showroom'):'For you only'):'All Showrooms';
+      return `<div class="vn-item" data-vn="${esc(n.id)}">
+        <button type="button" class="vn-play" data-vnplay="${esc(n.id)}" title="Play / Pause">▶</button>
+        <div class="vn-main">
+          <div class="vn-t">${esc(n.title||'Voice Notice')}${unread?'<span class="vn-new">NEW</span>':''}</div>
+          <div class="vn-s">${esc(dateFmt(n.created_at))} &nbsp;•&nbsp; ${durFmt(n.duration_sec)} min &nbsp;•&nbsp; ${who}</div>
+          ${n.note?`<div class="vn-note">${esc(n.note)}</div>`:''}
+          ${n._url?`<audio controls preload="none" data-vnaudio="${esc(n.id)}" src="${esc(n._url)}"></audio>`:'<div class="vn-s">Audio could not be loaded. Please reload the page.</div>'}
+        </div>
+        ${admin?`<button type="button" class="danger" data-vndel="${esc(n.id)}">Delete</button>`:''}
+      </div>`;
+    }).join('');
+    h+=`</div>`;
+    out.innerHTML=h;
+    wire();
+  }
+  function wire(){
+    const recBtn=$('vnRecBtn');
+    if(recBtn)recBtn.onclick=()=>{if(rec&&rec.state==='recording')stopRec();else startRec()};
+    const del=$('vnDelRec');if(del)del.onclick=()=>{clearRecording();msg($('vnMsg'),'Recording deleted. Record again when ready.','success')};
+    const send=$('vnSend');if(send)send.onclick=sendNotice;
+    document.querySelectorAll('[data-vnplay]').forEach(b=>b.onclick=()=>{
+      const a=document.querySelector(`audio[data-vnaudio="${CSS.escape(b.dataset.vnplay)}"]`);
+      if(!a)return;
+      if(a.paused){document.querySelectorAll('audio[data-vnaudio]').forEach(x=>{if(x!==a)x.pause()});a.play().catch(()=>{})}
+      else a.pause();
+    });
+    document.querySelectorAll('audio[data-vnaudio]').forEach(a=>{
+      const btn=document.querySelector(`[data-vnplay="${CSS.escape(a.dataset.vnaudio)}"]`);
+      a.addEventListener('play',()=>{
+        if(btn)btn.textContent='⏸';
+        if(!admin){vnMarkRead(a.dataset.vnaudio);
+          const item=a.closest('.vn-item'),tag=item&&item.querySelector('.vn-new');if(tag)tag.remove();
+          refreshVoiceBadge();}
+      });
+      a.addEventListener('pause',()=>{if(btn)btn.textContent='▶'});
+      a.addEventListener('ended',()=>{if(btn)btn.textContent='▶'});
+    });
+    document.querySelectorAll('[data-vndel]').forEach(b=>b.onclick=()=>deleteNotice(b.dataset.vndel));
+  }
+  async function startRec(){
+    if(setupNeeded)return msg($('vnMsg'),'Voice Notice setup is not done yet. Run supabase-voice-notice-v372.sql in Supabase first.');
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined')
+      return msg($('vnMsg'),'Voice recording is not supported in this browser. Please use Chrome on Android or PC.');
+    clearRecording();
+    try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+    catch(e){return msg($('vnMsg'),'Microphone permission was not given. Allow the microphone and try again.')}
+    const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg'];
+    recMime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
+    try{rec=new MediaRecorder(recStream,recMime?{mimeType:recMime}:undefined)}
+    catch(e){stopTracks();return msg($('vnMsg'),'Voice recording could not start in this browser. Please use Chrome on Android or PC.')}
+    recMime=rec.mimeType||recMime||'audio/webm';
+    recChunks=[];recDur=0;
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+    rec.onstop=()=>{
+      stopTracks();
+      if(recTick){clearInterval(recTick);recTick=null}
+      recBlob=new Blob(recChunks,{type:recMime});
+      const btn=$('vnRecBtn');if(btn){btn.classList.remove('recording');btn.textContent='● REC'}
+      const st=$('vnRecStatus');
+      if(!recBlob.size){recBlob=null;if(st)st.textContent='Nothing was recorded. Tap REC and speak again.';return}
+      previewUrl=URL.createObjectURL(recBlob);
+      const pv=$('vnPreview');if(pv){pv.src=previewUrl;pv.classList.remove('hidden')}
+      const sd=$('vnSend');if(sd)sd.disabled=false;
+      const del=$('vnDelRec');if(del)del.classList.remove('hidden');
+      if(st)st.textContent='Recorded '+durFmt(recDur)+' min. Listen above, then Send Notice - or record again.';
+    };
+    rec.start();
+    recStart=Date.now();
+    const btn=$('vnRecBtn');if(btn){btn.classList.add('recording');btn.textContent='■ STOP'}
+    const st=$('vnRecStatus');if(st)st.textContent='Recording… 0:00 (tap STOP when done, maximum 3:00)';
+    recTick=setInterval(()=>{
+      const b2=$('vnRecBtn');
+      if(!b2||!document.body.contains(b2)){stopRec();return}
+      recDur=Math.round((Date.now()-recStart)/1000);
+      const st2=$('vnRecStatus');if(st2)st2.textContent='Recording… '+durFmt(recDur)+' (tap STOP when done, maximum 3:00)';
+      if(recDur>=MAX_SEC)stopRec();
+    },500);
+  }
+  function stopRec(){if(rec&&rec.state==='recording'){recDur=Math.min(MAX_SEC,Math.round((Date.now()-recStart)/1000));try{rec.stop()}catch(e){stopTracks()}}}
+  async function sendNotice(){
+    if(!admin)return;
+    if(!recBlob)return msg($('vnMsg'),'Record your voice first, then send.');
+    if(recBlob.size>MAX_BYTES)return msg($('vnMsg'),'Recording is too large. Please keep it within 3 minutes.');
+    const send=$('vnSend');if(send)send.disabled=true;
+    const baseMime=(recMime||'audio/webm').split(';')[0];
+    const ext=/mp4|m4a/.test(baseMime)?'m4a':/ogg/.test(baseMime)?'ogg':'webm';
+    const path='notice-'+Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+ext;
+    try{
+      const up=await sb.storage.from('cafe-voice-notices').upload(path,recBlob,{contentType:baseMime,upsert:false});
+      if(up&&up.error)throw up.error;
+      const toId=$('vnTo')?$('vnTo').value:'';
+      const toBranch=showrooms.find(b=>String(b.id)===String(toId));
+      const row={title:($('vnTitle')?$('vnTitle').value.trim():'')||'Voice Notice',
+        note:$('vnNote')?$('vnNote').value.trim():'',
+        audio_path:path,mime_type:baseMime,duration_sec:recDur,
+        recipient_branch_id:toId||null,recipient_name:toBranch?toBranch.name:''};
+      const ins=await sb.from('cafe_voice_notices').insert(row);
+      if(ins&&ins.error){try{await sb.storage.from('cafe-voice-notices').remove([path])}catch(e){}throw ins.error}
+      clearRecording();
+      if($('vnTitle'))$('vnTitle').value='';
+      if($('vnNote'))$('vnNote').value='';
+      await load();render();
+      msg($('vnMsg'),'Voice notice sent to '+(toBranch?toBranch.name:'All Showrooms')+'.','success');
+    }catch(e){
+      if(send)send.disabled=false;
+      msg($('vnMsg'),isSetupErr(e)?'Voice Notice setup is not done yet. Run supabase-voice-notice-v372.sql in Supabase, then try again.':'Could not send the notice: '+(e.message||e));
+    }
+  }
+  async function deleteNotice(id){
+    if(!admin)return;
+    const n=notices.find(x=>String(x.id)===String(id));if(!n)return;
+    if(!confirm('Delete this voice notice? Managers will not be able to play it.'))return;
+    try{
+      const r=await sb.from('cafe_voice_notices').delete().eq('id',id);
+      if(r&&r.error)throw r.error;
+      try{await sb.storage.from('cafe-voice-notices').remove([n.audio_path])}catch(e){}
+      await load();render();
+      msg($('vnMsg'),'Voice notice deleted.','success');
+    }catch(e){msg($('vnMsg'),'Could not delete: '+(e.message||e))}
+  }
+  await load();
+  render();
+  if(!admin)refreshVoiceBadge();
+}
+
+
+document.querySelector('[data-tab="voice"]')?.addEventListener('click', () => loadVoiceNotice());
 
 // ========== TABS ==========
 // Show the notice bar only when there is a warning/error to report
