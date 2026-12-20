@@ -628,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.87</p>
+  <p>Mobile Showroom Management · Version 3.88</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1033,6 +1033,12 @@ body{transition:background 3s ease}
       <button type="button" class="success" id="sellAddBtn" style="display:none">+ Add to list</button>
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0">
       <label class="lbl">Manual bulk entry — many products at once</label>
+      <div style="margin-bottom:10px">
+        <label class="lbl" for="bulkImeiText">Bulk IMEI — same model, many phones</label>
+        <textarea id="bulkImeiText" rows="4" placeholder="Paste IMEIs here — one per line, or separated by comma / space" style="width:100%;box-sizing:border-box"></textarea>
+        <p class="small" style="margin:4px 0">First fill model, varient, colour and prices in a row below, then paste the IMEIs — one row will be created for each IMEI with the same details.</p>
+        <button type="button" class="secondary" onclick="addBulkImeis()">Create rows from IMEIs</button>
+      </div>
       <div id="sellBulkBox"></div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button type="button" class="secondary" onclick="addSellBulkRow()">+ Add row</button>
@@ -1367,7 +1373,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.87 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.88 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4743,6 +4749,52 @@ function renderSellBulk(rows){
 window.addSellBulkRow = () => {
   const tb = document.querySelector('#sellBulkBox tbody');
   if(tb) tb.insertAdjacentHTML('beforeend', sellBulkRowHtml());
+};
+// Bulk IMEI (Afia, 2026-12-20): paste many IMEIs at once for the same
+// model — one bulk row is created per IMEI, copying model / varient /
+// colour / prices from the first filled row. Invalid (not 15 digits) and
+// duplicate IMEIs are skipped with an English warning.
+window.addBulkImeis = () => {
+  const ta = document.getElementById('bulkImeiText');
+  const raw = (ta.value || '').split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+  if(!raw.length){ alert('Paste the IMEIs first — one per line, or separated by comma / space.'); ta.focus(); return; }
+  const rows = [...document.querySelectorAll('.sell-bulk-row')];
+  const template = rows.find(r => r.querySelector('.sb-name').value.trim());
+  if(!template){ alert('Select the model in a row below first, then paste the IMEIs.'); return; }
+  const existing = new Set([
+    ...rows.map(r => r.querySelector('.sb-imei').value.trim()).filter(Boolean),
+    ...sellLines.map(l => l.imei).filter(Boolean)
+  ]);
+  const seen = new Set(), valid = [], invalid = [], duplicate = [];
+  for(const imei of raw){
+    if(!/^\d{15}$/.test(imei)){ invalid.push(imei); continue; }
+    if(seen.has(imei) || existing.has(imei)){ duplicate.push(imei); continue; }
+    seen.add(imei); valid.push(imei);
+  }
+  const warnings = [];
+  if(invalid.length) warnings.push(invalid.length + ' invalid IMEI skipped (must be 15 digits): ' + invalid.slice(0, 5).join(', ') + (invalid.length > 5 ? '…' : ''));
+  if(duplicate.length) warnings.push(duplicate.length + ' duplicate IMEI skipped: ' + duplicate.slice(0, 5).join(', ') + (duplicate.length > 5 ? '…' : ''));
+  if(!valid.length){ alert('No row created.\n' + warnings.join('\n')); return; }
+  const tb = document.querySelector('#sellBulkBox tbody');
+  const fields = ['.sb-name', '.sb-acc-type', '.sb-variant', '.sb-variant-other', '.sb-color', '.sb-color-other', '.sb-purchase', '.sb-sale'];
+  let first = true;
+  for(const imei of valid){
+    let row;
+    if(first && !template.querySelector('.sb-imei').value.trim()){ row = template; }
+    else {
+      row = template.cloneNode(true);
+      fields.forEach(sel => { row.querySelector(sel).value = template.querySelector(sel).value; });
+      row.querySelector('.sb-acc-type').style.display = template.querySelector('.sb-acc-type').style.display;
+      row.querySelector('.sb-variant-other').style.display = template.querySelector('.sb-variant-other').style.display;
+      row.querySelector('.sb-color-other').style.display = template.querySelector('.sb-color-other').style.display;
+      tb.appendChild(row);
+    }
+    first = false;
+    row.querySelector('.sb-imei').value = imei;
+    row.querySelector('.sb-qty').value = '1';
+  }
+  ta.value = '';
+  alert(valid.length + ' row(s) created from IMEIs. Check the rows, then press + Add all to list.' + (warnings.length ? '\n\nWarning:\n' + warnings.join('\n') : ''));
 };
 window.addAllSellBulk = () => {
   if(!sellToId){ alert('Select a showroom first.'); return; }
