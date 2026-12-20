@@ -628,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.90</p>
+  <p>Mobile Showroom Management · Version 3.91</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1373,7 +1373,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.90 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.91 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5819,29 +5819,44 @@ function shiftRepDate(days){
   renderReport();
 }
 // Daily Sales Sheet money (Afia, 2026-12-20): sale side shows the MRP
-// amount and Total Sale's Tk is the MRP total; Promo sits in the Daily
-// Expend column, so Net = MRP total + Opening - (expenses + Promo)
-// equals the collected amount (MRP 27,899 + Opening 86 - Nasta 85
-// - Promo 3,900 = Net 24,000). Legacy sales saved Promo as a discount
-// type count too. A manually entered Promo expense row is dropped when
-// sale Promo exists, so Promo never counts twice.
+// amount and Total Sale's Tk is the MRP total; Promo and Discount sit
+// in the Daily Expend column, so Net = MRP total + Opening -
+// (expenses + Promo + Discount) equals the collected amount
+// (MRP 27,899 + Opening 86 - Nasta 85 - Promo 3,900 = Net 24,000;
+// vivo Y05 MRP 19,499 - Discount 499 = collected 19,000). Legacy
+// sales saved Promo as a discount type count as Promo, never as
+// Discount. A manually entered Promo/Discount expense row is dropped
+// when the auto row exists, so neither ever counts twice.
 function salePromoAmt(s){
   return r2(Number(s.promoAmount || 0) + (/^promo\b/i.test(s.discountType || '') ? Number(s.discount || 0) : 0));
 }
+function saleDiscountAmt(s){
+  return /^promo\b/i.test(s.discountType || '') ? 0 : r2(Number(s.discount || 0));
+}
 function dailySheetTotals(sales, expenses){
   const promoTotal = r2(sales.reduce((a, s) => a + salePromoAmt(s), 0));
-  const salesTotal = r2(sales.reduce((a, s) => a + s.total + salePromoAmt(s), 0));
-  const manual = (expenses || []).filter(e => !(promoTotal > 0 && /^promo\b/i.test(String(e.particular || ''))));
-  const expTotal = r2(manual.reduce((a, e) => a + Number(e.amount || 0), 0) + promoTotal);
+  const discountTotal = r2(sales.reduce((a, s) => a + saleDiscountAmt(s), 0));
+  const salesTotal = r2(sales.reduce((a, s) => a + s.total + salePromoAmt(s) + saleDiscountAmt(s), 0));
+  const manual = (expenses || []).filter(e =>
+    !(promoTotal > 0 && /^promo\b/i.test(String(e.particular || ''))) &&
+    !(discountTotal > 0 && /^discount\b/i.test(String(e.particular || ''))));
+  const expTotal = r2(manual.reduce((a, e) => a + Number(e.amount || 0), 0) + promoTotal + discountTotal);
   const promoByCompany = new Map();
+  const discountByRef = new Map();
   sales.forEach(s => {
     const amt = salePromoAmt(s);
     if(amt > 0){
       const company = s.promoCompany || s.brand || '';
       promoByCompany.set(company, r2((promoByCompany.get(company) || 0) + amt));
     }
+    const disc = saleDiscountAmt(s);
+    if(disc > 0){
+      const refMatch = String(s.discountType || '').match(/^reference\s*\((.*)\)$/i);
+      const ref = refMatch ? refMatch[1].trim() : '';
+      discountByRef.set(ref, r2((discountByRef.get(ref) || 0) + disc));
+    }
   });
-  return { salesTotal, promoTotal, expTotal, manual, promoByCompany };
+  return { salesTotal, promoTotal, discountTotal, expTotal, manual, promoByCompany, discountByRef };
 }
 // Yesterday's closing becomes today's opening automatically (Afia,
 // 2026-12-20). Anchor on the latest saved daily_cash row before the
@@ -5946,20 +5961,21 @@ function renderReport(){
   if(key !== dailyKey || dailyDirty){ dailyDirty = false; loadDailySheet(date); }
   const sales = activeSales().filter(s => s.date === date).slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
   // Daily Sales Sheet (Afia, 2026-12-20): sale side shows MRP and
-  // Total Sale's Tk is the MRP total; Promo goes in the Daily Expend
-  // column (auto row per company, no delete button — it comes from
-  // the sale), so cash Net still equals the collected amount.
+  // Total Sale's Tk is the MRP total; Discount and Promo go in the
+  // Daily Expend column (auto rows, no delete button — they come
+  // from the sale), so cash Net still equals the collected amount.
   const sheetTotals = dailySheetTotals(sales, state.expenses || []);
   const saleRows = sales.map((s, i) => {
     const particular = s.name + (s.variant ? ' ' + s.variant : '');
     const memo = dailyMemo[s.invoiceId] || '';
-    const mrpAmt = r2(s.total + salePromoAmt(s));
+    const mrpAmt = r2(s.total + salePromoAmt(s) + saleDiscountAmt(s));
     return `<tr><td class="ctr">${i + 1}</td><td>${nm(particular)}</td><td class="ctr">${esc(memo)}</td><td class="ctr">${s.qty}</td><td class="num">${money(mrpAmt)}</td></tr>`;
   });
   const totalQty = sales.reduce((a, s) => a + s.qty, 0);
   const salesTotal = sheetTotals.salesTotal;
   const expList = [
     ...sheetTotals.manual.map(e => ({ particular: e.particular, amount: e.amount, id: e.id })),
+    ...[...sheetTotals.discountByRef.entries()].map(([ref, amount]) => ({ particular: 'Discount' + (ref ? ' (' + ref + ')' : ''), amount, id: '' })),
     ...[...sheetTotals.promoByCompany.entries()].map(([company, amount]) => ({ particular: 'Promo' + (company ? ' (' + company + ')' : ''), amount, id: '' }))
   ];
   const expRows = expList.map((e, i) => `<tr><td class="ctr">${i + 1}</td><td>${nm(e.particular)}</td><td class="num">${money(e.amount)}</td><td class="no-print">${e.id ? `<button class="danger sm" onclick="deleteDailyExpense('${esc(e.id)}')">✕</button>` : ''}</td></tr>`);
