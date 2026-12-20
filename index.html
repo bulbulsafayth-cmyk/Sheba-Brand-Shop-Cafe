@@ -628,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.88</p>
+  <p>Mobile Showroom Management · Version 3.89</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1373,7 +1373,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.88 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.89 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4598,7 +4598,7 @@ function fillModelSelects(){
     sel.innerHTML = '<option value="">— Select model —</option>' + models.map(m => '<option>' + m + '</option>').join('');
     sel.value = cur;
     const acc = sel.parentElement.querySelector('.sb-acc-type');
-    if(acc) acc.style.display = cur === 'Accessories' ? 'block' : 'none';
+    if(acc){ acc.style.display = cur === 'Accessories' ? 'block' : 'none'; const ao = acc.nextElementSibling; if(ao) ao.style.display = (cur === 'Accessories' && acc.value === '__other') ? 'block' : 'none'; }
   });
 }
 setInterval(fillModelSelects, 1500);
@@ -4729,11 +4729,27 @@ function addSellLine(){
 }
 document.getElementById('sellAddBtn').addEventListener('click', () => addSellLine());
 // Manual bulk entry (Afia, 2026-12-15): many rows, add all at once.
+// Accessories dropdowns (Afia, 2026-12-20): tapping Accessories shows
+// ready accessory names; Varient Other shows accessory types. Both keep
+// an Other (type) free-text choice. UI English only.
+const ACCESSORY_OPTIONS = ['Samsung 25W Charger','Samsung 45W Charger','iPhone 17 Pro 35W Charger','Samsung 15W Charger','Apple 20W Charger','Apple 35W Charger','Vivo 44W Charger','Vivo 80W Charger','Oppo 33W Charger','Oppo 67W Charger','Realme 33W Charger','Realme 67W Charger','Honor 35W Charger','Honor 66W Charger','Xiaomi 33W Charger','Anker Charger','Samsung Data Cable','Apple Data Cable','Type-C Data Cable','Lightning Cable','Wireless Charger','Power Bank','Earbuds','Neckband','Smart Watch','Phone Cover','Glass Protector','Memory Card','OTG Cable'];
+const ACCESSORY_TYPE_OPTIONS = ['Charger','Data Cable','Smart Watch','Neckband','TWS','Earbuds','Power Bank','Wireless Charger','Phone Cover','Glass Protector','Memory Card','OTG Cable','Adapter','Headphone','Speaker'];
+function accNameOf(row){
+  const sel = row.querySelector('.sb-acc-type');
+  if(!sel) return '';
+  return sel.value === '__other' ? row.querySelector('.sb-acc-other').value.trim() : sel.value.trim();
+}
+function variantOf(row){
+  const v = row.querySelector('.sb-variant').value;
+  if(v !== 'Other') return v;
+  const sel = row.querySelector('.sb-variant-other');
+  return sel.value === '__other' ? row.querySelector('.sb-variant-type').value.trim() : sel.value.trim();
+}
 function sellBulkRowHtml(){
   const variants = ['','2/32GB','3/64GB','4/64GB','4/128GB','6/128GB','6/256GB','8/128GB','8/256GB','12/256GB','12/512GB'];
   return `<tr class="sell-bulk-row">
-    <td><select class="sb-name" onchange="this.nextElementSibling.style.display=this.value==='Accessories'?'block':'none';if(this.value==='Accessories')this.nextElementSibling.focus()"><option value="">— Select model —</option></select><input class="sb-acc-type" placeholder="What accessory? e.g. Charger" style="display:none;margin-top:4px"></td>
-    <td><select class="sb-variant" onchange="this.nextElementSibling.style.display=this.value==='Other'?'block':'none';if(this.value==='Other')this.nextElementSibling.focus()">${variants.map(v => `<option>${v}</option>`).join('')}<option>Other</option></select><input class="sb-variant-other" placeholder="Type varient" style="display:none;margin-top:4px"></td>
+    <td><select class="sb-name" onchange="var a=this.nextElementSibling;a.style.display=this.value==='Accessories'?'block':'none';if(this.value!=='Accessories')a.nextElementSibling.style.display='none';if(this.value==='Accessories')a.focus()"><option value="">— Select model —</option></select><select class="sb-acc-type" style="display:none;margin-top:4px" onchange="this.nextElementSibling.style.display=this.value==='__other'?'block':'none';if(this.value==='__other')this.nextElementSibling.focus()"><option value="">— Select accessory —</option>${ACCESSORY_OPTIONS.map(o => `<option>${o}</option>`).join('')}<option value="__other">Other (type)</option></select><input class="sb-acc-other" placeholder="Type accessory name" style="display:none;margin-top:4px"></td>
+    <td><select class="sb-variant" onchange="var a=this.nextElementSibling;a.style.display=this.value==='Other'?'block':'none';if(this.value!=='Other')a.nextElementSibling.style.display='none';if(this.value==='Other')a.focus()">${variants.map(v => `<option>${v}</option>`).join('')}<option>Other</option></select><select class="sb-variant-other" style="display:none;margin-top:4px" onchange="this.nextElementSibling.style.display=this.value==='__other'?'block':'none';if(this.value==='__other')this.nextElementSibling.focus()"><option value="">— Select type —</option>${ACCESSORY_TYPE_OPTIONS.map(o => `<option>${o}</option>`).join('')}<option value="__other">Other (type)</option></select><input class="sb-variant-type" placeholder="Type varient" style="display:none;margin-top:4px"></td>
     <td><select class="sb-color" onchange="this.nextElementSibling.style.display=this.value==='Other'?'block':'none'"><option value="">— Colour —</option>${['Black', 'Space Black', 'Swan Black', 'Velvet Black', 'Midnight Black', 'Voyage Black', 'White', 'Pearl White', 'Ice White', 'Moonlight White', 'Blue', 'Light Blue', 'Sapphire Blue', 'Stellar Blue', 'Haze Blue', 'Midnight Blue', 'Kingfisher Blue', 'Deepblue Tides', 'Green', 'Peacock Green', 'Light Violet', 'Lavender', 'Purple', 'Parrot Purple', 'Stardust Purple', 'Silver', 'Stellar Silver', 'Grey', 'Velvet Grey', 'Gold', 'Aurora Gold', 'Aurellia Gold', 'Golden Coast', 'Sunrise Gold', 'Pink', 'Coral Pink', 'Sakura Pink', 'Red', 'Rosewood Red', 'Brown', 'Cappuccino Brown', 'Reddish Brown', 'Titanium', 'Lunar Titanium', 'Platinum', 'Summit Platinum', 'Cyan', 'Sky Cyan', 'Ocean Cyan', 'Olive', 'Other'].map(c => `<option>${c}</option>`).join('')}</select><input class="sb-color-other" placeholder="Type colour" style="display:none;margin-top:4px"></td>
     <td><input class="sb-imei" placeholder="IMEI"></td>
     <td><input class="sb-purchase" type="number" min="0" step="0.01" placeholder="Purchase ৳"></td>
@@ -4776,7 +4792,7 @@ window.addBulkImeis = () => {
   if(duplicate.length) warnings.push(duplicate.length + ' duplicate IMEI skipped: ' + duplicate.slice(0, 5).join(', ') + (duplicate.length > 5 ? '…' : ''));
   if(!valid.length){ alert('No row created.\n' + warnings.join('\n')); return; }
   const tb = document.querySelector('#sellBulkBox tbody');
-  const fields = ['.sb-name', '.sb-acc-type', '.sb-variant', '.sb-variant-other', '.sb-color', '.sb-color-other', '.sb-purchase', '.sb-sale'];
+  const fields = ['.sb-name', '.sb-acc-type', '.sb-acc-other', '.sb-variant', '.sb-variant-other', '.sb-variant-type', '.sb-color', '.sb-color-other', '.sb-purchase', '.sb-sale'];
   let first = true;
   for(const imei of valid){
     let row;
@@ -4785,7 +4801,9 @@ window.addBulkImeis = () => {
       row = template.cloneNode(true);
       fields.forEach(sel => { row.querySelector(sel).value = template.querySelector(sel).value; });
       row.querySelector('.sb-acc-type').style.display = template.querySelector('.sb-acc-type').style.display;
+      row.querySelector('.sb-acc-other').style.display = template.querySelector('.sb-acc-other').style.display;
       row.querySelector('.sb-variant-other').style.display = template.querySelector('.sb-variant-other').style.display;
+      row.querySelector('.sb-variant-type').style.display = template.querySelector('.sb-variant-type').style.display;
       row.querySelector('.sb-color-other').style.display = template.querySelector('.sb-color-other').style.display;
       tb.appendChild(row);
     }
@@ -4800,8 +4818,8 @@ window.addAllSellBulk = () => {
   if(!sellToId){ alert('Select a showroom first.'); return; }
   const brand = document.getElementById('sellBrand').value.trim();
   for(const r of document.querySelectorAll('.sell-bulk-row')){
-    if(r.querySelector('.sb-name').value === 'Accessories' && !r.querySelector('.sb-acc-type').value.trim()){
-      alert('You selected Accessories — type what accessory it is (e.g. Charger).');
+    if(r.querySelector('.sb-name').value === 'Accessories' && !accNameOf(r)){
+      alert('You selected Accessories — select the accessory, or choose Other (type) and type its name.');
       r.querySelector('.sb-acc-type').focus();
       return;
     }
@@ -4811,14 +4829,13 @@ window.addAllSellBulk = () => {
     const picked = r.querySelector('.sb-name').value.trim();
     if(!picked) return;
     const isAcc = picked === 'Accessories';
-    const name = isAcc ? r.querySelector('.sb-acc-type').value.trim() : picked;
+    const name = isAcc ? accNameOf(r) : picked;
     const nameSel = document.getElementById('sellName');
     if(![...nameSel.options].some(o => o.value === name)) nameSel.add(new Option(name, name));
     nameSel.value = name;
     document.getElementById('sellBrand').value = brand;
     document.getElementById('sellCategory').value = isAcc ? 'Accessory' : 'Mobile';
-    const sbVar = r.querySelector('.sb-variant').value;
-    setVcValue('sellVariant', sbVar === 'Other' ? r.querySelector('.sb-variant-other').value.trim() : sbVar);
+    setVcValue('sellVariant', variantOf(r));
     const sbCol = r.querySelector('.sb-color').value; setVcValue('sellColor', sbCol === 'Other' ? r.querySelector('.sb-color-other').value.trim() : sbCol);
     document.getElementById('sellImei').value = r.querySelector('.sb-imei').value.trim();
     document.getElementById('sellPurchasePrice').value = r.querySelector('.sb-purchase').value;
