@@ -626,7 +626,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.83</p>
+  <p>Mobile Showroom Management · Version 3.84</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1365,7 +1365,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.83 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.84 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5780,10 +5780,19 @@ function renderReport(){
   const key = br.id + '|' + date;
   if(key !== dailyKey || dailyDirty){ dailyDirty = false; loadDailySheet(date); }
   const sales = activeSales().filter(s => s.date === date).slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  // Daily Sales Sheet (Afia, 2026-12-20): the sale row shows the MRP
+  // amount, then Promo is deducted on its own line below it, so
+  // MRP 27,899 - Promo 3,900 = Total Sale's Tk 23,999. Promo is not
+  // an expense. Legacy sales saved Promo as a discount type count too.
   const saleRows = sales.map((s, i) => {
     const particular = s.name + (s.variant ? ' ' + s.variant : '');
     const memo = dailyMemo[s.invoiceId] || '';
-    return `<tr><td>${i + 1}</td><td>${nm(particular)}</td><td>${esc(memo)}</td><td>${s.qty}</td><td>${money(s.total)}</td></tr>`;
+    const legacyPromo = /^promo\b/i.test(s.discountType || '') ? Number(s.discount || 0) : 0;
+    const promoAmt = r2(Number(s.promoAmount || 0) + legacyPromo);
+    const mrpAmt = r2(s.total + promoAmt);
+    const promoCompany = s.promoCompany || (legacyPromo ? (s.brand || '') : '');
+    return `<tr><td>${i + 1}</td><td>${nm(particular)}</td><td>${esc(memo)}</td><td>${s.qty}</td><td>${money(mrpAmt)}</td></tr>` +
+      (promoAmt > 0 ? `<tr><td></td><td>Promo${promoCompany ? ' (' + esc(promoCompany) + ')' : ''}</td><td></td><td></td><td>− ${money(promoAmt)}</td></tr>` : '');
   });
   const totalQty = sales.reduce((a, s) => a + s.qty, 0);
   const salesTotal = r2(sales.reduce((a, s) => a + s.total, 0));
@@ -5854,7 +5863,7 @@ function renderReport(){
     <div class="sheet-date">Date: ${esc(sheetDate)}</div>
     <div class="sheet-grid">
       <div class="sheet-sec sheet-left">
-        <h4>Daily Sell's &amp; Receiving Status</h4>
+        <h4>Daily Sale Status</h4>
         <table><thead><tr><th>SL No.</th><th>Particular</th><th>Memo No.</th><th class="num">Sell's Qty.</th><th class="num">Amount</th></tr></thead>
         <tbody>${saleRows.join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b">No sales this day.</td></tr>'}
         <tr class="sheet-total"><td></td><td>Total Sale's Tk</td><td></td><td class="num">${totalQty}</td><td class="num">${money(salesTotal)}</td></tr></tbody></table>
