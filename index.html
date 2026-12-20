@@ -626,7 +626,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.79</p>
+  <p>Mobile Showroom Management · Version 3.80</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -963,6 +963,15 @@ body{transition:background 3s ease}
     <button type="submit">Transfer</button>
    </form>
   </div>
+  <div class="panel"><h2>Undo PIN (Admin only)</h2>
+   <p class="small">Undo transfer and Undo delivery will ask for this PIN. Set it once — if a PIN is already set, enter the current PIN to change it.</p>
+   <div class="formgrid">
+    <input id="undoPinCurrent" type="password" inputmode="numeric" autocomplete="off" placeholder="Current PIN (if set)">
+    <input id="undoPinNew" type="password" inputmode="numeric" autocomplete="off" placeholder="New PIN (4-8 digits)">
+    <input id="undoPinNew2" type="password" inputmode="numeric" autocomplete="off" placeholder="New PIN again">
+   </div>
+   <button type="button" class="royal" onclick="saveUndoPin(this)">Save Undo PIN</button>
+  </div>
   <div class="panel"><h2>Transfer Requests 🔔</h2><div id="adminTransferRequests"><p class="small">Loading…</p></div></div>
   <div class="panel"><h2>Transfer history (this branch)</h2><div id="transfersTable"></div></div>
  </section>
@@ -1297,8 +1306,18 @@ body{transition:background 3s ease}
 <div id="undoConfirmModal" class="modal-overlay hidden" style="z-index:400">
   <div class="modal" style="max-width:440px;text-align:center">
     <div style="font-size:38px">⚠️</div>
-    <h2 style="margin:8px 0 6px">Undo this delivery?</h2>
+    <h2 id="undoConfirmTitle" style="margin:8px 0 6px">Undo this delivery?</h2>
     <p id="undoConfirmText" class="small" style="line-height:1.6"></p>
+    <div id="undoStep2" class="hidden" style="margin-top:14px;text-align:left">
+      <p class="small" style="line-height:1.6;color:#b91c1c;font-weight:700">Final warning — stock will go back. This cannot be stopped once it starts.</p>
+      <label class="lbl"><span id="undoStep2Label">Type UNDO to confirm</span>
+        <input id="undoTypeInput" type="text" autocomplete="off" placeholder="UNDO" style="width:100%;text-align:center;font-weight:800;letter-spacing:2px">
+      </label>
+      <label class="lbl hidden" id="undoPinConfirmWrap">Confirm PIN
+        <input id="undoPinConfirm" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN again" style="width:100%;text-align:center;font-weight:800;letter-spacing:2px">
+      </label>
+      <p id="undoPinError" class="small hidden" style="color:#b91c1c;font-weight:700"></p>
+    </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
       <button type="button" id="undoConfirmNo" class="ghost" style="padding:13px;font-weight:800">No, keep it</button>
       <button type="button" id="undoConfirmYes" class="danger" style="padding:13px;font-weight:800">Yes, undo</button>
@@ -1343,7 +1362,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.79 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.80 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3864,7 +3883,7 @@ document.getElementById('transferReqForm')?.addEventListener('submit', async e =
 });
 // Undo a sent request before Admin decides (Afia, 2026-12-15).
 window.undoTransferRequest = async (id, btn) => {
-  if(!await askUndoConfirm('This transfer request will be cancelled and Admin will no longer see it. Are you sure?')) return;
+  if(!await askUndoTwoStep('This transfer request will be cancelled and Admin will no longer see it. Are you sure?')) return;
   if(btn) btn.disabled = true;
   try {
     const { error } = await sb.from('transfer_requests')
@@ -3882,7 +3901,7 @@ window.undoApprovedTransfer = async (id, btn) => {
   if(!isAdmin()){ alert('Only Admin can undo transfers.'); return; }
   const r = (transferRequests || []).find(x => x.id === id);
   if(!r || r.status !== 'approved') return;
-  if(!await askUndoConfirm(`${r.product_name || 'Product'} × ${r.quantity} will go back from ${reqToName(r)} to ${branchName(r.from_branch_id)}. Are you sure?`)) return;
+  if(!await askUndoTwoStep(`${r.product_name || 'Product'} × ${r.quantity} will go back from ${reqToName(r)} to ${branchName(r.from_branch_id)}. Are you sure?`, true)) return;
   if(btn) btn.disabled = true;
   try {
     const destName = reqToName(r);
@@ -4231,10 +4250,131 @@ function askUndoConfirm(text){
     const no = document.getElementById('undoConfirmNo');
     if(!m || !yes || !no){ resolve(confirm(text)); return; }
     document.getElementById('undoConfirmText').textContent = text;
+    const t=document.getElementById('undoConfirmTitle'); if(t) t.textContent='Undo this delivery?';
+    const s2=document.getElementById('undoStep2'); if(s2) s2.classList.add('hidden');
+    yes.textContent='Yes, undo'; yes.disabled=false;
     m.classList.remove('hidden');
     const done = v => { m.classList.add('hidden'); yes.onclick = null; no.onclick = null; resolve(v); };
     yes.onclick = () => done(true);
     no.onclick = () => done(false);
+  });
+}
+
+// 2-step warning for Undo transfer / Undo delivery (Afia, 2026-12-20):
+// Step 1 confirm, Step 2 final warning. Admin undo (approved transfer /
+// delivery) also needs the Admin Undo PIN — wrong PIN, no undo. Manager
+// cancelling own request types UNDO. Cancel at any step resolves false.
+async function undoPinHash(pin){
+  const s = 'sheba-cafe-undo:' + pin;
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch(e){
+    let x = 5381; for(let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) >>> 0;
+    return 'fallback-' + x.toString(16);
+  }
+}
+async function fetchUndoPinHash(){
+  const { data, error } = await sb.from('cafe_undo_pin').select('pin_hash').eq('id', 1).maybeSingle();
+  if(error) throw error;
+  return data ? data.pin_hash : null;
+}
+window.saveUndoPin = async (btn) => {
+  if(!isAdmin()){ alert('Only Admin can set the Undo PIN.'); return; }
+  const cur = document.getElementById('undoPinCurrent').value.trim();
+  const pin = document.getElementById('undoPinNew').value.trim();
+  const pin2 = document.getElementById('undoPinNew2').value.trim();
+  if(!/^\d{4,8}$/.test(pin)){ alert('PIN must be 4-8 digits.'); return; }
+  if(pin !== pin2){ alert('New PIN does not match — type the same PIN twice.'); return; }
+  if(btn) btn.disabled = true;
+  try {
+    const existing = await fetchUndoPinHash();
+    if(existing && await undoPinHash(cur) !== existing){ alert('Current PIN is wrong — PIN not changed.'); return; }
+    const { error } = await sb.from('cafe_undo_pin').upsert({ id: 1, pin_hash: await undoPinHash(pin), updated_at: new Date().toISOString() }, { onConflict: 'id' });
+    if(error) throw error;
+    ['undoPinCurrent','undoPinNew','undoPinNew2'].forEach(id => document.getElementById(id).value = '');
+    alert('Undo PIN saved. Undo transfer and Undo delivery will now ask for this PIN.');
+  } catch(err){ alert('Could not save PIN: ' + friendlyError(err) + ' — run the supabase-undo-pin-v380.sql file in Supabase first.'); }
+  finally { if(btn) btn.disabled = false; }
+};
+function askUndoTwoStep(text, usePin){
+  return new Promise(resolve => {
+    const m = document.getElementById('undoConfirmModal');
+    const yes = document.getElementById('undoConfirmYes');
+    const no = document.getElementById('undoConfirmNo');
+    const title = document.getElementById('undoConfirmTitle');
+    const step2 = document.getElementById('undoStep2');
+    const label = document.getElementById('undoStep2Label');
+    const input = document.getElementById('undoTypeInput');
+    const confirmWrap = document.getElementById('undoPinConfirmWrap');
+    const confirmInput = document.getElementById('undoPinConfirm');
+    const errEl = document.getElementById('undoPinError');
+    if(!m || !yes || !no || !step2 || !input){ resolve(false); return; }
+    document.getElementById('undoConfirmText').textContent = text;
+    if(title) title.textContent = 'Step 1 of 2 — Are you sure?';
+    step2.classList.add('hidden');
+    if(confirmWrap) confirmWrap.classList.add('hidden');
+    if(errEl) errEl.classList.add('hidden');
+    input.value = ''; if(confirmInput) confirmInput.value = '';
+    input.type = 'text'; input.placeholder = 'UNDO'; input.removeAttribute('inputmode');
+    if(label) label.textContent = 'Type UNDO to confirm';
+    yes.textContent = 'Yes, continue';
+    yes.disabled = false;
+    no.textContent = 'No, keep it';
+    m.classList.remove('hidden');
+    const done = v => { m.classList.add('hidden'); yes.onclick = null; no.onclick = null; input.oninput = null; if(confirmInput) confirmInput.oninput = null; resolve(v); };
+    const showErr = msg => { if(errEl){ errEl.textContent = msg; errEl.classList.remove('hidden'); } };
+    no.onclick = () => done(false);
+    yes.onclick = async () => {
+      // Step 2: final warning.
+      if(title) title.textContent = 'Step 2 of 2 — Final warning';
+      step2.classList.remove('hidden');
+      no.textContent = 'Cancel';
+      input.value = ''; if(confirmInput) confirmInput.value = '';
+      yes.disabled = true;
+      if(!usePin){
+        yes.textContent = 'Yes, undo now';
+        input.oninput = () => { yes.disabled = input.value.trim().toUpperCase() !== 'UNDO'; };
+        yes.onclick = () => { if(input.value.trim().toUpperCase() === 'UNDO') done(true); };
+        setTimeout(() => input.focus(), 50);
+        return;
+      }
+      // Admin PIN gate.
+      input.type = 'password'; input.placeholder = 'PIN'; input.setAttribute('inputmode', 'numeric');
+      let existing = null;
+      try { existing = await fetchUndoPinHash(); }
+      catch(err){ alert('Undo PIN is not set up yet — run the supabase-undo-pin-v380.sql file in Supabase, then set the PIN in Transfer → Undo PIN. Undo cancelled.'); done(false); return; }
+      if(!existing){
+        // First time: Admin sets the PIN here, then undo proceeds.
+        if(label) label.textContent = 'Set Undo PIN (4-8 digits) — Admin';
+        if(confirmWrap) confirmWrap.classList.remove('hidden');
+        yes.textContent = 'Set PIN & undo';
+        const check = () => { yes.disabled = !(/^\d{4,8}$/.test(input.value.trim()) && input.value.trim() === confirmInput.value.trim()); };
+        input.oninput = check; confirmInput.oninput = check;
+        yes.onclick = async () => {
+          yes.disabled = true;
+          try {
+            const { error } = await sb.from('cafe_undo_pin').upsert({ id: 1, pin_hash: await undoPinHash(input.value.trim()), updated_at: new Date().toISOString() }, { onConflict: 'id' });
+            if(error) throw error;
+            done(true);
+          } catch(err){ showErr('Could not save PIN: ' + friendlyError(err)); yes.disabled = false; }
+        };
+      } else {
+        if(label) label.textContent = 'Enter Admin Undo PIN';
+        yes.textContent = 'Yes, undo now';
+        let tries = 0;
+        input.oninput = () => { yes.disabled = !/^\d{4,8}$/.test(input.value.trim()); };
+        yes.onclick = async () => {
+          if(await undoPinHash(input.value.trim()) === existing){ done(true); return; }
+          tries++;
+          input.value = ''; yes.disabled = true;
+          if(tries >= 3){ alert('Wrong PIN 3 times — undo cancelled.'); done(false); return; }
+          showErr('Wrong PIN — undo will not happen. Try again or Cancel.');
+          input.focus();
+        };
+      }
+      setTimeout(() => input.focus(), 50);
+    };
   });
 }
 
@@ -4248,7 +4388,7 @@ window.undoDelivery = async (deliveryId, btn) => {
   const toName = branchName(toId);
   const total = r2(rows.reduce((a, r) => a + r.total, 0));
   const items = rows.map(r => `${r.name}${r.variant ? ' ' + r.variant : ''}${r.color ? ' ' + r.color : ''} × ${r.qty}`).join(', ');
-  if(!await askUndoConfirm(`${items} will go back from ${toName} to ${branchName(rows[0].from)}. The sale will be voided and the delivery removed. Are you sure?`)) return;
+  if(!await askUndoTwoStep(`${items} will go back from ${toName} to ${branchName(rows[0].from)}. The sale will be voided and the delivery removed. Are you sure?`, true)) return;
   if(btn) btn.disabled = true;
   const done = [];
   try {
