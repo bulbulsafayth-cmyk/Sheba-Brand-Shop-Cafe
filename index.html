@@ -71,6 +71,25 @@ button.royal{background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e
 .sr-group td.num,.sr-group th.num{text-align:right}
 .sr-sub{font-weight:800;background:#f8fafc}
 .sr-grand{display:flex;justify-content:space-between;gap:10px;background:#1e3a8a;color:#fff;font-weight:800;border-radius:9px;padding:11px 14px;font-size:15px}
+/* Stock Report brand chips with brand logos (Afia, 2026-12-20) */
+.sr-chips{display:flex;flex-wrap:wrap;gap:9px;margin:2px 0 13px}
+.sr-chip{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#1e293b;border:2px solid #2563eb;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.sr-chip:hover{background:#eff6ff}
+.sr-chip.active{background:#1d4ed8;color:#fff}
+.sr-chip .cnt{background:#dbeafe;color:#1e40af;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800}
+.sr-chip.active .cnt{background:rgba(255,255,255,.28);color:#fff}
+.sr-logo{display:inline-block;color:#fff;font-weight:900;font-size:12.5px;line-height:1.25;padding:2px 9px;border-radius:4px;letter-spacing:.4px;background:#64748b}
+.lg-nokia{background:linear-gradient(90deg,#124191,#00a651);border-radius:3px;letter-spacing:1px}
+.lg-oppo{background:#046a38;letter-spacing:1.5px}
+.lg-samsung{background:#1428a0;border-radius:50%/60%;padding:2px 12px;letter-spacing:.8px}
+.lg-vivo{background:#415fff;border-radius:3px}
+.lg-zte{background:#fff;color:#005baa;border:1px solid #cbd5e1;letter-spacing:1px}
+.lg-realme{background:#ffc915;color:#111}
+.lg-honor{background:#111;letter-spacing:1.5px}
+.lg-htc{background:#78be20}
+.lg-extra,.lg-xtra{background:#7c3aed}
+.lg-anker{background:#00a9e0}
+.lg-other{background:#64748b}
 
 @media(max-width:700px){.sheet-grid{grid-template-columns:1fr}.sheet-left{border-right:none;border-bottom:1.5px solid #1e3a8a}.sheet-cash{grid-template-columns:1fr}.sheet-cash>div:nth-child(odd){border-right:none}}
 
@@ -602,7 +621,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.76</p>
+  <p>Mobile Showroom Management · Version 3.77</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1319,7 +1338,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.76 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.77 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1495,6 +1514,7 @@ async function fetchAll(build){
 
 let state = { branches: [], products: [], sales: [], purchases: [], salePayments: [], transfers: [], receipts: [], totals: null, dues: [], expenses: [], dailyCash: null, prevClosing: null };
 let cart = [];
+let stockBrandFilter = ''; // Stock Report brand chip filter ('' = All)
 let historyAll = false;
 let currentUser = null;
 let branchRows = [];
@@ -1745,7 +1765,7 @@ async function loadBranchesFromSupabase(){
   }
 }
 
-document.getElementById('branch').addEventListener('change', () => { cart = []; loadProductsOnline(); });
+document.getElementById('branch').addEventListener('change', () => { cart = []; stockBrandFilter = ''; loadProductsOnline(); });
 
 document.getElementById('addBranchBtn').addEventListener('click', async () => {
   if(!isAdmin()){ alert('Only Admin can add branches.'); return; }
@@ -2164,6 +2184,15 @@ function brandColor(brand){
   let h = 0;
   for(const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return palette[h % palette.length];
+}
+// Brand logo badge (Afia, 2026-12-20): brand name in its own logo
+// colours — Stock Report chips + Daily Sales Sheet Brand Name columns.
+function brandLogoHtml(brand){
+  const raw = String(brand || '').trim();
+  if(!raw) return '';
+  const k = raw.toLowerCase();
+  const LOGO_NAME = { vivo:'vivo', oppo:'OPPO', samsung:'SAMSUNG', nokia:'NOKIA', zte:'ZTE', realme:'realme', honor:'HONOR', htc:'HTC', extra:'EXTRA', xtra:'XTRA', anker:'ANKER' };
+  return `<span class="sr-logo lg-${esc(k.replace(/[^a-z0-9]+/g, '-'))}">${esc(LOGO_NAME[k] || raw)}</span>`;
 }
 // Varient / Color dropdowns (Afia, 2026-12-14): pick from the list, or
 // "Other (type)" for names not in it. The hidden input keeps the value,
@@ -4853,12 +4882,39 @@ function setReportTab(t){
 // Stock Report — current stock in the selected branch, grouped by
 // category (Mobile / Accessories / Other) with a subtotal per category;
 // one row per product with stock, 0-qty rows left out.
+window.setStockBrand = key => { stockBrandFilter = key || ''; renderReport(); };
 function stockReportHtml(){
   // Brand-wise stock sheet for every showroom (Afia, 2026-12-15):
   // groups like "OPPO Mobile" / "OPPO Accessories", models summed
   // across IMEI rows, per-group pcs/value and a grand total.
-  const items = currentProducts().filter(p => Number(p.qty || 0) > 0);
+  // Brand chips with logos on top (Afia, 2026-12-20): tap a brand
+  // to see only that brand, All shows everything. Counts are the
+  // actual pcs in stock in this showroom.
+  const allItems = currentProducts().filter(p => Number(p.qty || 0) > 0);
   const ORDER = ['Vivo','Oppo','Realme','Honor','Samsung','Nokia','Extra','HTC','ZTE'];
+  const brandKey = p => String(p.brand || '').trim().toLowerCase() || 'other';
+  const brandCounts = new Map();
+  allItems.forEach(p => {
+    const k = brandKey(p);
+    const e = brandCounts.get(k) || { brand: String(p.brand || '').trim() || 'Other', qty: 0 };
+    e.qty += Number(p.qty || 0);
+    brandCounts.set(k, e);
+  });
+  if(stockBrandFilter && !brandCounts.has(stockBrandFilter)) stockBrandFilter = '';
+  const items = stockBrandFilter ? allItems.filter(p => brandKey(p) === stockBrandFilter) : allItems;
+  const chipRank = name => { const i = ORDER.findIndex(o => o.toLowerCase() === name.toLowerCase()); return i === -1 ? ORDER.length : i; };
+  // Sheba Smartphone Cafe is the multi-brand showroom — all brand
+  // chips there (and Warehouse). A single-brand showroom shows only
+  // its own brand chip (Afia, 2026-12-20).
+  const branchBrand = /smartphone cafe/i.test(branch()) ? '' : (ORDER.find(b => branch().toLowerCase().includes(b.toLowerCase())) || '');
+  if(branchBrand && stockBrandFilter && stockBrandFilter !== branchBrand.toLowerCase()) stockBrandFilter = '';
+  const chipEntries = [...brandCounts.entries()].filter(([k]) => !branchBrand || k === branchBrand.toLowerCase());
+  const totalAllQty = allItems.reduce((a, p) => a + Number(p.qty || 0), 0);
+  const chipsHtml = `<div class="sr-chips no-print">
+    <button type="button" class="sr-chip${stockBrandFilter ? '' : ' active'}" data-brand="" onclick="setStockBrand(this.dataset.brand)">All<span class="cnt">${totalAllQty}</span></button>
+    ${chipEntries.sort((a, b) => (a[0] === 'other') - (b[0] === 'other') || chipRank(a[1].brand) - chipRank(b[1].brand) || a[1].brand.localeCompare(b[1].brand)).map(([k, e]) =>
+      `<button type="button" class="sr-chip${stockBrandFilter === k ? ' active' : ''}" data-brand="${esc(k)}" onclick="setStockBrand(this.dataset.brand)">${brandLogoHtml(e.brand)}<span class="cnt">${e.qty}</span></button>`).join('')}
+  </div>`;
   const groups = new Map();
   items.forEach(p => {
     const raw = String(p.brand || '').trim();
@@ -4898,10 +4954,11 @@ function stockReportHtml(){
   <div class="sheet-paper">
     <div class="sheet-head">
       <h3>${esc(branch())}</h3>
-      <span class="sheet-title">Stock Report — Brand Wise</span>
+      <span class="sheet-title">Stock Report — Brand Wise${stockBrandFilter ? ' (' + esc((brandCounts.get(stockBrandFilter) || {}).brand || '') + ')' : ''}</span>
     </div>
+    ${chipsHtml}
     ${groupsHtml || '<div class="empty">No stock in this branch.</div>'}
-    <div class="sr-grand"><span>Grand Total</span><span>${totalQty} pcs · ${money(totalValue)}</span></div>
+    <div class="sr-grand"><span>${stockBrandFilter ? esc((brandCounts.get(stockBrandFilter) || {}).brand || '') + ' Total' : 'Grand Total'}</span><span>${totalQty} pcs · ${money(totalValue)}</span></div>
     <p class="small no-print">Stock value at cost price. Only products with stock are listed.</p>
   </div>`;
 }
@@ -5574,11 +5631,11 @@ function renderReport(){
     ...trIn.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Received from ' + (branchName(t.from) !== '—' ? branchName(t.from) : (t.fromName || '—')) }))
   ];
   const recRows = recList.map((r, i) =>
-    `<tr><td>${i + 1}</td><td>${nm(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
+    `<tr><td>${i + 1}</td><td>${brandLogoHtml(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
   const recQty = recList.reduce((a, r) => a + r.qty, 0);
   const retList = trOut.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Sent to ' + (t.toName || branchName(t.to)) }));
   const retRows = retList.map((r, i) =>
-    `<tr><td>${i + 1}</td><td>${nm(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
+    `<tr><td>${i + 1}</td><td>${brandLogoHtml(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
   const retQty = retList.reduce((a, r) => a + r.qty, 0);
   const dParts = date.split('-');
   const sheetDate = dParts.length === 3 ? dParts[2] + '.' + dParts[1] + '.' + dParts[0].slice(2) : date;
