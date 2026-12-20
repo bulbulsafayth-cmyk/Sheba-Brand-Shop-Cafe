@@ -626,7 +626,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.84</p>
+  <p>Mobile Showroom Management · Version 3.85</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1365,7 +1365,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.84 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.85 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5701,6 +5701,58 @@ function shiftRepDate(days){
   el.value = dateFmt.format(d);
   renderReport();
 }
+// Daily Sales Sheet money (Afia, 2026-12-20): sale side shows the MRP
+// amount and Total Sale's Tk is the MRP total; Promo sits in the Daily
+// Expend column, so Net = MRP total + Opening - (expenses + Promo)
+// equals the collected amount (MRP 27,899 + Opening 86 - Nasta 85
+// - Promo 3,900 = Net 24,000). Legacy sales saved Promo as a discount
+// type count too. A manually entered Promo expense row is dropped when
+// sale Promo exists, so Promo never counts twice.
+function salePromoAmt(s){
+  return r2(Number(s.promoAmount || 0) + (/^promo\b/i.test(s.discountType || '') ? Number(s.discount || 0) : 0));
+}
+function dailySheetTotals(sales, expenses){
+  const promoTotal = r2(sales.reduce((a, s) => a + salePromoAmt(s), 0));
+  const salesTotal = r2(sales.reduce((a, s) => a + s.total + salePromoAmt(s), 0));
+  const manual = (expenses || []).filter(e => !(promoTotal > 0 && /^promo\b/i.test(String(e.particular || ''))));
+  const expTotal = r2(manual.reduce((a, e) => a + Number(e.amount || 0), 0) + promoTotal);
+  const promoByCompany = new Map();
+  sales.forEach(s => {
+    const amt = salePromoAmt(s);
+    if(amt > 0){
+      const company = s.promoCompany || s.brand || '';
+      promoByCompany.set(company, r2((promoByCompany.get(company) || 0) + amt));
+    }
+  });
+  return { salesTotal, promoTotal, expTotal, manual, promoByCompany };
+}
+// Yesterday's closing becomes today's opening automatically (Afia,
+// 2026-12-20). Anchor on the latest saved daily_cash row before the
+// shown date and walk forward day by day, so the chain still carries
+// when a day's cash was never saved (deposit counts only on days it
+// was saved). Returns null when no saved opening exists to anchor on.
+function computePrevClosing(date, cashRows, expRows, sales){
+  const before = (cashRows || []).filter(r => r.cash_date < date)
+    .sort((a, b) => String(a.cash_date).localeCompare(String(b.cash_date)));
+  if(!before.length) return null;
+  const anchor = before[before.length - 1];
+  const cashByDate = new Map((cashRows || []).map(r => [r.cash_date, r]));
+  let opening = Number(anchor.opening_balance || 0);
+  let closing = opening;
+  const d = new Date(anchor.cash_date + 'T12:00:00');
+  const end = new Date(date + 'T12:00:00');
+  while(d < end){
+    const ds = dateFmt.format(d);
+    const totals = dailySheetTotals(
+      (sales || []).filter(s => s.date === ds),
+      (expRows || []).filter(r => r.expense_date === ds).map(r => ({ particular: r.particular, amount: Number(r.amount || 0) })));
+    const row = cashByDate.get(ds);
+    closing = r2(opening + totals.salesTotal - totals.expTotal - Number((row && row.office_deposit) || 0));
+    opening = closing;
+    d.setDate(d.getDate() + 1);
+  }
+  return closing;
+}
 async function loadDailySheet(date, force){
   const br = currentBranchRow();
   if(!br || !date) return;
@@ -5731,28 +5783,24 @@ async function loadDailySheet(date, force){
         } catch(e){}
       } catch(e){ dailyNote += ' Memo numbers are not shown yet — the memo_no column SQL has not been run.'; }
     }
+    const rangeStartDate = new Date(date + 'T12:00:00');
+    rangeStartDate.setDate(rangeStartDate.getDate() - 62);
+    const rangeStart = dateFmt.format(rangeStartDate);
     let expRows = [], cashRows = [];
     try {
-      const { data, error } = await sb.from('expenses').select('id,particular,amount,expense_date').eq('branch_id', br.id).in('expense_date', [date, yesterday]).order('expense_date', { ascending: true }).order('created_at', { ascending: true });
+      const { data, error } = await sb.from('expenses').select('id,particular,amount,expense_date').eq('branch_id', br.id).gte('expense_date', rangeStart).lte('expense_date', date).order('expense_date', { ascending: true }).order('created_at', { ascending: true });
       if(error) throw error;
       expRows = data || [];
     } catch(e){ dailyNote += ' Expenses are not shown yet — the expenses table SQL has not been run.'; }
     try {
-      const { data, error } = await sb.from('daily_cash').select('cash_date,opening_balance,office_deposit').eq('branch_id', br.id).in('cash_date', [date, yesterday]);
+      const { data, error } = await sb.from('daily_cash').select('cash_date,opening_balance,office_deposit').eq('branch_id', br.id).gte('cash_date', rangeStart).lte('cash_date', date);
       if(error) throw error;
       cashRows = data || [];
     } catch(e){ dailyNote += ' Opening balance / office deposit cannot be saved yet — the daily_cash table SQL has not been run.'; }
     if(key !== dailyKey) return; // a newer day/branch superseded this load
     state.expenses = expRows.filter(r => r.expense_date === date).map(r => ({ id: r.id, particular: r.particular, amount: Number(r.amount || 0), date: r.expense_date }));
     state.dailyCash = cashRows.find(r => r.cash_date === date) || null;
-    const yRow = cashRows.find(r => r.cash_date === yesterday) || null;
-    let prevClosing = null;
-    if(yRow){
-      const ySales = r2(activeSales().filter(s => s.date === yesterday).reduce((a, s) => a + s.total, 0));
-      const yExp = r2(expRows.filter(r => r.expense_date === yesterday).reduce((a, r) => a + Number(r.amount || 0), 0));
-      prevClosing = r2(Number(yRow.opening_balance || 0) + ySales - yExp - Number(yRow.office_deposit || 0));
-    }
-    state.prevClosing = prevClosing;
+    state.prevClosing = computePrevClosing(date, cashRows, expRows, activeSales());
     renderReport();
   } finally {
     if(dailyLoading === key) dailyLoading = '';
@@ -5780,25 +5828,25 @@ function renderReport(){
   const key = br.id + '|' + date;
   if(key !== dailyKey || dailyDirty){ dailyDirty = false; loadDailySheet(date); }
   const sales = activeSales().filter(s => s.date === date).slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
-  // Daily Sales Sheet (Afia, 2026-12-20): the sale row shows the MRP
-  // amount, then Promo is deducted on its own line below it, so
-  // MRP 27,899 - Promo 3,900 = Total Sale's Tk 23,999. Promo is not
-  // an expense. Legacy sales saved Promo as a discount type count too.
+  // Daily Sales Sheet (Afia, 2026-12-20): sale side shows MRP and
+  // Total Sale's Tk is the MRP total; Promo goes in the Daily Expend
+  // column (auto row per company, no delete button — it comes from
+  // the sale), so cash Net still equals the collected amount.
+  const sheetTotals = dailySheetTotals(sales, state.expenses || []);
   const saleRows = sales.map((s, i) => {
     const particular = s.name + (s.variant ? ' ' + s.variant : '');
     const memo = dailyMemo[s.invoiceId] || '';
-    const legacyPromo = /^promo\b/i.test(s.discountType || '') ? Number(s.discount || 0) : 0;
-    const promoAmt = r2(Number(s.promoAmount || 0) + legacyPromo);
-    const mrpAmt = r2(s.total + promoAmt);
-    const promoCompany = s.promoCompany || (legacyPromo ? (s.brand || '') : '');
-    return `<tr><td>${i + 1}</td><td>${nm(particular)}</td><td>${esc(memo)}</td><td>${s.qty}</td><td>${money(mrpAmt)}</td></tr>` +
-      (promoAmt > 0 ? `<tr><td></td><td>Promo${promoCompany ? ' (' + esc(promoCompany) + ')' : ''}</td><td></td><td></td><td>− ${money(promoAmt)}</td></tr>` : '');
+    const mrpAmt = r2(s.total + salePromoAmt(s));
+    return `<tr><td>${i + 1}</td><td>${nm(particular)}</td><td>${esc(memo)}</td><td>${s.qty}</td><td>${money(mrpAmt)}</td></tr>`;
   });
   const totalQty = sales.reduce((a, s) => a + s.qty, 0);
-  const salesTotal = r2(sales.reduce((a, s) => a + s.total, 0));
-  const expenses = state.expenses || [];
-  const expRows = expenses.map((e, i) => `<tr><td>${i + 1}</td><td>${nm(e.particular)}</td><td>${money(e.amount)}</td><td class="no-print"><button class="danger sm" onclick="deleteDailyExpense('${esc(e.id)}')">✕</button></td></tr>`);
-  const expTotal = r2(expenses.reduce((a, e) => a + e.amount, 0));
+  const salesTotal = sheetTotals.salesTotal;
+  const expList = [
+    ...sheetTotals.manual.map(e => ({ particular: e.particular, amount: e.amount, id: e.id })),
+    ...[...sheetTotals.promoByCompany.entries()].map(([company, amount]) => ({ particular: 'Promo' + (company ? ' (' + company + ')' : ''), amount, id: '' }))
+  ];
+  const expRows = expList.map((e, i) => `<tr><td>${i + 1}</td><td>${nm(e.particular)}</td><td>${money(e.amount)}</td><td class="no-print">${e.id ? `<button class="danger sm" onclick="deleteDailyExpense('${esc(e.id)}')">✕</button>` : ''}</td></tr>`);
+  const expTotal = sheetTotals.expTotal;
   // Yesterday's closing becomes today's opening automatically; today's
   // deposit stays blank until the manager enters it at day end
   // (Afia, 2026-12-15).
@@ -6136,8 +6184,9 @@ window.syncCashCalc = () => {
   if(!box) return;
   const opening = parseNum(document.getElementById('cashOpening')?.value);
   const deposit = parseNum(document.getElementById('cashDeposit')?.value);
-  const salesTotal = r2(activeSales().filter(s => s.date === repDateVal()).reduce((a, s) => a + s.total, 0));
-  const expTotal = r2((state.expenses || []).reduce((a, e) => a + e.amount, 0));
+  const sheetTotals = dailySheetTotals(activeSales().filter(s => s.date === repDateVal()), state.expenses || []);
+  const salesTotal = sheetTotals.salesTotal;
+  const expTotal = sheetTotals.expTotal;
   const total = r2((Number.isFinite(opening) ? opening : 0) + salesTotal);
   const net = r2(total - expTotal);
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = money(v); };
