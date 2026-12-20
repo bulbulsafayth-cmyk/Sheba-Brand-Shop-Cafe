@@ -602,7 +602,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.75</p>
+  <p>Mobile Showroom Management · Version 3.76</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -816,7 +816,7 @@ body{transition:background 3s ease}
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
        <div class="pos-row">
         <div><label class="lbl">Quantity</label><div class="stepper"><button type="button" id="qMinus">−</button><input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1"><button type="button" id="qPlus">+</button></div></div>
-        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"></div>
+        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"><label class="lbl" style="margin-top:10px">Promo (৳, optional)</label><div style="display:flex;gap:6px"><input id="salePromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount" style="flex:1;min-width:0"><input id="salePromoCompany" placeholder="Company / brand" style="flex:1;min-width:0"></div><div class="small">Company payback — customer payable will not change.</div></div>
        </div>
        <button type="button" class="royal wide" id="addCartBtn">+ Add to cart</button>
        <div id="manualAddBox" class="hidden" style="margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px">
@@ -1319,7 +1319,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.75 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.76 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1855,6 +1855,11 @@ async function loadTransactionsOnline(br, seq){
     const dtRows = await fetchAll(() => sb.from('sales').select('id,discount_type').eq('branch_id', br.id).not('discount_type', 'is', null));
     (dtRows || []).forEach(r => discountTypes.set(r.id, r.discount_type));
   } catch(e){}
+  const promoMap = new Map();
+  try {
+    const promoRows = await fetchAll(() => sb.from('sales').select('id,promo_amount,promo_company').eq('branch_id', br.id).gt('promo_amount', 0));
+    (promoRows || []).forEach(r => promoMap.set(r.id, r));
+  } catch(e){}
   state.totals = val(6);
   state.dues = (val(7) || []).map(x => ({
     key: x.bill_key, invoiceId: x.inv_id || null, saleId: x.sale_id || null, invoiceNo: x.inv_no || null,
@@ -1886,7 +1891,9 @@ async function loadTransactionsOnline(br, seq){
       imei: x.product_imei || '',
       qty, unitPrice: price, discount, total, paidInitial, due,
       discountType: discountTypes.get(x.id) || '',
-      profit: r2(total - qty * cost + (/^promo\b/i.test(discountTypes.get(x.id) || '') ? discount : 0)),
+      promoAmount: Number((promoMap.get(x.id) || {}).promo_amount || 0),
+      promoCompany: (promoMap.get(x.id) || {}).promo_company || '',
+      profit: r2(total - qty * cost + (/^promo\b/i.test(discountTypes.get(x.id) || '') ? discount : 0) + Number((promoMap.get(x.id) || {}).promo_amount || 0)),
       payment: (x.payment_method || '').replace(/\bbkash\b/gi, 'Bkash'), customer: x.customer_name || '', phone: x.customer_phone || '',
       date: dateOf(x.created_at), createdAt: x.created_at,
       voided: !!x.voided, voidReason: x.void_reason || '',
@@ -2829,7 +2836,7 @@ function renderCart(){
     if(!p) return;
     const line = r2(p.price * c.qty - c.discount);
     rows.push(`<tr><td>${nm(p.name)}${p.imei ? '<div class="small">IMEI: ' + esc(p.imei) + '</div>' : ''}</td>
-      <td><span class="qb">${c.qty}</span></td><td>${money(p.price)}</td><td>${money(c.discount)}${c.discount > 0 && c.discountType ? '<div class="small">' + esc(c.discountType) + '</div>' : ''}</td><td>${money(line)}</td>
+      <td><span class="qb">${c.qty}</span></td><td>${money(p.price)}</td><td>${money(c.discount)}${c.discount > 0 && c.discountType ? '<div class="small">' + esc(c.discountType) + '</div>' : ''}${c.promo > 0 ? '<div class="small">Promo ' + money(c.promo) + (c.promoCompany ? ' (' + esc(c.promoCompany) + ')' : '') + '</div>' : ''}</td><td>${money(line)}</td>
       <td><button type="button" class="danger sm" onclick="removeFromCart(${i})">×</button></td></tr>`);
   });
   box.innerHTML = rows.length
@@ -2855,15 +2862,22 @@ function addToCart(){
   const newDisc = r2((existing ? existing.discount : 0) + (Number.isFinite(disc) ? disc : 0));
   if(!Number.isFinite(disc) || disc < 0 || newDisc > maxDisc){ alert('Discount must be between 0 and ' + money(maxDisc) + '.'); return; }
 
+  const promoRaw = String(document.getElementById('salePromoAmount').value || '').trim();
+  const promo = promoRaw === '' ? 0 : parseNum(promoRaw);
+  const promoCompany = document.getElementById('salePromoCompany').value.trim();
+  if(!Number.isFinite(promo) || promo < 0){ alert('Enter a valid promo amount.'); return; }
+  if(promo > 0 && !promoCompany){ alert('Type the promo company / brand name.'); return; }
   const refName = document.getElementById('saleReferenceName').value.trim();
   if(disc > 0 && !refName){ alert(document.getElementById('saleDiscountType').value === 'Promo' ? 'Type the promo brand name.' : 'Type the reference name — whose reference is this discount?'); return; }
   const discountType = document.getElementById('saleDiscountType').value === 'Reference' && refName
     ? 'Reference (' + refName + ')' : (document.getElementById('saleDiscountType').value === 'Promo' && refName ? 'Promo (' + refName + ')' : document.getElementById('saleDiscountType').value);
-  if(existing){ existing.qty = newQty; existing.discount = newDisc; if(disc > 0) existing.discountType = discountType; }
-  else cart.push({ productId: p.id, qty, discount: r2(disc), discountType });
+  if(existing){ existing.qty = newQty; existing.discount = newDisc; if(disc > 0) existing.discountType = discountType; existing.promo = r2((existing.promo || 0) + promo); if(promo > 0) existing.promoCompany = promoCompany; }
+  else cart.push({ productId: p.id, qty, discount: r2(disc), discountType, promo: r2(promo), promoCompany });
 
   document.getElementById('saleQty').value = 1;
   document.getElementById('saleDiscount').value = '';
+  document.getElementById('salePromoAmount').value = '';
+  document.getElementById('salePromoCompany').value = '';
   document.getElementById('saleSearch').value = '';
   updateSelects();
   renderCart();
@@ -3201,7 +3215,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
       return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px">
         <strong>${nm(p.name + (p.variant ? ' ' + p.variant : '') + (p.color ? ' — ' + p.color : ''))}</strong>
         ${p.imei ? `<div class="small">IMEI: ${esc(p.imei)}</div>` : ''}
-        <div class="small">${money(p.price)} × ${c.qty}${c.discount ? ' − discount ' + money(c.discount) + (c.discountType ? ' (' + esc(c.discountType) + ')' : '') : ''} = <strong>${money(line)}</strong></div>
+        <div class="small">${money(p.price)} × ${c.qty}${c.discount ? ' − discount ' + money(c.discount) + (c.discountType ? ' (' + esc(c.discountType) + ')' : '') : ''} = <strong>${money(line)}</strong>${c.promo > 0 ? '<div>Promo (company payback): ' + money(c.promo) + (c.promoCompany ? ' — ' + esc(c.promoCompany) : '') + '</div>' : ''}</div>
       </div>`;
     }).join('');
     document.getElementById('saleSavePreviewBody').innerHTML = `
@@ -3235,6 +3249,17 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
         }
       } catch(dtErr2){
         alert('Sale saved, KINTU discount type save hoyni — discount_type column-er SQL chalano hoyeche kina dekhen.');
+      }
+    }
+    const promoLines = cart.filter(c => c.promo > 0);
+    if(promoLines.length && invId){
+      try {
+        for(const c of promoLines){
+          const { error: promoErr } = await sb.from('sales').update({ promo_amount: c.promo, promo_company: c.promoCompany || null }).eq('invoice_id', invId).eq('product_id', c.productId);
+          if(promoErr) throw promoErr;
+        }
+      } catch(promoErr2){
+        alert('Sale saved, but promo could not be saved — run the promo SQL file (supabase-promo-v376.sql) in Supabase, then enter promo again if needed.');
       }
     }
     const memoNo = String(f.get('memo') || '').trim();
@@ -4933,8 +4958,11 @@ async function loadSalesReport(date, force){
     const end = new Date(new Date(toDate + 'T00:00:00+06:00').getTime() + 24 * 60 * 60 * 1000);
     const [rows, expenseRows] = await Promise.all([
       fetchAll(() => sb.from('sales')
-        .select('branch_id,product_name,quantity,unit_price,unit_cost,discount,discount_type,invoice_id,created_at')
-        .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false)),
+        .select('branch_id,product_name,quantity,unit_price,unit_cost,discount,discount_type,promo_amount,promo_company,invoice_id,created_at')
+        .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false))
+        .catch(() => fetchAll(() => sb.from('sales')
+          .select('branch_id,product_name,quantity,unit_price,unit_cost,discount,discount_type,invoice_id,created_at')
+          .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false))),
       // The expenses table may not exist yet (v1.31 SQL not run) — that
       // must not block the sales part, so its failure is swallowed.
       fetchAll(() => sb.from('expenses').select('branch_id,amount').eq('expense_date', date)).catch(() => null),
@@ -4944,9 +4972,9 @@ async function loadSalesReport(date, force){
       const g = byBranch.get(r.branch_id) || { invoices: new Set(), nullInv: 0, pcs: 0, amount: 0, discount: 0, promo: 0, profit: 0, details: [] }; g.details.push(r);
       if(r.invoice_id) g.invoices.add(r.invoice_id); else g.nullInv++;
       const d = Number(r.discount || 0);
-      const promo = /^promo\b/i.test(r.discount_type || '') ? d : 0;
+      const promo = (/^promo\b/i.test(r.discount_type || '') ? d : 0) + Number(r.promo_amount || 0);
       g.pcs += Number(r.quantity || 0);
-      g.discount = r2(g.discount + (promo ? 0 : d));
+      g.discount = r2(g.discount + (/^promo\b/i.test(r.discount_type || '') ? 0 : d));
       g.promo = r2(g.promo + promo);
       g.amount = r2(g.amount + Number(r.quantity || 0) * Number(r.unit_price || 0) - d);
       g.profit = r2(g.profit + Number(r.quantity || 0) * Number(r.unit_price || 0) - d + promo - Number(r.quantity || 0) * Number(r.unit_cost || 0));
@@ -5491,10 +5519,10 @@ function renderReport(){
   const rt = document.getElementById('reportTotals');
   if(rt){
     const ss = activeSales();
-    const promo = r2(ss.filter(s => /^promo\b/i.test(s.discountType || '')).reduce((a,s) => a + s.discount, 0));
+    const promo = r2(ss.reduce((a,s) => a + (/^promo\b/i.test(s.discountType || '') ? s.discount : 0) + Number(s.promoAmount || 0), 0));
     const profit = r2(ss.reduce((a,s) => a + s.profit, 0));
     const discount = r2(ss.reduce((a,s) => a + s.discount, 0));
-    const cost = r2(ss.reduce((a,s) => a + (s.total - s.profit + (/^promo\b/i.test(s.discountType || '') ? s.discount : 0)), 0));
+    const cost = r2(ss.reduce((a,s) => a + (s.total - s.profit + (/^promo\b/i.test(s.discountType || '') ? s.discount : 0) + Number(s.promoAmount || 0)), 0));
     rt.innerHTML = [['Total Promo', promo], ['Total Profit', profit], ['Total Cost', cost], ['Total Discount', discount]]
       .map(([label, v]) => '<div class="card"><div class="label">' + label + '</div><div class="value">' + money(v) + '</div></div>').join('');
   }
@@ -5519,7 +5547,7 @@ function renderReport(){
   const expenses = state.expenses || [];
   const expRows = expenses.map((e, i) => `<tr><td>${i + 1}</td><td>${nm(e.particular)}</td><td>${money(e.amount)}</td><td class="no-print"><button class="danger sm" onclick="deleteDailyExpense('${esc(e.id)}')">✕</button></td></tr>`);
   const expTotal = r2(expenses.reduce((a, e) => a + e.amount, 0));
-  const promoTotal = r2(sales.filter(s => /^promo\b/i.test(s.discountType || '')).reduce((a, s) => a + s.discount, 0));
+  const promoTotal = r2(sales.reduce((a, s) => a + (/^promo\b/i.test(s.discountType || '') ? s.discount : 0) + Number(s.promoAmount || 0), 0));
   // Yesterday's closing becomes today's opening automatically; today's
   // deposit stays blank until the manager enters it at day end
   // (Afia, 2026-12-15).
@@ -5659,8 +5687,8 @@ async function loadAllShowroom(date, force){
     const endD = new Date(date + 'T00:00:00+06:00'); endD.setDate(endD.getDate() + 1);
     const end = endD.toISOString();
     let rows = [];
-    try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_name,quantity,unit_price,discount,discount_type,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); }
-    catch(e){ rows = await fetchAll(() => sb.from('sales').select('branch_id,product_name,quantity,unit_price,discount,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); }
+    try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_name,quantity,unit_price,discount,discount_type,promo_amount,promo_company,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); }
+    catch(e){ try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_name,quantity,unit_price,discount,discount_type,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } catch(e2){ rows = await fetchAll(() => sb.from('sales').select('branch_id,product_name,quantity,unit_price,discount,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } }
     allShowroomRows = rows || [];
   } catch(err){ allShowroomRows = []; }
   renderReport();
@@ -5686,11 +5714,11 @@ function allShowroomHtml(){
     lines.forEach((r, i) => {
       const qty = r ? Number(r.quantity || 0) : 0;
       const promoOnly = r && /^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0;
-      const promo = r ? Number(r.discount || 0) : 0;
+      const promo = r ? Number(r.discount || 0) + Number(r.promo_amount || 0) : 0;
       const amt = r ? r2(qty * Number(r.unit_price || 0) - Number(r.discount || 0) + promoOnly) : 0;
       totQty += qty; totAmt += amt; totPromo += promo;
       body += '<tr>' + (i === 0 ? '<td rowspan="' + lines.length + '" style="background:' + bg + ';color:' + fg + ';font-weight:800;text-align:center;vertical-align:middle;border:1px solid #94a3b8">' + label + '</td>' : '') +
-        '<td>' + (r ? esc(r.product_name || '') : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (/^promo\b/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (Number(r.discount || 0) > 0 ? 'Discount' : 'MRP'))) : '') + '</td></tr>';
+        '<td>' + (r ? esc(r.product_name || '') : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (Number(r.promo_amount || 0) > 0 ? 'Promo' + (r.promo_company ? ' (' + esc(r.promo_company) + ')' : '') + (/^reference/i.test(r.discount_type || '') ? ' / ' + esc(r.discount_type) : '') : (/^promo\b/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (Number(r.discount || 0) > 0 ? 'Discount' : 'MRP')))) : '') + '</td></tr>';
     });
   });
   return '<div style="overflow:auto"><div style="background:#ffc000;text-align:center;font-weight:800;padding:10px;border:1px solid #94a3b8;min-width:640px">' + esc(title) + '</div>' +
