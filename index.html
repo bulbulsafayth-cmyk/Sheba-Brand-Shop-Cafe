@@ -53,7 +53,9 @@ button.royal{background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e
 .sheet-sec table{width:100%;min-width:0;border-collapse:collapse;font-size:13px;margin:0}
 .sheet-sec th,.sheet-sec td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:6px 8px;text-align:left;color:#1e293b;background:transparent}
 .sheet-sec th{background:#f8fafc;font-size:12px}
-.sheet-sec td.num,.sheet-sec th.num{text-align:right}
+.sheet-sec td.num,.sheet-sec th.num{text-align:right;font-variant-numeric:tabular-nums}
+.sheet-sec td.ctr,.sheet-sec th.ctr{text-align:center;font-variant-numeric:tabular-nums}
+.sheet-sec th,.sheet-sec td{vertical-align:middle}
 .sheet-left{border-right:1.5px solid #1e3a8a}
 .sheet-total{font-weight:800;background:#eff6ff}
 .sheet-remarks{padding:8px;font-size:12.5px;color:#64748b;border-top:1px solid #94a3b8;min-height:46px;text-align:center}
@@ -626,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.86</p>
+  <p>Mobile Showroom Management · Version 3.87</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1365,7 +1367,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.86 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.87 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5855,7 +5857,7 @@ function renderReport(){
     const particular = s.name + (s.variant ? ' ' + s.variant : '');
     const memo = dailyMemo[s.invoiceId] || '';
     const mrpAmt = r2(s.total + salePromoAmt(s));
-    return `<tr><td>${i + 1}</td><td>${nm(particular)}</td><td>${esc(memo)}</td><td>${s.qty}</td><td>${money(mrpAmt)}</td></tr>`;
+    return `<tr><td class="ctr">${i + 1}</td><td>${nm(particular)}</td><td class="ctr">${esc(memo)}</td><td class="ctr">${s.qty}</td><td class="num">${money(mrpAmt)}</td></tr>`;
   });
   const totalQty = sales.reduce((a, s) => a + s.qty, 0);
   const salesTotal = sheetTotals.salesTotal;
@@ -5863,7 +5865,7 @@ function renderReport(){
     ...sheetTotals.manual.map(e => ({ particular: e.particular, amount: e.amount, id: e.id })),
     ...[...sheetTotals.promoByCompany.entries()].map(([company, amount]) => ({ particular: 'Promo' + (company ? ' (' + company + ')' : ''), amount, id: '' }))
   ];
-  const expRows = expList.map((e, i) => `<tr><td>${i + 1}</td><td>${nm(e.particular)}</td><td>${money(e.amount)}</td><td class="no-print">${e.id ? `<button class="danger sm" onclick="deleteDailyExpense('${esc(e.id)}')">✕</button>` : ''}</td></tr>`);
+  const expRows = expList.map((e, i) => `<tr><td class="ctr">${i + 1}</td><td>${nm(e.particular)}</td><td class="num">${money(e.amount)}</td><td class="no-print">${e.id ? `<button class="danger sm" onclick="deleteDailyExpense('${esc(e.id)}')">✕</button>` : ''}</td></tr>`);
   const expTotal = sheetTotals.expTotal;
   // Yesterday's closing becomes today's opening automatically; today's
   // deposit stays blank until the manager enters it at day end
@@ -5891,11 +5893,11 @@ function renderReport(){
     ...trIn.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Received from ' + (branchName(t.from) !== '—' ? branchName(t.from) : (t.fromName || '—')) }))
   ];
   const recRows = recList.map((r, i) =>
-    `<tr><td>${i + 1}</td><td>${brandLogoHtml(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
+    `<tr><td>${i + 1}</td><td>${brandLogoHtml(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td class="ctr">${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
   const recQty = recList.reduce((a, r) => a + r.qty, 0);
   const retList = trOut.map(t => ({ ...trInfo(t), qty: t.qty, remarks: 'Sent to ' + (t.toName || branchName(t.to)) }));
   const retRows = retList.map((r, i) =>
-    `<tr><td>${i + 1}</td><td>${brandLogoHtml(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td>${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
+    `<tr><td>${i + 1}</td><td>${brandLogoHtml(r.brand)}</td><td>${nm(r.model)}</td><td>${nm(r.color)}</td><td class="ctr">${r.qty}</td><td>${nm(r.remarks)}</td></tr>`);
   const retQty = retList.reduce((a, r) => a + r.qty, 0);
   const dParts = date.split('-');
   const sheetDate = dParts.length === 3 ? dParts[2] + '.' + dParts[1] + '.' + dParts[0].slice(2) : date;
@@ -5930,13 +5932,13 @@ function renderReport(){
     <div class="sheet-grid">
       <div class="sheet-sec sheet-left">
         <h4>Daily Sale Status</h4>
-        <table><thead><tr><th>SL No.</th><th>Particular</th><th>Memo No.</th><th class="num">Sell's Qty.</th><th class="num">Amount</th></tr></thead>
+        <table><colgroup><col style="width:9%"><col style="width:35%"><col style="width:18%"><col style="width:15%"><col style="width:23%"></colgroup><thead><tr><th class="ctr">SL No.</th><th>Particular</th><th class="ctr">Memo No.</th><th class="ctr">Sell's Qty.</th><th class="num">Amount</th></tr></thead>
         <tbody>${saleRows.join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b">No sales this day.</td></tr>'}
-        <tr class="sheet-total"><td></td><td>Total Sale's Tk</td><td></td><td class="num">${totalQty}</td><td class="num">${money(salesTotal)}</td></tr></tbody></table>
+        <tr class="sheet-total"><td></td><td>Total Sale's Tk</td><td></td><td class="ctr">${totalQty}</td><td class="num">${money(salesTotal)}</td></tr></tbody></table>
       </div>
       <div class="sheet-sec">
         <h4>Daily Expend Status</h4>
-        <table><thead><tr><th>SL No.</th><th>Particular</th><th class="num">Amount</th><th class="no-print"></th></tr></thead>
+        <table><colgroup><col style="width:12%"><col style="width:48%"><col style="width:28%"><col style="width:12%"></colgroup><thead><tr><th class="ctr">SL No.</th><th>Particular</th><th class="num">Amount</th><th class="no-print"></th></tr></thead>
         <tbody>${expRows.join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b">No expense this day.</td></tr>'}
         <tr class="sheet-total"><td></td><td>Total Expend Tk</td><td class="num">${money(expTotal)}</td><td class="no-print"></td></tr></tbody></table>
         <div class="sheet-remarks">Remarks</div>
@@ -5957,15 +5959,15 @@ function renderReport(){
     </div>
     <div class="sheet-sec sheet-full">
       <h4>Daily Stock Receiving Status</h4>
-      <table><thead><tr><th>SL No.</th><th>Brand Name</th><th>Model</th><th>Color</th><th class="num">Qty.</th><th>Remarks</th></tr></thead>
+      <table><thead><tr><th>SL No.</th><th>Brand Name</th><th>Model</th><th>Color</th><th class="ctr">Qty.</th><th>Remarks</th></tr></thead>
       <tbody>${recRows.join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b">No stock received this day.</td></tr>'}
-      <tr class="sheet-total"><td></td><td>Total</td><td></td><td></td><td class="num">${recQty}</td><td></td></tr></tbody></table>
+      <tr class="sheet-total"><td></td><td>Total</td><td></td><td></td><td class="ctr">${recQty}</td><td></td></tr></tbody></table>
     </div>
     <div class="sheet-sec sheet-full">
       <h4>Daily Stock Return Status</h4>
-      <table><thead><tr><th>SL No.</th><th>Brand Name</th><th>Model</th><th>Color</th><th class="num">Qty.</th><th>Remarks</th></tr></thead>
+      <table><thead><tr><th>SL No.</th><th>Brand Name</th><th>Model</th><th>Color</th><th class="ctr">Qty.</th><th>Remarks</th></tr></thead>
       <tbody>${retRows.join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b">No returns recorded for this day.</td></tr>'}
-      <tr class="sheet-total"><td></td><td>Total</td><td></td><td></td><td class="num">${retQty}</td><td></td></tr></tbody></table>
+      <tr class="sheet-total"><td></td><td>Total</td><td></td><td></td><td class="ctr">${retQty}</td><td></td></tr></tbody></table>
     </div>
     ${dailyNote ? `<p class="small">⚠️${esc(dailyNote.trim())}</p>` : ''}
     <p class="small no-print">Voided sales are not counted.</p>
