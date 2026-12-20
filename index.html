@@ -626,7 +626,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.80</p>
+  <p>Mobile Showroom Management · Version 3.81</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1286,11 +1286,14 @@ body{transition:background 3s ease}
     <h3 style="margin-top:16px">Step 2 — Product details</h3>
     <div class="formgrid">
       <input id="esProduct" disabled>
-      <input id="esPrice" type="number" min="0" step="0.01" placeholder="Unit price (৳)">
-      <input id="esDiscount" type="number" min="0" step="0.01" placeholder="Discount (৳)">
-      <select id="esDiscountType"><option value="">Discount type</option><option>Promo</option><option>Reference</option></select>
+      <input id="esPrice" type="number" min="0" step="0.01" placeholder="Unit price (৳)" oninput="syncEditSaleTotal()">
+      <input id="esDiscount" type="number" min="0" step="0.01" placeholder="Discount (৳)" oninput="syncEditSaleTotal()">
+      <select id="esDiscountType"><option value="">Discount type</option><option>Reference</option></select>
       <input id="esReferenceName" placeholder="Reference — whose name?">
+      <input id="esPromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount (৳, optional)">
+      <input id="esPromoCompany" placeholder="Promo company / brand">
     </div>
+    <p class="small" id="esPromoNote" style="margin:8px 0 0">Promo is company payback — it will not change the customer payable.</p>
     <h3 style="margin-top:16px">Step 3 — Collection</h3>
     <div class="formgrid">
       <input id="esPayment" placeholder="Payment method">
@@ -1362,7 +1365,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.80 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.81 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3529,6 +3532,13 @@ window.deleteInvoice = async invoiceId => {
 
 // ========== INVOICE ==========
 let editSaleId = null;
+window.syncEditSaleTotal = () => {
+  const s = state.sales.find(x => x.id === editSaleId);
+  if(!s) return;
+  const price = parseNum(document.getElementById('esPrice').value);
+  const discount = parseNum(document.getElementById('esDiscount').value);
+  document.getElementById('esTotal').value = money(r2(s.qty * (Number.isFinite(price) ? price : 0) - (Number.isFinite(discount) ? discount : 0)));
+};
 window.editSale = id => {
   const s = state.sales.find(x => x.id === id);
   if(!s || s.voided) return;
@@ -3536,11 +3546,21 @@ window.editSale = id => {
   const set = (el, v) => { document.getElementById(el).value = v; };
   set('esCustomer', s.customer || ''); set('esPhone', s.phone || ''); set('esDate', s.date);
   set('esProduct', s.name + (s.variant ? ' ' + s.variant : '') + (s.imei ? ' · ' + s.imei : ''));
-  set('esPrice', s.unitPrice); set('esDiscount', s.discount || 0);
-  set('esDiscountType', /^promo\b/i.test(s.discountType || '') ? 'Promo' : (/^reference/i.test(s.discountType || '') ? 'Reference' : ''));
+  // Old sales saved Promo as a discount type (Afia, 2026-12-20): move it
+  // into the Promo fields and clear the discount, so saving records the
+  // full price as the sale amount and Promo once, as company payback.
+  const legacyPromo = /^promo\b/i.test(s.discountType || '') && Number(s.discount || 0) > 0;
+  const promoParen = String(s.discountType || '').match(/^promo\s*\((.*)\)$/i);
+  set('esPrice', s.unitPrice); set('esDiscount', legacyPromo ? 0 : (s.discount || 0));
+  set('esDiscountType', !legacyPromo && /^reference/i.test(s.discountType || '') ? 'Reference' : '');
   const refMatch = String(s.discountType || '').match(/^reference\s*\((.*)\)$/i);
   set('esReferenceName', refMatch ? refMatch[1] : '');
-  set('esPayment', s.payment || 'Cash'); set('esTotal', money(s.total));
+  set('esPromoAmount', Number(s.promoAmount || 0) > 0 ? s.promoAmount : (legacyPromo ? s.discount : ''));
+  set('esPromoCompany', s.promoCompany || (promoParen ? promoParen[1] : '') || (legacyPromo ? (s.brand || '') : ''));
+  document.getElementById('esPromoNote').textContent = legacyPromo
+    ? 'Old Promo discount moved to Promo below — discount is now 0. Check the company name, then Save changes.'
+    : 'Promo is company payback — it will not change the customer payable.';
+  set('esPayment', s.payment || 'Cash'); syncEditSaleTotal();
   document.getElementById('editSaleModal').classList.remove('hidden');
 };
 document.getElementById('esSaveBtn').addEventListener('click', async () => {
@@ -3548,21 +3568,28 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   if(!s) return;
   const get = el => document.getElementById(el).value.trim();
   const price = parseNum(get('esPrice')), discount = parseNum(get('esDiscount'));
+  const promoRaw = get('esPromoAmount');
+  const promo = promoRaw === '' ? 0 : parseNum(promoRaw);
+  const promoCompany = get('esPromoCompany');
   if(!Number.isFinite(price) || price < 0 || !Number.isFinite(discount) || discount < 0){ alert('Enter valid price and discount.'); return; }
+  if(!Number.isFinite(promo) || promo < 0){ alert('Enter a valid promo amount.'); return; }
+  if(promo > 0 && !promoCompany){ alert('Type the promo company / brand name.'); return; }
+  if(discount > 0 && !get('esReferenceName')){ alert('Type the reference name — whose reference is this discount?'); return; }
   const total = r2(s.qty * price - discount);
-  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount, payment_method: get('esPayment'), paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
+  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount, promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: get('esPayment'), paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
   try {
     const { error } = await sb.from('sales').update(upd).eq('id', editSaleId);
     if(error) throw error;
-    if(get('esDiscountType')){
-      const dt = get('esDiscountType') === 'Reference' && get('esReferenceName') ? 'Reference (' + get('esReferenceName') + ')' : (get('esDiscountType') === 'Promo' && get('esReferenceName') ? 'Promo (' + get('esReferenceName') + ')' : get('esDiscountType'));
-      const { error: dtErr } = await sb.from('sales').update({ discount_type: dt }).eq('id', editSaleId);
-      if(dtErr) alert('Sale updated, but discount type was not saved.');
-    }
+    const dt = discount > 0 ? 'Reference (' + get('esReferenceName') + ')' : null;
+    const { error: dtErr } = await sb.from('sales').update({ discount_type: dt }).eq('id', editSaleId);
+    if(dtErr) alert('Sale updated, but discount type was not saved.');
     document.getElementById('editSaleModal').classList.add('hidden');
     await loadProductsOnline();
     alert('Sale updated.');
-  } catch(err){ alert('Could not update sale: ' + friendlyError(err)); }
+  } catch(err){
+    if(/promo_amount|promo_company/i.test(String((err && err.message) || err))) alert('Promo could not be saved — run the promo SQL file (supabase-promo-v376.sql) in Supabase first. Nothing was changed.');
+    else alert('Could not update sale: ' + friendlyError(err));
+  }
 });
 window.whatsAppInvoice = id => {
   const line = state.sales.find(x => x.id === id);
@@ -5759,7 +5786,6 @@ function renderReport(){
   const expenses = state.expenses || [];
   const expRows = expenses.map((e, i) => `<tr><td>${i + 1}</td><td>${nm(e.particular)}</td><td>${money(e.amount)}</td><td class="no-print"><button class="danger sm" onclick="deleteDailyExpense('${esc(e.id)}')">✕</button></td></tr>`);
   const expTotal = r2(expenses.reduce((a, e) => a + e.amount, 0));
-  const promoTotal = r2(sales.reduce((a, s) => a + (/^promo\b/i.test(s.discountType || '') ? s.discount : 0) + Number(s.promoAmount || 0), 0));
   // Yesterday's closing becomes today's opening automatically; today's
   // deposit stays blank until the manager enters it at day end
   // (Afia, 2026-12-15).
@@ -5833,7 +5859,6 @@ function renderReport(){
         <h4>Daily Expend Status</h4>
         <table><thead><tr><th>SL No.</th><th>Particular</th><th class="num">Amount</th><th class="no-print"></th></tr></thead>
         <tbody>${expRows.join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b">No expense this day.</td></tr>'}
-        ${promoTotal > 0 ? `<tr><td></td><td>Promo (company will pay back)</td><td class="num">${money(promoTotal)}</td><td class="no-print"></td></tr>` : ''}
         <tr class="sheet-total"><td></td><td>Total Expend Tk</td><td class="num">${money(expTotal)}</td><td class="no-print"></td></tr></tbody></table>
         <div class="sheet-remarks">Remarks</div>
       </div>
