@@ -78,6 +78,11 @@ button.royal{background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e
 .sr-chip.active{background:#1d4ed8;color:#fff}
 .sr-chip .cnt{background:#dbeafe;color:#1e40af;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800}
 .sr-chip.active .cnt{background:rgba(255,255,255,.28);color:#fff}
+.sr-chip.acc{border-color:#f59e0b}
+.sr-chip.acc:hover{background:#fffbeb}
+.sr-chip.acc.active{background:#d97706;color:#fff}
+.sr-chip.acc .cnt{background:#fef3c7;color:#92400e}
+.sr-chip.acc.active .cnt{background:rgba(255,255,255,.28);color:#fff}
 .sr-logo{display:inline-block;color:#fff;font-weight:900;font-size:12.5px;line-height:1.25;padding:2px 9px;border-radius:4px;letter-spacing:.4px;background:#64748b}
 .lg-nokia{background:linear-gradient(90deg,#124191,#00a651);border-radius:3px;letter-spacing:1px}
 .lg-oppo{background:#046a38;letter-spacing:1.5px}
@@ -621,7 +626,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.77</p>
+  <p>Mobile Showroom Management · Version 3.78</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1338,7 +1343,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.77 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.78 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4887,33 +4892,38 @@ function stockReportHtml(){
   // Brand-wise stock sheet for every showroom (Afia, 2026-12-15):
   // groups like "OPPO Mobile" / "OPPO Accessories", models summed
   // across IMEI rows, per-group pcs/value and a grand total.
-  // Brand chips with logos on top (Afia, 2026-12-20): tap a brand
-  // to see only that brand, All shows everything. Counts are the
-  // actual pcs in stock in this showroom.
+  // Brand chips with logos on top (Afia, 2026-12-20): Mobile stock
+  // is counted by brand; Accessories get their own separate chip and
+  // qty, never mixed into a brand count. All = Mobile + Accessories.
+  // Tap a chip to filter, All shows everything.
   const allItems = currentProducts().filter(p => Number(p.qty || 0) > 0);
   const ORDER = ['Vivo','Oppo','Realme','Honor','Samsung','Nokia','Extra','HTC','ZTE'];
   const brandKey = p => String(p.brand || '').trim().toLowerCase() || 'other';
+  const isMobile = p => normCategory(p.category) === 'Mobile';
   const brandCounts = new Map();
-  allItems.forEach(p => {
+  allItems.filter(isMobile).forEach(p => {
     const k = brandKey(p);
     const e = brandCounts.get(k) || { brand: String(p.brand || '').trim() || 'Other', qty: 0 };
     e.qty += Number(p.qty || 0);
     brandCounts.set(k, e);
   });
-  if(stockBrandFilter && !brandCounts.has(stockBrandFilter)) stockBrandFilter = '';
-  const items = stockBrandFilter ? allItems.filter(p => brandKey(p) === stockBrandFilter) : allItems;
+  const accessoriesQty = allItems.filter(p => !isMobile(p)).reduce((a, p) => a + Number(p.qty || 0), 0);
+  if(stockBrandFilter && stockBrandFilter !== '__accessories' && !brandCounts.has(stockBrandFilter)) stockBrandFilter = '';
+  if(stockBrandFilter === '__accessories' && !accessoriesQty) stockBrandFilter = '';
+  let items = stockBrandFilter ? allItems.filter(p => stockBrandFilter === '__accessories' ? !isMobile(p) : isMobile(p) && brandKey(p) === stockBrandFilter) : allItems;
   const chipRank = name => { const i = ORDER.findIndex(o => o.toLowerCase() === name.toLowerCase()); return i === -1 ? ORDER.length : i; };
   // Sheba Smartphone Cafe is the multi-brand showroom — all brand
   // chips there (and Warehouse). A single-brand showroom shows only
   // its own brand chip (Afia, 2026-12-20).
   const branchBrand = /smartphone cafe/i.test(branch()) ? '' : (ORDER.find(b => branch().toLowerCase().includes(b.toLowerCase())) || '');
-  if(branchBrand && stockBrandFilter && stockBrandFilter !== branchBrand.toLowerCase()) stockBrandFilter = '';
+  if(branchBrand && stockBrandFilter && stockBrandFilter !== '__accessories' && stockBrandFilter !== branchBrand.toLowerCase()){ stockBrandFilter = ''; items = allItems; }
   const chipEntries = [...brandCounts.entries()].filter(([k]) => !branchBrand || k === branchBrand.toLowerCase());
   const totalAllQty = allItems.reduce((a, p) => a + Number(p.qty || 0), 0);
   const chipsHtml = `<div class="sr-chips no-print">
     <button type="button" class="sr-chip${stockBrandFilter ? '' : ' active'}" data-brand="" onclick="setStockBrand(this.dataset.brand)">All<span class="cnt">${totalAllQty}</span></button>
     ${chipEntries.sort((a, b) => (a[0] === 'other') - (b[0] === 'other') || chipRank(a[1].brand) - chipRank(b[1].brand) || a[1].brand.localeCompare(b[1].brand)).map(([k, e]) =>
       `<button type="button" class="sr-chip${stockBrandFilter === k ? ' active' : ''}" data-brand="${esc(k)}" onclick="setStockBrand(this.dataset.brand)">${brandLogoHtml(e.brand)}<span class="cnt">${e.qty}</span></button>`).join('')}
+    ${accessoriesQty ? `<button type="button" class="sr-chip acc${stockBrandFilter === '__accessories' ? ' active' : ''}" data-brand="__accessories" onclick="setStockBrand(this.dataset.brand)">Accessories<span class="cnt">${accessoriesQty}</span></button>` : ''}
   </div>`;
   const groups = new Map();
   items.forEach(p => {
@@ -4954,11 +4964,11 @@ function stockReportHtml(){
   <div class="sheet-paper">
     <div class="sheet-head">
       <h3>${esc(branch())}</h3>
-      <span class="sheet-title">Stock Report — Brand Wise${stockBrandFilter ? ' (' + esc((brandCounts.get(stockBrandFilter) || {}).brand || '') + ')' : ''}</span>
+      <span class="sheet-title">Stock Report — Brand Wise${stockBrandFilter ? ' (' + esc(stockBrandFilter === '__accessories' ? 'Accessories' : (brandCounts.get(stockBrandFilter) || {}).brand || '') + ')' : ''}</span>
     </div>
     ${chipsHtml}
     ${groupsHtml || '<div class="empty">No stock in this branch.</div>'}
-    <div class="sr-grand"><span>${stockBrandFilter ? esc((brandCounts.get(stockBrandFilter) || {}).brand || '') + ' Total' : 'Grand Total'}</span><span>${totalQty} pcs · ${money(totalValue)}</span></div>
+    <div class="sr-grand"><span>${stockBrandFilter ? esc(stockBrandFilter === '__accessories' ? 'Accessories' : (brandCounts.get(stockBrandFilter) || {}).brand || '') + ' Total' : 'Grand Total'}</span><span>${totalQty} pcs · ${money(totalValue)}</span></div>
     <p class="small no-print">Stock value at cost price. Only products with stock are listed.</p>
   </div>`;
 }
