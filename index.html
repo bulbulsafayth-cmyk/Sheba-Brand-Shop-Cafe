@@ -626,7 +626,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.82</p>
+  <p>Mobile Showroom Management · Version 3.83</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -840,7 +840,7 @@ body{transition:background 3s ease}
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
        <div class="pos-row">
         <div><label class="lbl">Quantity</label><div class="stepper"><button type="button" id="qMinus">−</button><input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1"><button type="button" id="qPlus">+</button></div></div>
-        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"><label class="lbl" style="margin-top:10px">Promo (৳, optional)</label><div style="display:flex;gap:6px"><input id="salePromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount" style="flex:1;min-width:0"><input id="salePromoCompany" placeholder="Company / brand" style="flex:1;min-width:0"></div><div class="small">Company payback — customer payable will not change.</div></div>
+        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"><label class="lbl" style="margin-top:10px">Promo (৳, optional)</label><div style="display:flex;gap:6px"><input id="salePromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount" style="flex:1;min-width:0"><input id="salePromoCompany" placeholder="Company / brand" style="flex:1;min-width:0"></div><div class="small">Promo will be deducted from customer payable.</div></div>
        </div>
        <button type="button" class="royal wide" id="addCartBtn">+ Add to cart</button>
        <div id="manualAddBox" class="hidden" style="margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px">
@@ -1290,10 +1290,10 @@ body{transition:background 3s ease}
       <input id="esDiscount" type="number" min="0" step="0.01" placeholder="Discount (৳)" oninput="syncEditSaleTotal()">
       <select id="esDiscountType"><option value="">Discount type</option><option>Reference</option></select>
       <input id="esReferenceName" placeholder="Reference — whose name?">
-      <input id="esPromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount (৳, optional)">
+      <input id="esPromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount (৳, optional)" oninput="syncEditSaleTotal()">
       <input id="esPromoCompany" placeholder="Promo company / brand">
     </div>
-    <p class="small" id="esPromoNote" style="margin:8px 0 0">Promo is company payback — it will not change the customer payable.</p>
+    <p class="small" id="esPromoNote" style="margin:8px 0 0">Promo will be deducted from customer payable.</p>
     <h3 style="margin-top:16px">Step 3 — Collection</h3>
     <div class="formgrid">
       <input id="esPayment" placeholder="Payment method">
@@ -1365,7 +1365,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.82 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.83 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1928,7 +1928,7 @@ async function loadTransactionsOnline(br, seq){
     const p = byId.get(x.product_id) || {};
     const qty = Number(x.quantity), price = Number(x.unit_price), cost = Number(x.unit_cost);
     const discount = Number(x.discount || 0);
-    const total = r2(qty * price - discount);
+    const total = r2(qty * price - discount - Number((promoMap.get(x.id) || {}).promo_amount || 0));
     const paidInitial = (x.paid_amount === null || x.paid_amount === undefined) ? total : Number(x.paid_amount);
     const due = Math.max(0, r2(total - paidInitial - (paySum.get(x.id) || 0)));
     return {
@@ -2877,10 +2877,10 @@ function syncSaleQty(){
 }
 
 function cartTotals(){
-  let gross = 0, disc = 0;
-  cart.forEach(c => { const p = productById(c.productId); if(p){ gross += p.price * c.qty; disc += c.discount; } });
-  gross = r2(gross); disc = r2(disc);
-  return { gross, disc, total: r2(gross - disc) };
+  let gross = 0, disc = 0, promo = 0;
+  cart.forEach(c => { const p = productById(c.productId); if(p){ gross += p.price * c.qty; disc += c.discount; promo += c.promo || 0; } });
+  gross = r2(gross); disc = r2(disc); promo = r2(promo);
+  return { gross, disc, promo, total: r2(gross - disc - promo) };
 }
 
 function renderCart(){
@@ -2890,7 +2890,7 @@ function renderCart(){
   cart.forEach((c, i) => {
     const p = productById(c.productId);
     if(!p) return;
-    const line = r2(p.price * c.qty - c.discount);
+    const line = r2(p.price * c.qty - c.discount - (c.promo || 0));
     rows.push(`<tr><td>${nm(p.name)}${p.imei ? '<div class="small">IMEI: ' + esc(p.imei) + '</div>' : ''}</td>
       <td><span class="qb">${c.qty}</span></td><td>${money(p.price)}</td><td>${money(c.discount)}${c.discount > 0 && c.discountType ? '<div class="small">' + esc(c.discountType) + '</div>' : ''}${c.promo > 0 ? '<div class="small">Promo ' + money(c.promo) + (c.promoCompany ? ' (' + esc(c.promoCompany) + ')' : '') + '</div>' : ''}</td><td>${money(line)}</td>
       <td><button type="button" class="danger sm" onclick="removeFromCart(${i})">×</button></td></tr>`);
@@ -2923,6 +2923,7 @@ function addToCart(){
   const promoCompany = document.getElementById('salePromoCompany').value.trim();
   if(!Number.isFinite(promo) || promo < 0){ alert('Enter a valid promo amount.'); return; }
   if(promo > 0 && !promoCompany){ alert('Type the promo company / brand name.'); return; }
+  if(r2(newDisc + (existing ? existing.promo || 0 : 0) + promo) > maxDisc){ alert('Discount + Promo cannot be more than ' + money(maxDisc) + '.'); return; }
   const refName = document.getElementById('saleReferenceName').value.trim();
   if(disc > 0 && !refName){ alert(document.getElementById('saleDiscountType').value === 'Promo' ? 'Type the promo brand name.' : 'Type the reference name — whose reference is this discount?'); return; }
   const discountType = document.getElementById('saleDiscountType').value === 'Reference' && refName
@@ -2951,6 +2952,7 @@ function updateSalePreview(){
   const memoNo = String(document.getElementById('saleMemo')?.value || '').trim();
   box.innerHTML = `<div class="sum"><span>Subtotal (${cart.reduce((a,c)=>a+c.qty,0)} items)</span><b>${money(t.gross)}</b></div>` +
     `<div class="sum"><span>Discount</span><b>− ${money(t.disc)}</b></div>` +
+    (t.promo > 0 ? `<div class="sum"><span>Promo</span><b>− ${money(t.promo)}</b></div>` : '') +
     (memoNo ? `<div class="sum"><span>Memo No.</span><b>${esc(memoNo)}</b></div>` : '') +
     `<div class="sum big"><span>Payable</span><span>${money(t.total)}</span></div>` +
     (due > 0 ? `<div class="sum"><span>Received</span><b>${money(Number.isFinite(paid) ? paid : 0)}</b></div><div class="sum due"><span>Remaining</span><span>${money(due)}</span></div>` : '');
@@ -3267,11 +3269,11 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
     const itemRows = cart.map(c => {
       const p = productById(c.productId);
       if(!p) return '';
-      const line = r2(p.price * c.qty - c.discount);
+      const line = r2(p.price * c.qty - c.discount - (c.promo || 0));
       return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px">
         <strong>${nm(p.name + (p.variant ? ' ' + p.variant : '') + (p.color ? ' — ' + p.color : ''))}</strong>
         ${p.imei ? `<div class="small">IMEI: ${esc(p.imei)}</div>` : ''}
-        <div class="small">${money(p.price)} × ${c.qty}${c.discount ? ' − discount ' + money(c.discount) + (c.discountType ? ' (' + esc(c.discountType) + ')' : '') : ''} = <strong>${money(line)}</strong>${c.promo > 0 ? '<div>Promo (company payback): ' + money(c.promo) + (c.promoCompany ? ' — ' + esc(c.promoCompany) : '') + '</div>' : ''}</div>
+        <div class="small">${money(p.price)} × ${c.qty}${c.discount ? ' − discount ' + money(c.discount) + (c.discountType ? ' (' + esc(c.discountType) + ')' : '') : ''} = <strong>${money(line)}</strong>${c.promo > 0 ? '<div>− Promo: ' + money(c.promo) + (c.promoCompany ? ' — ' + esc(c.promoCompany) : '') + '</div>' : ''}</div>
       </div>`;
     }).join('');
     document.getElementById('saleSavePreviewBody').innerHTML = `
@@ -3290,7 +3292,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   try {
     const invId = await rpcData('record_cart_sale', {
       p_branch_id: br.id,
-      p_items: cart.map(c => ({ product_id: c.productId, quantity: c.qty, discount: c.discount })),
+      p_items: cart.map(c => ({ product_id: c.productId, quantity: c.qty, discount: r2(c.discount + (c.promo || 0)) })),
       p_paid_amount: paid,
       p_payment_method: getSalePaymentMethod(),
       p_customer_name: customer || null,
@@ -3311,7 +3313,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
     if(promoLines.length && invId){
       try {
         for(const c of promoLines){
-          const { error: promoErr } = await sb.from('sales').update({ promo_amount: c.promo, promo_company: c.promoCompany || null }).eq('invoice_id', invId).eq('product_id', c.productId);
+          const { error: promoErr } = await sb.from('sales').update({ discount: c.discount, promo_amount: c.promo, promo_company: c.promoCompany || null }).eq('invoice_id', invId).eq('product_id', c.productId);
           if(promoErr) throw promoErr;
         }
       } catch(promoErr2){
@@ -3537,7 +3539,8 @@ window.syncEditSaleTotal = () => {
   if(!s) return;
   const price = parseNum(document.getElementById('esPrice').value);
   const discount = parseNum(document.getElementById('esDiscount').value);
-  document.getElementById('esTotal').value = money(r2(s.qty * (Number.isFinite(price) ? price : 0) - (Number.isFinite(discount) ? discount : 0)));
+  const promo = parseNum(document.getElementById('esPromoAmount').value);
+  document.getElementById('esTotal').value = money(r2(s.qty * (Number.isFinite(price) ? price : 0) - (Number.isFinite(discount) ? discount : 0) - (Number.isFinite(promo) ? promo : 0)));
 };
 window.editSale = id => {
   const s = state.sales.find(x => x.id === id);
@@ -3547,8 +3550,8 @@ window.editSale = id => {
   set('esCustomer', s.customer || ''); set('esPhone', s.phone || ''); set('esDate', s.date);
   set('esProduct', s.name + (s.variant ? ' ' + s.variant : '') + (s.imei ? ' · ' + s.imei : ''));
   // Old sales saved Promo as a discount type (Afia, 2026-12-20): move it
-  // into the Promo fields and clear the discount, so saving records the
-  // full price as the sale amount and Promo once, as company payback.
+  // into the Promo fields and clear the discount; Promo is deducted
+  // from payable (MRP 27,899 - Promo 3,900 = customer pays 23,999).
   const legacyPromo = /^promo\b/i.test(s.discountType || '') && Number(s.discount || 0) > 0;
   const promoParen = String(s.discountType || '').match(/^promo\s*\((.*)\)$/i);
   set('esPrice', s.unitPrice); set('esDiscount', legacyPromo ? 0 : (s.discount || 0));
@@ -3558,8 +3561,8 @@ window.editSale = id => {
   set('esPromoAmount', Number(s.promoAmount || 0) > 0 ? s.promoAmount : (legacyPromo ? s.discount : ''));
   set('esPromoCompany', s.promoCompany || (promoParen ? promoParen[1] : '') || (legacyPromo ? (s.brand || '') : ''));
   document.getElementById('esPromoNote').textContent = legacyPromo
-    ? 'Old Promo discount moved to Promo below — discount is now 0. Check the company name, then Save changes.'
-    : 'Promo is company payback — it will not change the customer payable.';
+    ? 'Old Promo discount moved to Promo below — discount is now 0, Promo will be deducted from payable. Check the company name, then Save changes.'
+    : 'Promo will be deducted from customer payable.';
   set('esPayment', s.payment || 'Cash'); syncEditSaleTotal();
   document.getElementById('editSaleModal').classList.remove('hidden');
 };
@@ -3575,7 +3578,8 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   if(!Number.isFinite(promo) || promo < 0){ alert('Enter a valid promo amount.'); return; }
   if(promo > 0 && !promoCompany){ alert('Type the promo company / brand name.'); return; }
   if(discount > 0 && !get('esReferenceName')){ alert('Type the reference name — whose reference is this discount?'); return; }
-  const total = r2(s.qty * price - discount);
+  if(r2(discount + promo) > r2(s.qty * price)){ alert('Discount + Promo cannot be more than ' + money(r2(s.qty * price)) + '.'); return; }
+  const total = r2(s.qty * price - discount - promo);
   const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount, promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: get('esPayment'), paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
   try {
     const { error } = await sb.from('sales').update(upd).eq('id', editSaleId);
@@ -5215,7 +5219,7 @@ async function loadSalesReport(date, force){
       g.pcs += Number(r.quantity || 0);
       g.discount = r2(g.discount + (/^promo\b/i.test(r.discount_type || '') ? 0 : d));
       g.promo = r2(g.promo + promo);
-      g.amount = r2(g.amount + Number(r.quantity || 0) * Number(r.unit_price || 0) - d);
+      g.amount = r2(g.amount + Number(r.quantity || 0) * Number(r.unit_price || 0) - d - Number(r.promo_amount || 0));
       g.profit = r2(g.profit + Number(r.quantity || 0) * Number(r.unit_price || 0) - d + promo - Number(r.quantity || 0) * Number(r.unit_cost || 0));
       byBranch.set(r.branch_id, g);
     }
@@ -5249,7 +5253,7 @@ function salesReportHtml(){
     <div class="empty">${salesReportLoading ? 'Loading…' : 'No data yet.'}</div>
     ${salesReportNote ? `<p class="small">⚠️${esc(salesReportNote)}</p>` : ''}`;
   }
-  const rows = salesReportRows.map((r, i) => `<tr><td>${i + 1}</td><td>${nm(r.name)}</td><td>${r.pcs}</td><td>${money(r.amount)}</td><td>${money(r.promo || 0)}</td><td>${money(r.discount)}</td><td>${money(r.profit || 0)}</td><td class="no-print"><button type="button" class="secondary sm" onclick="document.getElementById('srPrev${i}').classList.toggle('hidden')">👁 Preview</button></td></tr><tr id="srPrev${i}" class="hidden no-print"><td colspan="8" style="background:#f8fbff">${(r.details || []).map((s, j) => '<p style="margin:5px 0">' + String(j + 1).padStart(2, '0') + '. ' + esc(s.product_name || 'Sale') + ' × ' + Number(s.quantity || 0) + ' — ' + money(Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0)) + '</p>').join('') || 'No sale.'}</td></tr>`);
+  const rows = salesReportRows.map((r, i) => `<tr><td>${i + 1}</td><td>${nm(r.name)}</td><td>${r.pcs}</td><td>${money(r.amount)}</td><td>${money(r.promo || 0)}</td><td>${money(r.discount)}</td><td>${money(r.profit || 0)}</td><td class="no-print"><button type="button" class="secondary sm" onclick="document.getElementById('srPrev${i}').classList.toggle('hidden')">👁 Preview</button></td></tr><tr id="srPrev${i}" class="hidden no-print"><td colspan="8" style="background:#f8fbff">${(r.details || []).map((s, j) => '<p style="margin:5px 0">' + String(j + 1).padStart(2, '0') + '. ' + esc(s.product_name || 'Sale') + ' × ' + Number(s.quantity || 0) + ' — ' + money(Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0)) + '</p>').join('') || 'No sale.'}</td></tr>`);
   const totalPcs = salesReportRows.reduce((a, r) => a + r.pcs, 0);
   const totalAmt = r2(salesReportRows.reduce((a, r) => a + r.amount, 0));
   const totalDiscount = r2(salesReportRows.reduce((a, r) => a + r.discount, 0));
@@ -5760,7 +5764,7 @@ function renderReport(){
     const ss = activeSales();
     const promo = r2(ss.reduce((a,s) => a + (/^promo\b/i.test(s.discountType || '') ? s.discount : 0) + Number(s.promoAmount || 0), 0));
     const profit = r2(ss.reduce((a,s) => a + s.profit, 0));
-    const discount = r2(ss.reduce((a,s) => a + s.discount, 0));
+    const discount = r2(ss.reduce((a,s) => a + (/^promo\b/i.test(s.discountType || '') ? 0 : s.discount), 0));
     const cost = r2(ss.reduce((a,s) => a + (s.total - s.profit + (/^promo\b/i.test(s.discountType || '') ? s.discount : 0) + Number(s.promoAmount || 0)), 0));
     rt.innerHTML = [['Total Promo', promo], ['Total Profit', profit], ['Total Cost', cost], ['Total Discount', discount]]
       .map(([label, v]) => '<div class="card"><div class="label">' + label + '</div><div class="value">' + money(v) + '</div></div>').join('');
@@ -5827,7 +5831,7 @@ function renderReport(){
       <select id="expParticularSel" onchange="syncExpParticular()" style="width:100%;margin-bottom:8px">
         <option>Nasta</option><option>Transport / Rickshaw</option><option>Electricity Bill</option>
         <option>Internet Bill</option><option>Stationery</option><option>Cleaning</option>
-        <option>Tea / Snacks</option><option>Repair</option><option>Promo</option><option>Other (type)</option>
+        <option>Tea / Snacks</option><option>Repair</option><option>Other (type)</option>
       </select>
       <input id="expParticular" placeholder="Particular (e.g. Nasta)" style="width:100%;margin-bottom:8px;display:none">
       <input id="expAmount" type="number" min="0" step="0.01" placeholder="Amount (৳)" style="width:100%;margin-bottom:8px">
@@ -5952,7 +5956,7 @@ function allShowroomHtml(){
       const qty = r ? Number(r.quantity || 0) : 0;
       const promoOnly = r && /^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0;
       const promo = r ? Number(r.discount || 0) + Number(r.promo_amount || 0) : 0;
-      const amt = r ? r2(qty * Number(r.unit_price || 0) - Number(r.discount || 0) + promoOnly) : 0;
+      const amt = r ? r2(qty * Number(r.unit_price || 0) - Number(r.discount || 0) - Number(r.promo_amount || 0)) : 0;
       totQty += qty; totAmt += amt; totPromo += promo;
       body += '<tr>' + (i === 0 ? '<td rowspan="' + lines.length + '" style="background:' + bg + ';color:' + fg + ';font-weight:800;text-align:center;vertical-align:middle;border:1px solid #94a3b8">' + label + '</td>' : '') +
         '<td>' + (r ? esc(r.product_name || '') : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (Number(r.promo_amount || 0) > 0 ? 'Promo' + (r.promo_company ? ' (' + esc(r.promo_company) + ')' : '') + (/^reference/i.test(r.discount_type || '') ? ' / ' + esc(r.discount_type) : '') : (/^promo\b/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (Number(r.discount || 0) > 0 ? 'Discount' : 'MRP')))) : '') + '</td></tr>';
@@ -6011,13 +6015,13 @@ async function loadAllShowrooms(){
     const date = today();
     const [prodRows, saleRows] = await Promise.all([
       fetchAll(() => sb.from('products').select('branch_id,quantity').order('id', { ascending: true })),
-      fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,created_at,voided')
+      fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,promo_amount,created_at,voided')
         .gte('created_at', date + 'T00:00:00+06:00').eq('voided', false).order('id', { ascending: true }))
     ]);
     const stock = {}, sale = {};
     (prodRows || []).forEach(p => { stock[p.branch_id] = (stock[p.branch_id] || 0) + Number(p.quantity || 0); });
     (saleRows || []).filter(s => dateOf(s.created_at) === date)
-      .forEach(s => { sale[s.branch_id] = r2((sale[s.branch_id] || 0) + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0)); });
+      .forEach(s => { sale[s.branch_id] = r2((sale[s.branch_id] || 0) + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0)); });
     const branches = listableBranches();
     box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">' +
       branches.map(b => `<div style="background:#fff;border:1px solid #e2e8f0;border-top:4px solid #1d4ed8;border-radius:13px;padding:13px">
@@ -6044,11 +6048,11 @@ async function searchImei(){
     for(const p of prods){
       let soldHtml = '';
       const { data: sales } = await sb.from('sales')
-        .select('branch_id,created_at,voided,quantity,unit_price,discount')
+        .select('branch_id,created_at,voided,quantity,unit_price,discount,promo_amount')
         .eq('product_imei', p.imei).eq('voided', false).order('created_at', { ascending: false }).limit(1);
       const inStock = Number(p.quantity || 0) > 0;
       if(sales && sales.length && !inStock){
-        soldHtml = `<br>Sold from <b>${esc(branchName(sales[0].branch_id))}</b> on ${esc(dateOf(sales[0].created_at))} · ${money(Number(sales[0].quantity || 1) * Number(sales[0].unit_price || 0) - Number(sales[0].discount || 0))}`;
+        soldHtml = `<br>Sold from <b>${esc(branchName(sales[0].branch_id))}</b> on ${esc(dateOf(sales[0].created_at))} · ${money(Number(sales[0].quantity || 1) * Number(sales[0].unit_price || 0) - Number(sales[0].discount || 0) - Number(sales[0].promo_amount || 0))}`;
       }
       parts.push(`<div style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:14px;margin-bottom:8px;line-height:1.7">
         <b>${nm(p.name)}${p.variant ? ' ' + esc(p.variant) : ''}${p.color ? ' — ' + esc(p.color) : ''}</b>
@@ -6266,7 +6270,7 @@ async function loadTargetCompile(date){
   try {
     const branches = listableBranches().filter(b => b.name !== 'Sheba Warehouse');
     const targets = await fetchAll(() => sb.from('daily_targets').select('branch_id,qty,value').eq('target_date', date));
-    const sales = await fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,created_at,voided').gte('created_at', date + 'T00:00:00+06:00').lt('created_at', date + 'T23:59:59+06:00').eq('voided', false));
+    const sales = await fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,promo_amount,created_at,voided').gte('created_at', date + 'T00:00:00+06:00').lt('created_at', date + 'T23:59:59+06:00').eq('voided', false));
     const inCharge = { Samsung: 'Md. Noman', Oppo: 'Nourin Afrin Jipe', Vivo: 'Jannatull Maowa', Honor: 'Jannatul Nayma', Realme: 'Priya Rudra', Multi: 'Sayem Mohammad Riad' };
     const brandOf = name => name.includes('Samsung') ? 'Samsung' : name.includes('Oppo') ? 'Oppo' : name.includes('Vivo') ? 'Vivo' : name.includes('Honor') ? 'Honor' : name.includes('Realme') ? 'Realme' : 'Multi';
     const colourOf = brand => ({ Samsung: '#2563eb', Oppo: '#22c55e', Vivo: '#1e3a8a', Honor: '#db2777', Realme: '#facc15', Multi: '#eab308' }[brand] || '#e2e8f0');
@@ -6275,7 +6279,7 @@ async function loadTargetCompile(date){
       const t = (targets || []).find(x => x.branch_id === b.id) || { qty: 0, value: 0 };
       const ss = (sales || []).filter(s => s.branch_id === b.id);
       const q = ss.reduce((a, s) => a + Number(s.quantity || 0), 0);
-      const v = r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0), 0));
+      const v = r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0), 0));
       tq += Number(t.qty || 0); tv += Number(t.value || 0); aq += q; av += v;
       const brand = brandOf(b.name);
       return '<tr style="background:' + colourOf(brand) + ';color:' + (brand === 'Realme' || brand === 'Multi' || brand === 'Oppo' ? '#111' : '#fff') + '"><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td>' + brand + '</td><td>' + esc(inCharge[brand] || '') + '</td><td>' + t.qty + '</td><td>' + t.value + '</td><td>' + q + '</td><td>' + v + '</td><td>' + (t.qty ? (q / t.qty * 100).toFixed(2) : '0.00') + '</td><td>' + (t.value ? (v / t.value * 100).toFixed(2) : '0.00') + '</td><td></td></tr>';
@@ -6310,11 +6314,11 @@ async function loadStaffRanking(){
   box.innerHTML = '<div class="empty">Loading…</div>';
   try {
     const month = repDateVal().slice(0, 7);
-    const sales = await fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,created_at,voided').gte('created_at', month + '-01T00:00:00+06:00').eq('voided', false));
+    const sales = await fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,promo_amount,created_at,voided').gte('created_at', month + '-01T00:00:00+06:00').eq('voided', false));
     const branches = listableBranches().filter(b => b.name !== 'Sheba Warehouse');
     const rows = branches.map(b => {
       const ss = (sales || []).filter(s => s.branch_id === b.id);
-      return { name: b.name, pcs: ss.reduce((a, s) => a + Number(s.quantity || 0), 0), value: r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0), 0)) };
+      return { name: b.name, pcs: ss.reduce((a, s) => a + Number(s.quantity || 0), 0), value: r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0), 0)) };
     }).sort((a, b) => b.value - a.value);
     const medals = ['🥇', '🥈', '🥉'];
     box.innerHTML = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)"><div style="background:linear-gradient(135deg,#92400e,#f59e0b);color:#fff;padding:18px;text-align:center"><b style="font-size:18px">🏆 Staff Ranking</b><br>' + esc(month) + '</div><table style="width:100%;border-collapse:collapse"><tr><th>Rank</th><th>Showroom</th><th>Qty</th><th>Sales Value</th></tr>'
