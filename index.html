@@ -486,6 +486,7 @@ td{font-variant-numeric:tabular-nums}
 .vn-main{flex:1 1 auto;min-width:0}
 .vn-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 @media print{.vn-card,.vn-item{display:none!important}}
+.vn-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.vn-tab{padding:9px 18px;border-radius:999px;border:1.5px solid #bfdbfe;background:#fff;color:#1d4ed8;font-weight:800}.vn-tab.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.vn-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;margin-top:6px;text-align:left}.vn-block-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.65;text-align:left;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:16px;margin-top:12px}
 .vn-msg{margin:10px 0;padding:11px 14px;border-radius:12px;font-weight:700}.vn-msg.ok{background:#dcfce7;color:#15803d;border:1px solid #86efac}.vn-msg.err{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5}
 /* Blocking Voice Notice (v3.73): manager must listen in full */
 .vn-block-track{height:10px;border-radius:999px;background:#dbeafe;overflow:hidden;margin:14px 0 6px}
@@ -628,7 +629,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.03</p>
+  <p>Mobile Showroom Management · Version 4.04</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -679,7 +680,7 @@ body{transition:background 3s ease}
    <button data-tab="transfers" class="adminOnly"><span class="ico">🔁</span>Transfer</button>
    <button data-tab="transferreq" class="managerOnly"><span class="ico">📨</span>Transfer Request</button>
    <button data-tab="reports"><span class="ico">📊</span>Report</button>
-   <button data-tab="voice"><span class="ico">🎙</span>Voice Notice <span id="voiceNavBadge" class="vn-badge hidden"></span></button>
+   <button data-tab="voice"><span class="ico">📣</span>Notice <span id="voiceNavBadge" class="vn-badge hidden"></span></button>
   </nav>
   <div style="margin-top:26px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px">
    <label for="branch" style="color:#0f2a6b;font-weight:800;display:block;margin-bottom:8px">Showroom</label>
@@ -1157,8 +1158,8 @@ body{transition:background 3s ease}
  <!-- VOICE NOTICE -->
  <section id="voice" class="tabcontent hidden">
   <div class="panel">
-   <h2>Voice Notice</h2>
-   <p class="small" id="vnSub">Voice notices from Admin - tap play to listen</p>
+   <h2>Notice</h2>
+   <p class="small" id="vnSub">Notices from Admin</p>
    <div id="vnMsg"></div>
    <div id="vnOut"><p class="small">Loading…</p></div>
   </div>
@@ -1230,13 +1231,14 @@ body{transition:background 3s ease}
 <!-- VOICE NOTICE BLOCKING MODAL (manager must listen in full) -->
 <div id="vnBlockModal" class="modal-overlay hidden" style="z-index:500">
  <div class="modal" style="max-width:480px;text-align:center">
-  <h3 style="margin:0 0 6px">🎙 Voice Notice</h3>
-  <p class="small" style="margin:0 0 4px">Please listen to the full notice to continue.</p>
+  <h3 style="margin:0 0 6px" id="vnBlockHeading">🎙 Voice Notice</h3>
+  <p class="small" style="margin:0 0 4px" id="vnBlockIntro">Please listen to the full notice to continue.</p>
   <p class="small" id="vnBlockCount" style="margin:0;font-weight:800;color:#dc2626"></p>
   <div id="vnBlockTitle" style="font-weight:800;font-size:17px;color:#1d4ed8;margin-top:10px;overflow-wrap:anywhere"></div>
   <p class="small hidden" id="vnBlockNote" style="margin:6px 0 0;overflow-wrap:anywhere"></p>
-  <div class="vn-block-track"><div class="vn-block-bar" id="vnBlockBar"></div></div>
-  <div class="small" id="vnBlockTime">0:00 / 0:00</div>
+  <div class="vn-block-body hidden" id="vnBlockBody"></div>
+  <div id="vnBlockVoiceWrap"><div class="vn-block-track"><div class="vn-block-bar" id="vnBlockBar"></div></div>
+  <div class="small" id="vnBlockTime">0:00 / 0:00</div></div>
   <p class="small" id="vnBlockErr" style="color:#b91c1c;font-weight:700;margin:8px 0 0"></p>
   <audio id="vnBlockAudio" preload="auto"></audio>
   <div style="margin-top:14px">
@@ -1244,7 +1246,7 @@ body{transition:background 3s ease}
    <button type="button" class="vn-block-ok" id="vnBlockOk" disabled>OK — I Have Listened</button>
    <button type="button" class="secondary sm" id="vnBlockLogout" style="margin-top:12px">Logout</button>
   </div>
-  <p class="small" style="margin-top:12px">You cannot use anything else in the software until you listen to the full notice and press OK.</p>
+  <p class="small" style="margin-top:12px">You cannot use anything else in the software until you finish this notice and press the button above.</p>
  </div>
 </div>
 
@@ -1374,7 +1376,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.03 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.04 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -7611,10 +7613,38 @@ document.getElementById('printBtn').addEventListener('click', () => {
    and every 60 seconds while a manager stays logged in. If
    cafe_voice_notices is not set up yet the badge simply stays
    hidden and the rest of the app is unaffected. */
-let _voiceUnread=null,_voiceTimer=null,_voiceBusy=false;
+let _voiceUnread=null,_voiceTimer=null,_voiceBusy=false,_noticeReceiptSetup=false,_noticeTab='voice';
 const vnReadKey=()=>'cafeVnRead_'+(currentUser?(currentUser.branch_id||currentUser.id):'');
-function vnReadSet(){try{return new Set(JSON.parse(localStorage.getItem(vnReadKey())||'[]').map(String))}catch(e){return new Set()}}
-function vnMarkRead(id){try{const st=vnReadSet();st.add(String(id));localStorage.setItem(vnReadKey(),JSON.stringify([...st].slice(-500)))}catch(e){}}
+function vnLocalReadSet(){try{return new Set(JSON.parse(localStorage.getItem(vnReadKey())||'[]').map(String))}catch(e){return new Set()}}
+/* Once-only receipt (v4.04): acknowledgement is saved on the server
+   per user (cafe_notice_receipts), so a notice finished once never
+   blocks again on any device. localStorage stays as a fallback and
+   old local acknowledgements are migrated to the server. Until
+   supabase-notice-v404.sql is run, only the local fallback works. */
+async function vnReadSet(){
+  const read=vnLocalReadSet();
+  if(!currentUser||!sb)return read;
+  try{
+    const rows=await fetchAll(()=>sb.from('cafe_notice_receipts').select('notice_id').eq('user_id',currentUser.id));
+    rows.forEach(r=>read.add(String(r.notice_id)));
+    _noticeReceiptSetup=false;
+    const localOnly=[...vnLocalReadSet()].filter(id=>!rows.some(r=>String(r.notice_id)===id));
+    if(localOnly.length){
+      try{await sb.from('cafe_notice_receipts').upsert(localOnly.map(id=>({notice_id:id,user_id:currentUser.id,branch_id:currentUser.branch_id||null})),{onConflict:'notice_id,user_id',ignoreDuplicates:true})}catch(e){}
+    }
+  }catch(e){_noticeReceiptSetup=true}
+  return read;
+}
+async function vnMarkRead(id){
+  try{const st=vnLocalReadSet();st.add(String(id));localStorage.setItem(vnReadKey(),JSON.stringify([...st].slice(-500)))}catch(e){}
+  if(!currentUser||!sb)return false;
+  try{
+    const r=await sb.from('cafe_notice_receipts').upsert({notice_id:id,user_id:currentUser.id,branch_id:currentUser.branch_id||null},{onConflict:'notice_id,user_id',ignoreDuplicates:true});
+    if(r&&r.error)throw r.error;
+    _noticeReceiptSetup=false;return true;
+  }catch(e){_noticeReceiptSetup=true;return false}
+}
+function vnIsText(n){return n&&(n.notice_type==='text'||(!n.audio_path&&(n.body||n.note)))}
 function vnForMe(n){return !n.recipient_branch_id||(currentUser&&String(n.recipient_branch_id)===String(currentUser.branch_id))}
 function paintVoiceBadge(){
   const b=document.getElementById('voiceNavBadge');if(!b)return;
@@ -7628,7 +7658,7 @@ async function refreshVoiceBadge(){
   _voiceBusy=true;
   try{
     const rows=await fetchAll(()=>sb.from('cafe_voice_notices').select('id,recipient_branch_id').order('created_at',{ascending:false}).order('id'));
-    const read=vnReadSet();
+    const read=await vnReadSet();
     _voiceUnread=rows.filter(n=>vnForMe(n)&&!read.has(String(n.id))).length;
   }catch(e){_voiceUnread=null}
   _voiceBusy=false;
@@ -7673,7 +7703,7 @@ async function checkVoiceBlock(){
   _vnBlockBusy=true;
   try{
     const rows=await fetchAll(()=>sb.from('cafe_voice_notices').select('*').order('created_at',{ascending:true}).order('id'));
-    const read=vnReadSet();
+    const read=await vnReadSet();
     const queue=rows.filter(n=>vnForMe(n)&&!read.has(String(n.id)));
     if(queue.length&&currentUser&&!isAdmin()){
       _vnBlockQueue=queue;_vnBlockIdx=0;
@@ -7684,14 +7714,28 @@ async function checkVoiceBlock(){
 }
 async function showVoiceBlockItem(){
   const m=vnBlockEl('vnBlockModal');if(!m)return;
-  const read=vnReadSet();
+  const read=await vnReadSet();
   while(_vnBlockIdx<_vnBlockQueue.length&&read.has(String(_vnBlockQueue[_vnBlockIdx].id)))_vnBlockIdx++;
   if(_vnBlockIdx>=_vnBlockQueue.length){hideVoiceBlock();refreshVoiceBadge();return}
   const n=_vnBlockQueue[_vnBlockIdx];
   _vnBlockDone=false;_vnBlockMax=0;
   vnBlockEl('vnBlockCount').textContent=_vnBlockQueue.length>1?('Notice '+(_vnBlockIdx+1)+' of '+_vnBlockQueue.length):'';
   vnBlockEl('vnBlockTitle').textContent=n.title||'Voice Notice';
-  const note=vnBlockEl('vnBlockNote');note.textContent=n.note||'';note.classList.toggle('hidden',!n.note);
+  const note=vnBlockEl('vnBlockNote');note.textContent=n.note||'';note.classList.toggle('hidden',!n.note||vnIsText(n));
+  const isText=vnIsText(n);
+  vnBlockEl('vnBlockHeading').textContent=isText?'📝 Text Notice':'🎙 Voice Notice';
+  vnBlockEl('vnBlockIntro').textContent=isText?'Please read the full notice to continue.':'Please listen to the full notice to continue.';
+  const bodyEl=vnBlockEl('vnBlockBody');bodyEl.textContent=isText?(n.body||n.note||''):'';bodyEl.classList.toggle('hidden',!isText);
+  vnBlockEl('vnBlockVoiceWrap').classList.toggle('hidden',isText);
+  vnBlockEl('vnBlockPlay').classList.toggle('hidden',isText);
+  if(isText){
+    vnBlockEl('vnBlockErr').textContent='';
+    const okBtn=vnBlockEl('vnBlockOk');okBtn.disabled=false;okBtn.textContent='I Understand';
+    m.classList.remove('hidden');
+    okBtn.onclick=async()=>{okBtn.disabled=true;await vnMarkRead(n.id);_vnBlockIdx++;refreshVoiceBadge();showVoiceBlockItem()};
+    return;
+  }
+  vnBlockEl('vnBlockOk').textContent='OK — I Have Listened';
   vnBlockEl('vnBlockTime').textContent='0:00 / '+vnBlockDur(n.duration_sec);
   vnBlockEl('vnBlockBar').style.width='0%';
   vnBlockEl('vnBlockErr').textContent='';
@@ -7716,9 +7760,10 @@ async function showVoiceBlockItem(){
     if(a.paused)a.play().catch(()=>{vnBlockEl('vnBlockErr').textContent='Could not play. Tap Play notice again.'});
     else a.pause();
   };
-  vnBlockEl('vnBlockOk').onclick=()=>{
+  vnBlockEl('vnBlockOk').onclick=async()=>{
     if(!_vnBlockDone)return;
-    vnMarkRead(n.id);
+    vnBlockEl('vnBlockOk').disabled=true;
+    await vnMarkRead(n.id);
     _vnBlockIdx++;
     refreshVoiceBadge();
     showVoiceBlockItem();
@@ -7760,9 +7805,9 @@ async function loadVoiceNotice(){
   const admin=isAdmin();
   if(!currentUser)return;
   const sub=document.getElementById('vnSub');
-  if(sub)sub.textContent=admin?'Record a voice notice and send it to showrooms':'Voice notices from Admin - tap play to listen';
+  if(sub)sub.textContent=admin?'Send a voice or text notice to showrooms':'Notices from Admin';
   const MAX_SEC=180,MAX_BYTES=10*1024*1024;
-  let notices=[],setupNeeded=false,loadErr='';
+  let notices=[],setupNeeded=false,loadErr='',readSetCache=new Set();
   const showrooms=branchRows.filter(b=>b.name!=='Sheba Warehouse'&&b.name!=='Infinix Brand Shop Ctg');
   const $=id=>document.getElementById(id);
   const msg=(el,text,ok)=>{const m=document.getElementById('vnMsg');if(m)m.innerHTML=text?`<div class="vn-msg ${ok?'ok':'err'}">${esc(text)}</div>`:''};
@@ -7777,9 +7822,11 @@ async function loadVoiceNotice(){
       const rows=await fetchAll(()=>sb.from('cafe_voice_notices').select('*').order('created_at',{ascending:false}).order('id'));
       notices=admin?rows:rows.filter(vnForMe);
     }catch(e){notices=[];if(isSetupErr(e))setupNeeded=true;else loadErr=e.message||String(e)}
+    if(!admin)readSetCache=await vnReadSet();
     /* signed play URLs (private bucket); a failed one just leaves that item unplayable */
     await Promise.all(notices.map(async n=>{
       n._url='';
+      if(vnIsText(n)||!n.audio_path)return;
       try{const r=await sb.storage.from('cafe-voice-notices').createSignedUrl(n.audio_path,3600);
         if(r&&r.data&&r.data.signedUrl)n._url=r.data.signedUrl}catch(e){}
     }));
@@ -7795,11 +7842,22 @@ async function loadVoiceNotice(){
   }
   function render(){
     const out=$('vnOut');if(!out)return;
-    const read=admin?new Set():vnReadSet();
+    const read=admin?new Set():readSetCache;
     let h='';
-    if(setupNeeded)h+=`<div class="vn-msg err">Voice Notice setup needed: run supabase-voice-notice-v372.sql once in Supabase (SQL Editor), then reload this page. Until then notices cannot be sent or played.</div>`;
+    if(setupNeeded)h+=`<div class="vn-msg err">Notice setup needed: run supabase-voice-notice-v372.sql once in Supabase (SQL Editor), then reload this page. Until then notices cannot be sent or played.</div>`;
+    else if(_noticeReceiptSetup)h+=`<div class="vn-msg err">Text Notice and once-only receipt setup needed: run supabase-notice-v404.sql once in Supabase (SQL Editor), then reload this page. Voice notices still work, but a finished notice may show again on another device until then.</div>`;
     else if(loadErr)h+=`<div class="vn-msg err">${esc(loadErr)}</div>`;
     if(admin){
+      h+=`<div class="vn-tabs"><button type="button" class="vn-tab${_noticeTab==='voice'?' active':''}" data-ntab="voice">🎙 Voice Notice</button><button type="button" class="vn-tab${_noticeTab==='text'?' active':''}" data-ntab="text">📝 Text Notice</button></div>`;
+      if(_noticeTab==='text'){
+        h+=`<div class="vn-card"><h3 style="margin:0 0 12px">Write and send</h3>
+        <div class="vn-grid">
+          <div><label>Title (optional)</label><input id="vnTextTitle" placeholder="e.g. Tomorrow's delivery notice" style="width:100%;box-sizing:border-box"></div>
+          <div><label>Send to</label><select id="vnTextTo" style="width:100%;box-sizing:border-box"><option value="">All Showrooms</option>${showrooms.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select></div>
+        </div>
+        <label>Notice</label><textarea id="vnTextBody" rows="5" placeholder="Write the notice" style="width:100%;box-sizing:border-box"></textarea>
+        <div class="vn-actions"><button type="button" id="vnSendText">Send Text Notice</button></div></div>`;
+      }else{
       h+=`<div class="vn-card"><h3 style="margin:0 0 12px">Record and send</h3>
       <div class="vn-grid">
         <div><label>Title (optional)</label><input id="vnTitle" placeholder="e.g. Tomorrow's delivery notice" style="width:100%;box-sizing:border-box"></div>
@@ -7816,19 +7874,21 @@ async function loadVoiceNotice(){
         <button type="button" id="vnSend" disabled>Send Notice</button>
         <button type="button" class="secondary hidden" id="vnDelRec">Delete recording</button>
       </div></div>`;
+      }
     }
     h+=`<div class="vn-card"><h3 style="margin:0 0 6px">${admin?'Sent notices':'Notices for you'}</h3>`;
-    if(!notices.length)h+=`<p class="small">${setupNeeded?'':'No voice notice yet.'}</p>`;
+    if(!notices.length)h+=`<p class="small">${setupNeeded?'':'No notice yet.'}</p>`;
     h+=notices.map(n=>{
       const unread=!admin&&!read.has(String(n.id));
       const who=n.recipient_branch_id?(admin?esc(n.recipient_name||'One showroom'):'For you only'):'All Showrooms';
+      const isText=vnIsText(n);
       return `<div class="vn-item" data-vn="${esc(n.id)}">
-        <button type="button" class="vn-play" data-vnplay="${esc(n.id)}" title="Play / Pause">▶</button>
+        ${isText?'<div class="vn-play" style="display:flex;align-items:center;justify-content:center">📝</div>':`<button type="button" class="vn-play" data-vnplay="${esc(n.id)}" title="Play / Pause">▶</button>`}
         <div class="vn-main">
-          <div class="vn-t">${esc(n.title||'Voice Notice')}${unread?'<span class="vn-new">NEW</span>':''}</div>
-          <div class="vn-s">${esc(dateFmt(n.created_at))} &nbsp;•&nbsp; ${durFmt(n.duration_sec)} min &nbsp;•&nbsp; ${who}</div>
-          ${n.note?`<div class="vn-note">${esc(n.note)}</div>`:''}
-          ${n._url?`<audio controls preload="none" data-vnaudio="${esc(n.id)}" src="${esc(n._url)}"></audio>`:'<div class="vn-s">Audio could not be loaded. Please reload the page.</div>'}
+          <div class="vn-t">${esc(n.title||(isText?'Text Notice':'Voice Notice'))}${unread?'<span class="vn-new">NEW</span>':''}</div>
+          <div class="vn-s">${esc(dateFmt(n.created_at))} &nbsp;•&nbsp; ${isText?'Text Notice':durFmt(n.duration_sec)+' min'} &nbsp;•&nbsp; ${who}</div>
+          ${isText?`<div class="vn-body">${esc(n.body||n.note||'')}</div>`:(n.note?`<div class="vn-note">${esc(n.note)}</div>`:'')}
+          ${isText?'':(n._url?`<audio controls preload="none" data-vnaudio="${esc(n.id)}" src="${esc(n._url)}"></audio>`:'<div class="vn-s">Audio could not be loaded. Please reload the page.</div>')}
         </div>
         ${admin?`<button type="button" class="danger" data-vndel="${esc(n.id)}">Delete</button>`:''}
       </div>`;
@@ -7838,6 +7898,8 @@ async function loadVoiceNotice(){
     wire();
   }
   function wire(){
+    document.querySelectorAll('[data-ntab]').forEach(b=>b.onclick=()=>{_noticeTab=b.dataset.ntab;render()});
+    const sendText=$('vnSendText');if(sendText)sendText.onclick=sendTextNotice;
     const recBtn=$('vnRecBtn');
     if(recBtn)recBtn.onclick=()=>{if(rec&&rec.state==='recording')stopRec();else startRec()};
     const del=$('vnDelRec');if(del)del.onclick=()=>{clearRecording();msg($('vnMsg'),'Recording deleted. Record again when ready.','success')};
@@ -7852,9 +7914,9 @@ async function loadVoiceNotice(){
       const btn=document.querySelector(`[data-vnplay="${CSS.escape(a.dataset.vnaudio)}"]`);
       a.addEventListener('play',()=>{if(btn)btn.textContent='⏸'});
       a.addEventListener('pause',()=>{if(btn)btn.textContent='▶'});
-      a.addEventListener('ended',()=>{
+      a.addEventListener('ended',async()=>{
         if(btn)btn.textContent='▶';
-        if(!admin){vnMarkRead(a.dataset.vnaudio);
+        if(!admin){await vnMarkRead(a.dataset.vnaudio);readSetCache.add(String(a.dataset.vnaudio));
           const item=a.closest('.vn-item'),tag=item&&item.querySelector('.vn-new');if(tag)tag.remove();
           refreshVoiceBadge();}
       });
@@ -7862,7 +7924,7 @@ async function loadVoiceNotice(){
     document.querySelectorAll('[data-vndel]').forEach(b=>b.onclick=()=>deleteNotice(b.dataset.vndel));
   }
   async function startRec(){
-    if(setupNeeded)return msg($('vnMsg'),'Voice Notice setup is not done yet. Run supabase-voice-notice-v372.sql in Supabase first.');
+    if(setupNeeded)return msg($('vnMsg'),'Notice setup is not done yet. Run supabase-voice-notice-v372.sql in Supabase first.');
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined')
       return msg($('vnMsg'),'Voice recording is not supported in this browser. Please use Chrome on Android or PC.');
     clearRecording();
@@ -7901,6 +7963,26 @@ async function loadVoiceNotice(){
     },500);
   }
   function stopRec(){if(rec&&rec.state==='recording'){recDur=Math.min(MAX_SEC,Math.round((Date.now()-recStart)/1000));try{rec.stop()}catch(e){stopTracks()}}}
+  async function sendTextNotice(){
+    if(!admin)return;
+    const body=$('vnTextBody')?$('vnTextBody').value.trim():'';
+    if(!body)return msg($('vnMsg'),'Write the notice first, then send.');
+    const send=$('vnSendText');if(send)send.disabled=true;
+    try{
+      const toId=$('vnTextTo')?$('vnTextTo').value:'';
+      const toBranch=showrooms.find(b=>String(b.id)===String(toId));
+      const row={title:($('vnTextTitle')?$('vnTextTitle').value.trim():'')||'Text Notice',
+        note:'',body,notice_type:'text',audio_path:null,mime_type:'',duration_sec:0,
+        recipient_branch_id:toId||null,recipient_name:toBranch?toBranch.name:''};
+      const ins=await sb.from('cafe_voice_notices').insert(row);
+      if(ins&&ins.error)throw ins.error;
+      await load();render();
+      msg($('vnMsg'),'Text notice sent to '+(toBranch?toBranch.name:'All Showrooms')+'.','success');
+    }catch(e){
+      if(send)send.disabled=false;
+      msg($('vnMsg'),/notice_type|body|audio_path|column|schema cache/i.test(String(e&&e.message||e))?'Text Notice setup is not done yet. Run supabase-notice-v404.sql in Supabase, then try again.':'Could not send the notice: '+(e.message||e));
+    }
+  }
   async function sendNotice(){
     if(!admin)return;
     if(!recBlob)return msg($('vnMsg'),'Record your voice first, then send.');
@@ -7915,10 +7997,14 @@ async function loadVoiceNotice(){
       const toId=$('vnTo')?$('vnTo').value:'';
       const toBranch=showrooms.find(b=>String(b.id)===String(toId));
       const row={title:($('vnTitle')?$('vnTitle').value.trim():'')||'Voice Notice',
-        note:$('vnNote')?$('vnNote').value.trim():'',
+        note:$('vnNote')?$('vnNote').value.trim():'',notice_type:'voice',body:'',
         audio_path:path,mime_type:baseMime,duration_sec:recDur,
         recipient_branch_id:toId||null,recipient_name:toBranch?toBranch.name:''};
-      const ins=await sb.from('cafe_voice_notices').insert(row);
+      let ins=await sb.from('cafe_voice_notices').insert(row);
+      if(ins&&ins.error&&/notice_type|body|column|schema cache/i.test(String(ins.error.message||''))){
+        const legacy={...row};delete legacy.notice_type;delete legacy.body;
+        ins=await sb.from('cafe_voice_notices').insert(legacy);
+      }
       if(ins&&ins.error){try{await sb.storage.from('cafe-voice-notices').remove([path])}catch(e){}throw ins.error}
       clearRecording();
       if($('vnTitle'))$('vnTitle').value='';
@@ -7927,19 +8013,19 @@ async function loadVoiceNotice(){
       msg($('vnMsg'),'Voice notice sent to '+(toBranch?toBranch.name:'All Showrooms')+'.','success');
     }catch(e){
       if(send)send.disabled=false;
-      msg($('vnMsg'),isSetupErr(e)?'Voice Notice setup is not done yet. Run supabase-voice-notice-v372.sql in Supabase, then try again.':'Could not send the notice: '+(e.message||e));
+      msg($('vnMsg'),isSetupErr(e)?'Notice setup is not done yet. Run supabase-voice-notice-v372.sql in Supabase, then try again.':'Could not send the notice: '+(e.message||e));
     }
   }
   async function deleteNotice(id){
     if(!admin)return;
     const n=notices.find(x=>String(x.id)===String(id));if(!n)return;
-    if(!confirm('Delete this voice notice? Managers will not be able to play it.'))return;
+    if(!confirm('Delete this notice? Managers will not be able to see it.'))return;
     try{
       const r=await sb.from('cafe_voice_notices').delete().eq('id',id);
       if(r&&r.error)throw r.error;
-      try{await sb.storage.from('cafe-voice-notices').remove([n.audio_path])}catch(e){}
+      if(n.audio_path)try{await sb.storage.from('cafe-voice-notices').remove([n.audio_path])}catch(e){}
       await load();render();
-      msg($('vnMsg'),'Voice notice deleted.','success');
+      msg($('vnMsg'),'Notice deleted.','success');
     }catch(e){msg($('vnMsg'),'Could not delete: '+(e.message||e))}
   }
   await load();
