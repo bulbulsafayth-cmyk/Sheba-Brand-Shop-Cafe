@@ -628,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.99</p>
+  <p>Mobile Showroom Management · Version 4.00</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1105,6 +1105,7 @@ body{transition:background 3s ease}
     <button type="button" class="rep-card" data-rep="tracking" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔍 Transfer Tracking</button>
     <button type="button" class="rep-card" data-rep="pricehistory" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">💰 Price History</button>
     <button type="button" class="rep-card" data-rep="expense" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Expense Report</button>
+    <button type="button" class="rep-card" data-rep="stockcount" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔢 Stock Count Check</button>
    </div>
    <div class="no-print hidden" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
     <button class="secondary sm rep-tab active" id="repTabReport">Daily Sales Report</button>
@@ -1129,6 +1130,7 @@ body{transition:background 3s ease}
    <div id="dailyTargetWrap" class="hidden"></div>
    <div id="dailyRankingWrap" class="hidden"></div>
    <div id="dailyExpenseWrap" class="hidden"></div>
+   <div id="dailyStockCountWrap" class="hidden"></div>
    <div id="dailyPriceHistoryWrap" class="hidden"><h3>Price History</h3><div style="display:flex;gap:8px"><input id="priceModel" placeholder="Type model name" style="flex:1;padding:12px;border:1.5px solid #2563eb;border-radius:12px"><button type="button" class="royal" onclick="loadPriceHistory()">Search</button></div><div id="priceResult" style="margin-top:12px"></div></div>
    <div id="dailyTrackingWrap" class="hidden"><h3>Transfer Tracking</h3><div style="display:flex;gap:8px"><input id="trackImei" placeholder="Type IMEI" style="flex:1;padding:12px;border:1.5px solid #2563eb;border-radius:12px"><button type="button" class="royal" onclick="loadTransferTracking()">Search</button></div><div id="trackResult" style="margin-top:12px"></div></div>
    <div id="dailyPurchaseHistoryWrap" class="hidden">
@@ -1370,7 +1372,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.99 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.00 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5219,10 +5221,10 @@ function setReportTab(t){
   // Sales stays Admin-only.
   if(t === 'purchase' && isAdmin()) t = 'report';
   if(t === 'sales' && !isAdmin()) t = 'report';
-  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer', 'allshowroom', 'purchasehistory', 'target', 'ranking', 'tracking', 'pricehistory', 'expense'].includes(t) ? t : 'report';
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap', pricehistory: 'dailyPriceHistoryWrap', expense: 'dailyExpenseWrap' };
+  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer', 'allshowroom', 'purchasehistory', 'target', 'ranking', 'tracking', 'pricehistory', 'expense', 'stockcount'].includes(t) ? t : 'report';
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap', pricehistory: 'dailyPriceHistoryWrap', expense: 'dailyExpenseWrap', stockcount: 'dailyStockCountWrap' };
   const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales', card: 'repTabCard', transfer: 'repTabTransfer', allshowroom: 'repTabAllShowroom', purchasehistory: 'repTabPurchaseHistory', target: 'repTabTarget' };
-  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report', allshowroom: 'Print all showroom sales info', purchasehistory: 'Print purchase history', target: 'Print daily target' };
+  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report', allshowroom: 'Print all showroom sales info', purchasehistory: 'Print purchase history', target: 'Print daily target', stockcount: 'Print stock count check' };
   for(const k of Object.keys(wraps)){
     const w = document.getElementById(wraps[k]);
     if(w) w.classList.toggle('hidden', reportTab !== k);
@@ -6195,6 +6197,132 @@ function renderReport(){
   if(reportTab === 'card' && repDateVal() !== cardReportKey) loadCardReport(repDateVal());
   setReportTab(reportTab);
 }
+
+// Stock Count Check (Afia, 2026-12-21): count the physical stock,
+// type Counted beside each model, Difference = Counted - App Stock.
+// Checking only — counted numbers stay on this screen and never
+// change stock data. Manager: own showroom only; Admin: any showroom.
+let scBranchId = '';
+let scRows = null; // grouped model rows for scBranchId
+let scCounted = {}; // branchId|modelKey -> counted qty (screen only)
+let scSearch = '';
+window.loadStockCount = async (branchId) => {
+  const box = document.getElementById('dailyStockCountWrap');
+  if(!box) return;
+  const mine = !isAdmin() ? branchRows.find(b => currentUser && b.id === currentUser.branch_id) : null;
+  let target = mine || branchRows.find(b => b.id === (branchId || scBranchId)) || currentBranchRow() || listableBranches()[0];
+  if(!target){ box.innerHTML = '<div class="empty">No showroom found.</div>'; return; }
+  scBranchId = target.id;
+  box.innerHTML = '<div class="empty">Loading stock…</div>';
+  try {
+    const data = await fetchAll(() => sb.from('products')
+      .select('name,brand,category,variant,quantity')
+      .eq('branch_id', target.id)
+      .order('name', { ascending: true }).order('id', { ascending: true }));
+    const map = new Map();
+    (data || []).forEach(r => {
+      const qty = Number(r.quantity || 0);
+      if(qty <= 0) return;
+      const key = [String(r.name || '').trim().toLowerCase(), puNormVariant(r.variant),
+        String(r.brand || '').trim().toLowerCase(), normCategory(r.category)].join('|');
+      let g = map.get(key);
+      if(!g){ g = { key, name: r.name || '', variant: puDisplayVariant(r.variant), brand: r.brand || '', cat: normCategory(r.category), qty: 0 }; map.set(key, g); }
+      const dv = puDisplayVariant(r.variant);
+      if(dv.length > g.variant.length) g.variant = dv;
+      g.qty += qty;
+    });
+    scRows = [...map.values()].sort((a, b) =>
+      (a.cat === 'Mobile' ? 0 : 1) - (b.cat === 'Mobile' ? 0 : 1) ||
+      (a.brand + a.name + a.variant).localeCompare(b.brand + b.name + b.variant));
+  } catch(err){
+    scRows = null;
+    box.innerHTML = '<div class="empty">Could not load stock: ' + esc(friendlyError(err)) + '</div>';
+    return;
+  }
+  renderStockCount();
+};
+function scSummary(){
+  let countedModels = 0, short = 0, excess = 0, matched = 0, appTotal = 0, countedTotal = 0;
+  (scRows || []).forEach(g => {
+    appTotal += g.qty;
+    const v = scCounted[scBranchId + '|' + g.key];
+    if(v === undefined || v === '') return;
+    countedModels++; countedTotal += Number(v);
+    const d = Number(v) - g.qty;
+    if(d < 0) short += -d; else if(d > 0) excess += d; else matched++;
+  });
+  return { countedModels, short, excess, matched, appTotal, countedTotal, total: (scRows || []).length };
+}
+function scSummaryHtml(){
+  const s = scSummary();
+  return 'Counted <b>' + s.countedModels + ' / ' + s.total + '</b> models · App Stock <b>' + s.appTotal +
+    ' pcs</b> · Counted <b>' + s.countedTotal + ' pcs</b> · <b style="color:#dc2626">Short ' + s.short +
+    ' pcs</b> · <b style="color:#d97706">Excess ' + s.excess + ' pcs</b> · Matched ' + s.matched + ' model(s)';
+}
+window.scEdit = (idx, el) => {
+  const g = (scRows || [])[idx]; if(!g) return;
+  el.setAttribute('value', el.value); // so print/share picture shows it
+  scCounted[scBranchId + '|' + g.key] = el.value;
+  const cell = document.getElementById('scDiff' + idx);
+  if(cell){
+    if(el.value === ''){ cell.textContent = ''; cell.style.color = ''; }
+    else {
+      const d = Number(el.value) - g.qty;
+      cell.textContent = d > 0 ? '+' + d : String(d);
+      cell.style.color = d < 0 ? '#dc2626' : d > 0 ? '#d97706' : '#16a34a';
+    }
+  }
+  const sum = document.getElementById('scSummary');
+  if(sum) sum.innerHTML = scSummaryHtml();
+};
+window.scSearchEdit = (el) => {
+  scSearch = el.value;
+  renderStockCount();
+  const s2 = document.getElementById('scSearch');
+  if(s2){ s2.focus(); s2.setSelectionRange(s2.value.length, s2.value.length); }
+};
+window.scClear = () => {
+  Object.keys(scCounted).forEach(k => { if(k.startsWith(scBranchId + '|')) delete scCounted[k]; });
+  renderStockCount();
+};
+function renderStockCount(){
+  const box = document.getElementById('dailyStockCountWrap');
+  if(!box || !scRows) return;
+  const br = branchRows.find(b => b.id === scBranchId) || {};
+  const q = scSearch.trim().toLowerCase();
+  const rows = scRows.map((g, idx) => ({ g, idx }))
+    .filter(({ g }) => !q || (g.name + ' ' + g.variant + ' ' + g.brand + ' ' + g.cat).toLowerCase().includes(q)
+      || puNormVariant(g.name + ' ' + g.variant).includes(puNormVariant(q)))
+    .map(({ g, idx }) => {
+      const v = scCounted[scBranchId + '|' + g.key];
+      const has = v !== undefined && v !== '';
+      const d = has ? Number(v) - g.qty : null;
+      return '<tr><td>' + esc(g.name) + (g.variant ? ' ' + esc(g.variant) : '')
+        + '<div class="small">' + esc(g.brand || '—') + ' · ' + esc(g.cat) + '</div></td>'
+        + '<td style="text-align:right;font-weight:700">' + g.qty + '</td>'
+        + '<td style="text-align:right"><input type="number" min="0" step="1" inputmode="numeric" value="' + (has ? esc(v) : '') + '" placeholder="Count" oninput="scEdit(' + idx + ',this)" style="width:80px;text-align:right;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px"></td>'
+        + '<td id="scDiff' + idx + '" style="text-align:right;font-weight:800' + (d === null ? '' : ';color:' + (d < 0 ? '#dc2626' : d > 0 ? '#d97706' : '#16a34a')) + '">'
+        + (d === null ? '' : d > 0 ? '+' + d : d) + '</td></tr>';
+    }).join('');
+  const opts = isAdmin()
+    ? listableBranches().map(b => '<option value="' + esc(b.id) + '"' + (b.id === scBranchId ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('')
+    : '<option value="' + esc(br.id || '') + '" selected>' + esc(br.name || branch()) + '</option>';
+  box.innerHTML = '<div class="sheet-paper">'
+    + '<div class="sheet-head"><h3>' + esc(br.name || branch()) + '</h3>'
+    + '<span class="sheet-title">Stock Count Check</span></div>'
+    + '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
+    + '<select onchange="loadStockCount(this.value)"' + (isAdmin() ? '' : ' disabled') + ' style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px">' + opts + '</select>'
+    + '<input id="scSearch" placeholder="Search model" value="' + esc(scSearch) + '" oninput="scSearchEdit(this)" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px">'
+    + '<button type="button" class="secondary" onclick="scClear()">Clear counted</button></div>'
+    + '<p class="small">Count the stock in the showroom and type Counted. Difference shows short (red) or excess (orange). This only checks — stock data does not change.</p>'
+    + '<div id="scSummary" style="background:#eff6ff;border-radius:10px;padding:10px;margin:8px 0">' + scSummaryHtml() + '</div>'
+    + '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>'
+    + '<th style="text-align:left">Model</th><th style="text-align:right">App Stock</th>'
+    + '<th style="text-align:right">Counted</th><th style="text-align:right">Difference</th></tr></thead><tbody>'
+    + (rows || '<tr><td colspan="4">No stock in this showroom.</td></tr>')
+    + '</tbody></table></div></div>';
+}
+
 // All Showroom Sales Info (Afia, 2026-12-15): her Excel sheet automated.
 // Promo and Discount separate columns/totals (Afia, 2026-12-20); old
 // promo-discount sales count in Promo, reference discounts in Discount.
@@ -6476,7 +6604,7 @@ document.getElementById('repTabTransfer').addEventListener('click', () => { setR
 document.getElementById('repTabAllShowroom').addEventListener('click', () => { setReportTab('allshowroom'); loadAllShowroom(repDateVal(), true); });
 document.getElementById('repTabPurchaseHistory')?.addEventListener('click', () => setReportTab('purchasehistory'));
 document.getElementById('repTabTarget')?.addEventListener('click', () => { setReportTab('target'); renderDailyTarget(); });
-const managerReports = ['sheet','stock','sales','card','transfer','target','expense','purchasehistory']; // + Purchase History own showroom, no price (Afia, 2026-12-20)
+const managerReports = ['sheet','stock','sales','card','transfer','target','expense','purchasehistory','stockcount']; // + Purchase History own showroom, no price (Afia, 2026-12-20)
 function syncManagerReports(){
   document.querySelectorAll('.rep-card').forEach(btn => {
     btn.style.display = (!isAdmin() && !managerReports.includes(btn.dataset.rep)) ? 'none' : '';
@@ -6494,6 +6622,7 @@ document.querySelectorAll('.rep-card').forEach(btn => btn.addEventListener('clic
   if(t === 'purchasehistory') loadPurchaseReport();
   if(t === 'ranking') loadStaffRanking();
   if(t === 'expense') loadExpenseReport();
+  if(t === 'stockcount') loadStockCount();
 }));
 window.saveDailyTarget = async () => {
   const qty = Number(document.getElementById('dtQty').value || 0);
@@ -6766,7 +6895,7 @@ window.pickPurchaseModel = async (name, variant) => {
   } catch(err){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(err)) + '</div>'; }
 };
 function currentReportWrap(){
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap', pricehistory: 'dailyPriceHistoryWrap', expense: 'dailyExpenseWrap' };
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap', pricehistory: 'dailyPriceHistoryWrap', expense: 'dailyExpenseWrap', stockcount: 'dailyStockCountWrap' };
   return document.getElementById(wraps[reportTab] || 'dailyReportWrap');
 }
 document.getElementById('excelBtn').addEventListener('click', () => {
