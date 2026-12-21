@@ -628,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.02</p>
+  <p>Mobile Showroom Management · Version 4.03</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1374,7 +1374,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.02 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.03 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -6837,6 +6837,84 @@ window.loadPriceHistory = async () => {
 // Cr Sales at full MRP. Inventory lines carry model, qty, MRP rate.
 // Admin only.
 let tallyState = null; // { from, to, branchId, groups: Map branchId -> vouchers }
+// Tally Name Mapping (Afia, 2026-12-21): app model+variant -> exact
+// Tally stock item name, so XML import does not create a second stock
+// item for the same model (e.g. app "Galaxy A17 5G 6/128GB" is
+// "Galaxy A17 6/128 Gb" in Tally). Samsung defaults below are from
+// Afia's Samsung showroom Tally list (60 pcs, checked 2026-12-21;
+// Galaxy S26 confirmed NOT Ultra). Admin can edit/add mappings in
+// Tally Export; saved mappings persist on the server table
+// cafe_tally_name_mappings (SQL file supabase-tally-name-mappings-
+// v403.sql) and in this device as a fallback until that SQL is run.
+// App product names are never changed — only XML/Excel use Tally name.
+const TALLY_DEFAULT_MAPPINGS = [
+  ['Galaxy A07 4/64GB', 'Galaxy A07 4/64 Gb'],
+  ['Galaxy A07 4/128GB', 'Galaxy A07 4/128 Gb'],
+  ['Galaxy A07 6/128GB', 'Galaxy A07 6/128 Gb'],
+  ['Galaxy A08 4/64GB', 'Galaxy A08 4/64 Gb'],
+  ['Galaxy A08 6/128GB', 'Galaxy A08 6/128 Gb'],
+  ['Galaxy A17 5G 6/128GB', 'Galaxy A17 6/128 Gb'],
+  ['Galaxy A17 5G 8/128GB', 'Galaxy A17 8/128 Gb'],
+  ['Galaxy A17 5G 8/256GB', 'Galaxy A17 8/256 Gb'],
+  ['Galaxy A18 6/128GB', 'Galaxy A18 6/128 Gb'],
+  ['Galaxy A23 6/128GB', 'Galaxy A23 6/128Gb'],
+  ['Galaxy A27 5G 6/128GB', 'Galaxy A27 5G 6/128 Gb'],
+  ['Galaxy A27 5G 8/128GB', 'Galaxy A27 8/128 Gb'],
+  ['Galaxy A37 5G 8/128GB', 'Galaxy A37 8/128 Gb'],
+  ['Galaxy A37 5G 8/256GB', 'Galaxy A37 8/256 Gb'],
+  ['Galaxy A56 5G 12/256GB', 'Galaxy A56 12/256 Gb'],
+  ['Galaxy A57 5G 8/256GB', 'Galaxy A57 8/256 Gb'],
+  ['Galaxy A57 5G 12/256GB', 'Galaxy A57 12/256 Gb'],
+  ['Galaxy F13 6/128GB', 'Galaxy F13 6/128Gb'],
+  ['Galaxy M06 5G 4/64GB', 'Galaxy M06 5g 4/64 Gb'],
+  ['Galaxy M06 5G 6/128GB', 'Galaxy M06 6/128 5g 6/128 Gb'],
+  ['Galaxy S26 FE 8/256GB', 'Galaxy S26 FE 5g 8/256 Gb'],
+  ['Galaxy S26 12/256GB', 'Galaxy S26 12/256 Gb'],
+  ['Galaxy Tab 11 WiFi 4/64GB', 'Galaxy Tab A11 Wifi 4/64 Gb']
+];
+function tallyMapKey(name){
+  return String(name || '').toLowerCase().replace(/gb/g, '').replace(/[^a-z0-9]+/g, '');
+}
+let tallyMappings = null; // Map key -> { appName, tallyName }
+let tallyMappingServerOk = null; // null unknown, true table ok, false SQL not run yet
+function tallyDefaultMap(){
+  const m = new Map();
+  for(const [appName, tallyName] of TALLY_DEFAULT_MAPPINGS){
+    m.set(tallyMapKey(appName), { appName, tallyName });
+    // Sell to Showroom dropdown names start with Samsung, stock rows
+    // with Galaxy — map both spellings to the same Tally item.
+    const alias = appName.replace(/^Galaxy /, 'Samsung ');
+    if(alias !== appName) m.set(tallyMapKey(alias), { appName: alias, tallyName });
+  }
+  return m;
+}
+function tallyApplySaved(map, rows){
+  for(const r of rows || []){
+    const appName = String(r.app_name || r.appName || '').trim();
+    const tallyName = String(r.tally_name || r.tallyName || '').trim();
+    if(appName && tallyName) map.set(tallyMapKey(appName), { appName, tallyName });
+  }
+  return map;
+}
+async function tallyLoadMappings(force){
+  if(tallyMappings && !force) return tallyMappings;
+  const map = tallyDefaultMap();
+  try { tallyApplySaved(map, JSON.parse(localStorage.getItem('cafeTallyNameMappings') || '[]')); } catch(e){}
+  try {
+    const { data, error } = await sb.from('cafe_tally_name_mappings')
+      .select('app_key,app_name,tally_name');
+    if(error) throw error;
+    tallyMappingServerOk = true;
+    tallyApplySaved(map, data || []);
+  } catch(e){ tallyMappingServerOk = false; }
+  tallyMappings = map;
+  return map;
+}
+function tallyNameFor(appName, mappings){
+  const map = mappings || tallyMappings || tallyDefaultMap();
+  const hit = map.get(tallyMapKey(appName));
+  return hit && hit.tallyName ? hit.tallyName : String(appName || '');
+}
 function tallyShowrooms(){
   return listableBranches().filter(b => b.name !== 'Sheba Warehouse');
 }
@@ -6892,7 +6970,7 @@ function tallyPaymentParts(payment, received){
   return out;
 }
 // Group sale lines into one voucher per invoice (per showroom).
-function tallyBuildVouchers(rows, prodById, invNoById){
+function tallyBuildVouchers(rows, prodById, invNoById, mappings){
   const groups = new Map();
   for(const r of rows || []){
     const date = dateOf(r.created_at);
@@ -6917,7 +6995,8 @@ function tallyBuildVouchers(rows, prodById, invNoById){
     let name = r.product_name || prod.name || 'Product';
     if(prod.variant && !name.toLowerCase().includes(String(prod.variant).toLowerCase()))
       name = name + ' ' + prod.variant;
-    g.lines.push({ name, imei: r.product_imei || '', qty, rate, amount: r2(qty * rate),
+    g.lines.push({ name: tallyNameFor(name, mappings), appName: name,
+      imei: r.product_imei || '', qty, rate, amount: r2(qty * rate),
       promo, promoCompany: r.promo_company || '', discount });
     g.pcs += qty;
     g.mrp = r2(g.mrp + qty * rate);
@@ -7014,7 +7093,7 @@ function tallyExcelHtml(vouchers, showroomName, from, to){
   for(const v of vouchers){
     v.lines.forEach((l, i) => {
       rows.push('<tr><td>' + esc(v.date) + '</td><td>' + esc(v.invoiceNo || '') + '</td><td>' + esc(v.memoNo || '')
-        + '</td><td>' + esc(l.name) + '</td><td>' + esc(l.imei) + '</td><td>' + l.qty + '</td><td>' + l.rate
+        + '</td><td>' + esc(l.name) + '</td><td>' + esc(l.appName || l.name) + '</td><td>' + esc(l.imei) + '</td><td>' + l.qty + '</td><td>' + l.rate
         + '</td><td>' + l.amount + '</td><td>' + (l.promo || '') + '</td><td>' + (l.discount || '')
         + '</td><td>' + (i === 0 ? esc(v.payment || 'Cash') : '') + '</td><td>' + (i === 0 ? v.received : '')
         + '</td><td>' + (i === 0 ? esc(v.customer || '') : '') + '</td></tr>');
@@ -7031,7 +7110,7 @@ function tallyExcelHtml(vouchers, showroomName, from, to){
     + '<tr><td>' + t.mrp + '</td><td>' + t.promo + '</td><td>' + t.discount + '</td><td>' + t.payable
     + '</td><td>' + t.received + '</td></tr></table><br>'
     + '<h3>Received by ledger</h3><table><tr><th>Ledger</th><th>Amount</th></tr>' + ledgerRows + '</table><br>'
-    + '<h3>Sale lines</h3><table><tr><th>Date</th><th>Invoice</th><th>Memo</th><th>Model</th><th>IMEI</th>'
+    + '<h3>Sale lines</h3><table><tr><th>Date</th><th>Invoice</th><th>Memo</th><th>Model (Tally Name)</th><th>App Model</th><th>IMEI</th>'
     + '<th>Qty</th><th>MRP Rate</th><th>MRP Amount</th><th>Promo</th><th>Discount</th><th>Payment</th>'
     + '<th>Received</th><th>Customer</th></tr>' + rows.join('') + '</table>'
     + '</body></html>';
@@ -7080,6 +7159,7 @@ function tallyFileBase(showroomName, from, to){
     + '-' + from + '-to-' + to;
 }
 async function tallyFetch(from, to, branchId){
+  const mappings = await tallyLoadMappings();
   const start = from + 'T00:00:00+06:00';
   const endD = new Date(to + 'T00:00:00+06:00'); endD.setDate(endD.getDate() + 1);
   const end = endD.toISOString();
@@ -7113,9 +7193,90 @@ async function tallyFetch(from, to, branchId){
   for(const r of rows) if(byBranch.has(r.branch_id)) byBranch.get(r.branch_id).push(r);
   const groups = new Map();
   for(const b of showrooms)
-    groups.set(b.id, tallyBuildVouchers(byBranch.get(b.id), prodById, invNoById));
+    groups.set(b.id, tallyBuildVouchers(byBranch.get(b.id), prodById, invNoById, mappings));
   return { showrooms, groups };
 }
+function tallyMappingEditorHtml(showrooms, groups){
+  const seen = new Map(); // key -> appName shown in editor
+  for(const [appName] of TALLY_DEFAULT_MAPPINGS) seen.set(tallyMapKey(appName), appName);
+  if(tallyMappings) for(const v of tallyMappings.values())
+    if(!seen.has(tallyMapKey(v.appName))) seen.set(tallyMapKey(v.appName), v.appName);
+  for(const b of showrooms || []) for(const v of (groups && groups.get(b.id)) || [])
+    for(const l of v.lines || []){
+      const appName = l.appName || l.name;
+      if(appName && !seen.has(tallyMapKey(appName))) seen.set(tallyMapKey(appName), appName);
+    }
+  const appNames = [...seen.values()].sort((a, b) => a.localeCompare(b));
+  const rows = appNames.map(appName =>
+    '<tr class="tally-map-row"><td style="padding:6px">' + esc(appName) + '</td>'
+    + '<td style="padding:6px"><input class="tally-map-input" data-app="' + esc(appName) + '" value="'
+    + esc(tallyNameFor(appName)) + '" style="width:100%;min-width:180px;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px"></td></tr>'
+  ).join('');
+  const notice = tallyMappingServerOk === false
+    ? '<div style="margin:10px 0;background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:10px">'
+      + '<b>Setup needed for saving on all devices:</b> run <b>supabase-tally-name-mappings-v403.sql</b> '
+      + 'once in the Cafe Supabase Dashboard → SQL Editor. Until then, Save mapping keeps mappings on '
+      + 'this device only. Samsung mappings below already work in XML/Excel.</div>'
+    : '';
+  return '<div class="no-print" style="padding:0 14px 14px">'
+    + '<h3 style="margin:14px 0 4px">Tally Name Mapping</h3>'
+    + '<p class="small" style="margin:0 0 8px">App model + variant on the left, exact Tally stock item name '
+    + 'on the right. XML and Excel will use the Tally name; app product names will not change.</p>'
+    + notice
+    + '<input id="tallyMapSearch" placeholder="Search model" oninput="tallyMapFilter(this.value)" '
+    + 'style="width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:10px;margin-bottom:8px">'
+    + '<div style="overflow:auto;max-height:420px"><table style="width:100%;border-collapse:collapse">'
+    + '<thead><tr><th style="text-align:left;padding:6px">App Model</th>'
+    + '<th style="text-align:left;padding:6px">Tally Name</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+    + '<input id="tallyMapNewApp" placeholder="New app model + variant" style="flex:1;min-width:180px;padding:9px;border:1.5px solid #cbd5e1;border-radius:10px">'
+    + '<input id="tallyMapNewTally" placeholder="Tally name" style="flex:1;min-width:180px;padding:9px;border:1.5px solid #cbd5e1;border-radius:10px">'
+    + '</div>'
+    + '<button type="button" onclick="saveTallyMappings()" style="margin-top:12px;background:#b45309;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700">Save mapping</button>'
+    + '</div>';
+}
+window.tallyMapFilter = (q) => {
+  const needle = String(q || '').toLowerCase();
+  document.querySelectorAll('.tally-map-row').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(needle) ? '' : 'none';
+  });
+};
+window.saveTallyMappings = async () => {
+  if(!isAdmin()){ alert('Tally Name Mapping is for Admin only.'); return; }
+  const entries = [];
+  document.querySelectorAll('.tally-map-input').forEach(inp => {
+    const appName = String(inp.dataset.app || '').trim();
+    const tallyName = String(inp.value || '').trim();
+    if(appName && tallyName) entries.push({ appName, tallyName });
+  });
+  const newApp = (document.getElementById('tallyMapNewApp') || {}).value || '';
+  const newTally = (document.getElementById('tallyMapNewTally') || {}).value || '';
+  if(newApp.trim() && newTally.trim())
+    entries.push({ appName: newApp.trim(), tallyName: newTally.trim() });
+  else if(newApp.trim() || newTally.trim()){
+    alert('Write both the app model and the Tally name for the new mapping.'); return;
+  }
+  if(!entries.length){ alert('No mapping to save.'); return; }
+  if(!confirm('Save ' + entries.length + ' Tally name mapping(s)?\n'
+    + 'XML and Excel will use these Tally names. App product names will not change.')) return;
+  // Device fallback first, so mappings work even before the SQL is run.
+  try { localStorage.setItem('cafeTallyNameMappings', JSON.stringify(entries)); } catch(e){}
+  let serverOk = false;
+  try {
+    const rows = entries.map(e => ({ app_key: tallyMapKey(e.appName),
+      app_name: e.appName, tally_name: e.tallyName, updated_at: new Date().toISOString() }));
+    const { error } = await sb.from('cafe_tally_name_mappings')
+      .upsert(rows, { onConflict: 'app_key' });
+    if(error) throw error;
+    serverOk = true; tallyMappingServerOk = true;
+  } catch(e){ tallyMappingServerOk = false; }
+  tallyMappings = tallyApplySaved(tallyDefaultMap(), entries);
+  alert('Tally name mapping saved: ' + entries.length + ' model(s).'
+    + (serverOk ? '\nSaved on the server — all devices will use it.'
+      : '\nSaved on this device only. Run supabase-tally-name-mappings-v403.sql in the Cafe '
+        + 'Supabase SQL Editor once to save on all devices.'));
+  await loadTallyExport();
+};
 window.loadTallyExport = async () => {
   const box = document.getElementById('dailyTallyWrap');
   if(!box) return;
@@ -7171,7 +7332,8 @@ window.loadTallyExport = async () => {
       + '<tbody>' + rows + '</tbody></table>' + ledgerRows
       + '<p class="small">Sales go to Tally at full MRP; Promo goes to Promo Receivable (company), '
       + 'Discount to Discount Allowed, and Cash / Bkash / Nagad / Bank / Card / Bangla QR / Installment '
-      + 'to their own ledgers. Warehouse deliveries are not included.</p></div></div>'
+      + 'to their own ledgers. Warehouse deliveries are not included.</p></div>'
+      + tallyMappingEditorHtml(showrooms, groups) + '</div>'
       + '<p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
   } catch(e){
     tallyState = null;
@@ -7212,7 +7374,7 @@ window.tallyExportDownload = async (kind) => {
     'tally-' + (kind === 'xml' ? 'xml' : 'excel') + '-all-showrooms-' + from + '-to-' + to + '.zip');
   try { localStorage.setItem('cafeTallyLastExport', sig); } catch(e){}
 };
-window.__tally = { tallyPaymentParts, tallyBuildVouchers, tallyXml, tallyExcelHtml, tallyTotals, tallyZipBlob, tallyLedgerName };
+window.__tally = { tallyPaymentParts, tallyBuildVouchers, tallyXml, tallyExcelHtml, tallyTotals, tallyZipBlob, tallyLedgerName, tallyNameFor, tallyMapKey, TALLY_DEFAULT_MAPPINGS, tallyMappingEditorHtml };
 
 // Expense Report date range (Afia, 2026-12-20): From-To range, rows by
 // date + showroom, Expense / Promo / Discount in separate columns with
