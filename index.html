@@ -628,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.01</p>
+  <p>Mobile Showroom Management · Version 4.02</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1106,6 +1106,7 @@ body{transition:background 3s ease}
     <button type="button" class="rep-card" data-rep="pricehistory" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">💰 Price History</button>
     <button type="button" class="rep-card" data-rep="expense" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Expense Report</button>
     <button type="button" class="rep-card" data-rep="stockcount" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔢 Stock Count Check</button>
+    <button type="button" class="rep-card" data-rep="tally" style="background:#b45309;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Tally Export</button>
    </div>
    <div class="no-print hidden" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
     <button class="secondary sm rep-tab active" id="repTabReport">Daily Sales Report</button>
@@ -1131,6 +1132,7 @@ body{transition:background 3s ease}
    <div id="dailyRankingWrap" class="hidden"></div>
    <div id="dailyExpenseWrap" class="hidden"></div>
    <div id="dailyStockCountWrap" class="hidden"></div>
+   <div id="dailyTallyWrap" class="hidden"></div>
    <div id="dailyPriceHistoryWrap" class="hidden"><h3>Price Change History</h3><p class="small">Every price change saved from Products &amp; Stock → Price Update is listed here, newest first. Search a model, or leave blank to see all recent changes.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="priceModel" placeholder="Search model (blank = all)" style="flex:1;min-width:160px;padding:12px;border:1.5px solid #2563eb;border-radius:12px" oninput="loadPriceHistory()"><button type="button" class="royal" onclick="loadPriceHistory()">Search</button></div><div id="priceResult" style="margin-top:12px"></div></div>
    <div id="dailyTrackingWrap" class="hidden"><h3>Transfer Tracking</h3><div style="display:flex;gap:8px"><input id="trackImei" placeholder="Type IMEI" style="flex:1;padding:12px;border:1.5px solid #2563eb;border-radius:12px"><button type="button" class="royal" onclick="loadTransferTracking()">Search</button></div><div id="trackResult" style="margin-top:12px"></div></div>
    <div id="dailyPurchaseHistoryWrap" class="hidden">
@@ -1372,7 +1374,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.01 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.02 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5237,10 +5239,11 @@ function setReportTab(t){
   // Sales stays Admin-only.
   if(t === 'purchase' && isAdmin()) t = 'report';
   if(t === 'sales' && !isAdmin()) t = 'report';
-  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer', 'allshowroom', 'purchasehistory', 'target', 'ranking', 'tracking', 'pricehistory', 'expense', 'stockcount'].includes(t) ? t : 'report';
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap', pricehistory: 'dailyPriceHistoryWrap', expense: 'dailyExpenseWrap', stockcount: 'dailyStockCountWrap' };
+  if(t === 'tally' && !isAdmin()) t = 'report';
+  reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer', 'allshowroom', 'purchasehistory', 'target', 'ranking', 'tracking', 'pricehistory', 'expense', 'stockcount', 'tally'].includes(t) ? t : 'report';
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap', pricehistory: 'dailyPriceHistoryWrap', expense: 'dailyExpenseWrap', stockcount: 'dailyStockCountWrap', tally: 'dailyTallyWrap' };
   const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales', card: 'repTabCard', transfer: 'repTabTransfer', allshowroom: 'repTabAllShowroom', purchasehistory: 'repTabPurchaseHistory', target: 'repTabTarget' };
-  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report', allshowroom: 'Print all showroom sales info', purchasehistory: 'Print purchase history', target: 'Print daily target', stockcount: 'Print stock count check' };
+  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report', allshowroom: 'Print all showroom sales info', purchasehistory: 'Print purchase history', target: 'Print daily target', stockcount: 'Print stock count check', tally: 'Print tally export' };
   for(const k of Object.keys(wraps)){
     const w = document.getElementById(wraps[k]);
     if(w) w.classList.toggle('hidden', reportTab !== k);
@@ -6614,7 +6617,7 @@ document.getElementById('repTabSheet').addEventListener('click', () => setReport
 document.getElementById('repTabStock').addEventListener('click', () => setReportTab('stock'));
 // Purchase Report tab removed (Afia, 2026-12-14).
 document.getElementById('repTabSales').addEventListener('click', () => { setReportTab('sales'); loadSalesReport(repDateVal(), true); });
-['repFrom','repTo'].forEach(id => { const el = document.getElementById(id); if(el) el.addEventListener('change', () => { if(reportTab === 'sales') loadSalesReport(repDateVal(), true); if(reportTab === 'expense') loadExpenseReport(); }); });
+['repFrom','repTo'].forEach(id => { const el = document.getElementById(id); if(el) el.addEventListener('change', () => { if(reportTab === 'sales') loadSalesReport(repDateVal(), true); if(reportTab === 'expense') loadExpenseReport(); if(reportTab === 'tally') loadTallyExport(); }); });
 document.getElementById('repTabCard').addEventListener('click', () => { setReportTab('card'); loadCardReport(repDateVal(), true); });
 document.getElementById('repTabTransfer').addEventListener('click', () => { setReportTab('transfer'); loadTransferReport(repDateVal()); });
 document.getElementById('repTabAllShowroom').addEventListener('click', () => { setReportTab('allshowroom'); loadAllShowroom(repDateVal(), true); });
@@ -6640,6 +6643,7 @@ document.querySelectorAll('.rep-card').forEach(btn => btn.addEventListener('clic
   if(t === 'expense') loadExpenseReport();
   if(t === 'stockcount') loadStockCount();
   if(t === 'pricehistory') loadPriceHistory();
+  if(t === 'tally') loadTallyExport();
 }));
 window.saveDailyTarget = async () => {
   const qty = Number(document.getElementById('dtQty').value || 0);
@@ -6822,6 +6826,394 @@ window.loadPriceHistory = async () => {
       + '<p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
   } catch(e){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>'; }
 };
+// Tally Export (Afia, 2026-12-21): showroom sales -> Excel check file +
+// Tally XML vouchers for import (Gateway of Tally -> Import Data ->
+// Vouchers). Each showroom is a SEPARATE Tally company, so every
+// showroom gets its own Excel + XML file; "All Showrooms" downloads a
+// ZIP with separate files per showroom, never one combined file.
+// Voucher: Dr payment ledgers (Cash / Bkash / Nagad / Bank / Card /
+// Bangla QR / Installment, split amounts parsed from the payment
+// string), Dr Discount Allowed, Dr Promo Receivable (<company>),
+// Cr Sales at full MRP. Inventory lines carry model, qty, MRP rate.
+// Admin only.
+let tallyState = null; // { from, to, branchId, groups: Map branchId -> vouchers }
+function tallyShowrooms(){
+  return listableBranches().filter(b => b.name !== 'Sheba Warehouse');
+}
+function tallyLedgerName(raw){
+  const s = String(raw || '').trim().replace(/\bbkash\b/gi, 'Bkash');
+  if(!s) return 'Cash';
+  if(/^cash$/i.test(s)) return 'Cash';
+  const paren = s.match(/^(.+?)\s*\((.+)\)$/);
+  if(paren){
+    const kind = paren[1].trim(), acct = paren[2].trim();
+    if(/^bkash$/i.test(kind)) return /^to\b/i.test(acct) ? 'Bkash ' + acct : 'Bkash (' + acct + ')';
+    if(/^nagad$/i.test(kind)) return /^to\b/i.test(acct) ? 'Nagad ' + acct : 'Nagad (' + acct + ')';
+    if(/^bank$/i.test(kind)) return acct;
+    if(/^card$/i.test(kind)) return acct;
+    if(/^bangla qr$/i.test(kind)) return 'Bangla QR ' + acct;
+    if(/^installment$/i.test(kind)) return acct;
+    return s;
+  }
+  return s;
+}
+// Parse a stored payment string into ledger parts. Split:
+// "Cash ৳5000 + Bkash (to One Bank) ৳3000" (amounts in the string).
+// Single: "Card (MTB Pos)" (amount = received). Parts are scaled to
+// the received total if they do not add up (rounding / edited sale).
+function tallyPaymentParts(payment, received){
+  const out = [];
+  const s = String(payment || '').trim();
+  const recv = r2(received || 0);
+  if(s){
+    for(const c of s.split('+')){
+      const part = c.trim();
+      if(!part) continue;
+      const m = part.match(/^(.*?)\s*৳\s*([\d,]+(?:\.\d+)?)$/);
+      const name = tallyLedgerName(m ? m[1].trim() : part);
+      const amt = m ? r2(parseFloat(m[2].replace(/,/g, '')) || 0) : recv;
+      if(amt > 0){
+        const ex = out.find(x => x.name === name);
+        if(ex) ex.amount = r2(ex.amount + amt); else out.push({ name, amount: amt });
+      }
+    }
+  }
+  if(!out.length && recv > 0) out.push({ name: 'Cash', amount: recv });
+  const sum = r2(out.reduce((a, x) => a + x.amount, 0));
+  if(out.length && sum > 0 && Math.abs(sum - recv) > 0.005){
+    if(recv <= 0) return [];
+    let acc = 0;
+    out.forEach((x, i) => {
+      if(i === out.length - 1) x.amount = r2(recv - acc);
+      else { x.amount = r2(x.amount * recv / sum); acc = r2(acc + x.amount); }
+    });
+    return out.filter(x => x.amount > 0);
+  }
+  return out;
+}
+// Group sale lines into one voucher per invoice (per showroom).
+function tallyBuildVouchers(rows, prodById, invNoById){
+  const groups = new Map();
+  for(const r of rows || []){
+    const date = dateOf(r.created_at);
+    const k = r.branch_id + '|' + (r.invoice_id || ('line-' + r.id)) + '|' + date;
+    let g = groups.get(k);
+    if(!g){
+      g = { branchId: r.branch_id, date, invoiceId: r.invoice_id || null,
+        invoiceNo: r.invoice_id ? (invNoById.get(r.invoice_id) || '') : '',
+        memoNo: r.memo_no || '', customer: r.customer_name || '',
+        payment: '', received: 0, lines: [], pcs: 0, mrp: 0, promo: 0, discount: 0 };
+      groups.set(k, g);
+    }
+    if(!g.payment && r.payment_method) g.payment = r.payment_method;
+    if(!g.customer && r.customer_name) g.customer = r.customer_name;
+    if(!g.memoNo && r.memo_no) g.memoNo = r.memo_no;
+    g.received = r2(g.received + Number(r.paid_amount || 0));
+    const qty = Number(r.quantity || 0), rate = Number(r.unit_price || 0);
+    const d = Number(r.discount || 0);
+    const promo = r2((/^promo\b/i.test(r.discount_type || '') ? d : 0) + Number(r.promo_amount || 0));
+    const discount = r2(/^promo\b/i.test(r.discount_type || '') ? 0 : d);
+    const prod = prodById.get(r.product_id) || {};
+    let name = r.product_name || prod.name || 'Product';
+    if(prod.variant && !name.toLowerCase().includes(String(prod.variant).toLowerCase()))
+      name = name + ' ' + prod.variant;
+    g.lines.push({ name, imei: r.product_imei || '', qty, rate, amount: r2(qty * rate),
+      promo, promoCompany: r.promo_company || '', discount });
+    g.pcs += qty;
+    g.mrp = r2(g.mrp + qty * rate);
+    g.promo = r2(g.promo + promo);
+    g.discount = r2(g.discount + discount);
+  }
+  const vouchers = [...groups.values()].sort((a, b) =>
+    a.date.localeCompare(b.date) || String(a.invoiceNo).localeCompare(String(b.invoiceNo)));
+  for(const v of vouchers){
+    v.payable = r2(v.mrp - v.promo - v.discount);
+    v.parts = tallyPaymentParts(v.payment, v.received);
+    v.due = r2(v.payable - v.received); // >0 customer due, <0 advance
+    // Ledger entries: debit negative, credit positive (Tally XML style).
+    v.ledgers = [];
+    for(const p of v.parts) v.ledgers.push({ name: p.name, amount: -p.amount });
+    if(v.discount > 0) v.ledgers.push({ name: 'Discount Allowed', amount: -v.discount });
+    if(v.promo > 0){
+      const companies = [...new Set(v.lines.filter(l => l.promo > 0).map(l => l.promoCompany).filter(Boolean))];
+      if(companies.length === 1) v.ledgers.push({ name: companies[0] + ' Promo Receivable', amount: -v.promo });
+      else if(companies.length > 1){
+        for(const c of companies){
+          const amt = r2(v.lines.filter(l => l.promoCompany === c).reduce((a, l) => a + l.promo, 0));
+          if(amt > 0) v.ledgers.push({ name: c + ' Promo Receivable', amount: -amt });
+        }
+        const rest = r2(v.promo - v.ledgers.filter(l => /Promo Receivable$/.test(l.name)).reduce((a, l) => a - l.amount, 0));
+        if(rest > 0) v.ledgers.push({ name: 'Promo Receivable', amount: -rest });
+      } else v.ledgers.push({ name: 'Promo Receivable', amount: -v.promo });
+    }
+    if(v.due > 0) v.ledgers.push({ name: v.customer || 'Customer Due', amount: -v.due });
+    if(v.due < 0) v.ledgers.push({ name: v.customer || 'Customer Advance', amount: -v.due });
+    v.ledgers.push({ name: 'Sales', amount: v.mrp });
+    v.party = (v.ledgers.find(l => l.amount < 0) || {}).name || 'Cash';
+  }
+  return vouchers;
+}
+function tallyXml(vouchers, showroomName, from, to){
+  const x = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const amt = n => String(r2(n));
+  const body = vouchers.map((v, i) => {
+    const ref = 'CAFE-' + (v.invoiceNo || (v.invoiceId ? String(v.invoiceId).slice(0, 8) : (i + 1)));
+    const narration = 'Sheba Brand Shop Cafe | ' + showroomName + ' | Invoice ' + (v.invoiceNo || ref)
+      + (v.memoNo ? ' | Memo ' + v.memoNo : '') + (v.customer ? ' | ' + v.customer : '')
+      + ' | ' + (v.payment || 'Cash');
+    const ledgers = v.ledgers.map(l =>
+      '            <LEDGERENTRIES.LIST>\n'
+      + '              <LEDGERNAME>' + x(l.name) + '</LEDGERNAME>\n'
+      + '              <ISDEEMEDPOSITIVE>' + (l.amount < 0 ? 'No' : 'Yes') + '</ISDEEMEDPOSITIVE>\n'
+      + '              <AMOUNT>' + amt(l.amount) + '</AMOUNT>\n'
+      + '            </LEDGERENTRIES.LIST>').join('\n');
+    const inventory = v.lines.map(l =>
+      '            <INVENTORYENTRIES.LIST>\n'
+      + '              <STOCKITEMNAME>' + x(l.name) + '</STOCKITEMNAME>\n'
+      + '              <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>\n'
+      + '              <ACTUALQTY>' + l.qty + '</ACTUALQTY>\n'
+      + '              <BILLEDQTY>' + l.qty + '</BILLEDQTY>\n'
+      + '              <RATE>' + amt(l.rate) + '</RATE>\n'
+      + '              <AMOUNT>' + amt(l.amount) + '</AMOUNT>\n'
+      + '            </INVENTORYENTRIES.LIST>').join('\n');
+    return '        <TALLYMESSAGE xmlns:UDF="TallyUDF">\n'
+      + '          <VOUCHER VCHTYPE="Sales" ACTION="Create" OBJVIEW="Accounting Voucher View">\n'
+      + '            <DATE>' + v.date.replace(/-/g, '') + '</DATE>\n'
+      + '            <VOUCHERTYPENAME>Sales</VOUCHERTYPENAME>\n'
+      + '            <VOUCHERNUMBER>' + x(v.invoiceNo || (i + 1)) + '</VOUCHERNUMBER>\n'
+      + '            <REFERENCE>' + x(ref) + '</REFERENCE>\n'
+      + '            <PARTYLEDGERNAME>' + x(v.party) + '</PARTYLEDGERNAME>\n'
+      + '            <NARRATION>' + x(narration) + '</NARRATION>\n'
+      + ledgers + '\n' + inventory + '\n'
+      + '          </VOUCHER>\n'
+      + '        </TALLYMESSAGE>';
+  }).join('\n');
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + '<!-- Sheba Brand Shop Cafe Tally Export | ' + x(showroomName) + ' | ' + from + ' to ' + to
+    + ' | ' + vouchers.length + ' voucher(s). Import ONCE only: importing the same file again will duplicate entries. -->\n'
+    + '<ENVELOPE>\n  <HEADER>\n    <TALLYREQUEST>Import Data</TALLYREQUEST>\n  </HEADER>\n'
+    + '  <BODY>\n    <IMPORTDATA>\n      <REQUESTDESC>\n        <REPORTNAME>Vouchers</REPORTNAME>\n      </REQUESTDESC>\n'
+    + '      <REQUESTDATA>\n' + body + '\n      </REQUESTDATA>\n    </IMPORTDATA>\n  </BODY>\n</ENVELOPE>\n';
+}
+function tallyTotals(vouchers){
+  const t = { vouchers: vouchers.length, pcs: 0, mrp: 0, promo: 0, discount: 0, payable: 0, received: 0 };
+  const ledgers = new Map();
+  for(const v of vouchers){
+    t.pcs += v.pcs; t.mrp = r2(t.mrp + v.mrp); t.promo = r2(t.promo + v.promo);
+    t.discount = r2(t.discount + v.discount); t.payable = r2(t.payable + v.payable);
+    t.received = r2(t.received + v.received);
+    for(const p of v.parts) ledgers.set(p.name, r2((ledgers.get(p.name) || 0) + p.amount));
+  }
+  t.ledgers = [...ledgers.entries()].map(([name, amount]) => ({ name, amount }))
+    .sort((a, b) => b.amount - a.amount);
+  return t;
+}
+function tallyExcelHtml(vouchers, showroomName, from, to){
+  const t = tallyTotals(vouchers);
+  const rows = [];
+  for(const v of vouchers){
+    v.lines.forEach((l, i) => {
+      rows.push('<tr><td>' + esc(v.date) + '</td><td>' + esc(v.invoiceNo || '') + '</td><td>' + esc(v.memoNo || '')
+        + '</td><td>' + esc(l.name) + '</td><td>' + esc(l.imei) + '</td><td>' + l.qty + '</td><td>' + l.rate
+        + '</td><td>' + l.amount + '</td><td>' + (l.promo || '') + '</td><td>' + (l.discount || '')
+        + '</td><td>' + (i === 0 ? esc(v.payment || 'Cash') : '') + '</td><td>' + (i === 0 ? v.received : '')
+        + '</td><td>' + (i === 0 ? esc(v.customer || '') : '') + '</td></tr>');
+    });
+  }
+  const ledgerRows = t.ledgers.map(l => '<tr><td>' + esc(l.name) + '</td><td>' + l.amount + '</td></tr>').join('');
+  return '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8">'
+    + '<style>table{border-collapse:collapse}td,th{border:1px solid #94a3b8;padding:6px}</style></head><body>'
+    + '<h2>Tally Export — ' + esc(showroomName) + '</h2>'
+    + '<p>' + esc(from) + ' to ' + esc(to) + ' · ' + t.vouchers + ' voucher(s) · ' + t.pcs + ' pcs</p>'
+    + '<p><b>Warning:</b> Import the matching XML file into this showroom\'s Tally company ONCE only. '
+    + 'Importing the same file again will duplicate entries.</p>'
+    + '<table><tr><th>MRP Total</th><th>Promo</th><th>Discount</th><th>Payable</th><th>Received</th></tr>'
+    + '<tr><td>' + t.mrp + '</td><td>' + t.promo + '</td><td>' + t.discount + '</td><td>' + t.payable
+    + '</td><td>' + t.received + '</td></tr></table><br>'
+    + '<h3>Received by ledger</h3><table><tr><th>Ledger</th><th>Amount</th></tr>' + ledgerRows + '</table><br>'
+    + '<h3>Sale lines</h3><table><tr><th>Date</th><th>Invoice</th><th>Memo</th><th>Model</th><th>IMEI</th>'
+    + '<th>Qty</th><th>MRP Rate</th><th>MRP Amount</th><th>Promo</th><th>Discount</th><th>Payment</th>'
+    + '<th>Received</th><th>Customer</th></tr>' + rows.join('') + '</table>'
+    + '</body></html>';
+}
+// Minimal ZIP (stored, no compression) so "All Showrooms" can give
+// separate files per showroom in one download.
+function tallyZipBlob(files){
+  const enc = new TextEncoder();
+  const crcTable = [];
+  for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcTable[n] = c >>> 0; }
+  const crc32 = bytes => { let c = 0xFFFFFFFF; for(const b of bytes) c = crcTable[(c ^ b) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const chunks = [], central = [];
+  let offset = 0;
+  for(const f of files){
+    const name = enc.encode(f.name), data = enc.encode(f.content), crc = crc32(data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true);
+    head.setUint16(6, 0x0800, true); head.setUint16(8, 0, true);
+    head.setUint32(14, crc, true); head.setUint32(18, data.length, true); head.setUint32(22, data.length, true);
+    head.setUint16(26, name.length, true);
+    chunks.push(new Uint8Array(head.buffer), name, data);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true); cen.setUint16(10, 0, true);
+    cen.setUint32(16, crc, true); cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true);
+    cen.setUint16(28, name.length, true); cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cenSize = central.reduce((a, c) => a + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cenSize, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+function tallyDownload(blob, filename){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function tallyFileBase(showroomName, from, to){
+  return 'tally-' + showroomName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    + '-' + from + '-to-' + to;
+}
+async function tallyFetch(from, to, branchId){
+  const start = from + 'T00:00:00+06:00';
+  const endD = new Date(to + 'T00:00:00+06:00'); endD.setDate(endD.getDate() + 1);
+  const end = endD.toISOString();
+  const showrooms = tallyShowrooms().filter(b => !branchId || b.id === branchId);
+  const ids = showrooms.map(b => b.id);
+  const cols = [
+    'id,branch_id,product_id,product_name,product_imei,quantity,unit_price,discount,discount_type,promo_amount,promo_company,paid_amount,payment_method,customer_name,invoice_id,memo_no,created_at',
+    'id,branch_id,product_id,product_name,product_imei,quantity,unit_price,discount,discount_type,promo_amount,promo_company,paid_amount,payment_method,customer_name,invoice_id,created_at',
+    'id,branch_id,product_id,product_name,product_imei,quantity,unit_price,discount,paid_amount,payment_method,customer_name,invoice_id,created_at'
+  ];
+  let rows = null, lastErr = null;
+  for(const c of cols){
+    try {
+      rows = await fetchAll(() => sb.from('sales').select(c)
+        .in('branch_id', ids).gte('created_at', start).lt('created_at', end)
+        .eq('voided', false).order('created_at', { ascending: true }).order('id', { ascending: true }));
+      break;
+    } catch(e){ lastErr = e; }
+  }
+  if(rows === null) throw lastErr || new Error('Sales could not be loaded');
+  const prodIds = [...new Set(rows.map(r => r.product_id).filter(Boolean))];
+  let prods = [];
+  if(prodIds.length){
+    try { prods = await fetchAll(() => sb.from('products').select('id,name,variant').in('id', prodIds)); } catch(e){}
+  }
+  let invs = [];
+  try { invs = await fetchAll(() => sb.from('invoices').select('id,invoice_no').in('branch_id', ids)); } catch(e){}
+  const prodById = new Map((prods || []).map(p => [p.id, p]));
+  const invNoById = new Map((invs || []).map(i => [i.id, i.invoice_no]));
+  const byBranch = new Map(showrooms.map(b => [b.id, []]));
+  for(const r of rows) if(byBranch.has(r.branch_id)) byBranch.get(r.branch_id).push(r);
+  const groups = new Map();
+  for(const b of showrooms)
+    groups.set(b.id, tallyBuildVouchers(byBranch.get(b.id), prodById, invNoById));
+  return { showrooms, groups };
+}
+window.loadTallyExport = async () => {
+  const box = document.getElementById('dailyTallyWrap');
+  if(!box) return;
+  if(!isAdmin()){ box.innerHTML = '<div class="empty">Tally Export is for Admin only.</div>'; return; }
+  const fromEl = document.getElementById('tallyFrom'), toEl = document.getElementById('tallyTo'),
+    brEl = document.getElementById('tallyBranch');
+  const repFrom = (document.getElementById('repFrom') || {}).value || '';
+  const repTo = (document.getElementById('repTo') || {}).value || '';
+  const from = (fromEl && fromEl.value) || repFrom || today().slice(0, 8) + '01';
+  const to = (toEl && toEl.value) || repTo || today();
+  const branchId = brEl ? brEl.value : '';
+  const opts = '<option value="">All Showrooms (separate file per showroom)</option>'
+    + tallyShowrooms().map(b => '<option value="' + esc(b.id) + '"'
+      + (b.id === branchId ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('');
+  const head = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)">'
+    + '<div style="background:linear-gradient(135deg,#0f2a6b,#2563eb);color:#fff;padding:18px;text-align:center">'
+    + '<b style="font-size:18px">Tally Export — Showroom Sales</b><br>Excel check file + Tally XML, separate per showroom</div>'
+    + '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;padding:14px">'
+    + '<label>From <input type="date" id="tallyFrom" value="' + esc(from) + '" onchange="loadTallyExport()" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px"></label>'
+    + '<label>To <input type="date" id="tallyTo" value="' + esc(to) + '" onchange="loadTallyExport()" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px"></label>'
+    + '<select id="tallyBranch" onchange="loadTallyExport()" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px">' + opts + '</select>'
+    + '<button type="button" onclick="tallyExportDownload(\'excel\')" style="background:#217346;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700">📊 Download Excel</button>'
+    + '<button type="button" onclick="tallyExportDownload(\'xml\')" style="background:#b45309;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700">🧾 Download Tally XML</button>'
+    + '</div>'
+    + '<div style="margin:0 14px 14px;background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:10px">'
+    + '<b>⚠️ Duplicate warning:</b> import each XML file into that showroom\'s own Tally company '
+    + '(Gateway of Tally → Import Data → Vouchers) <b>ONCE only</b>. Importing the same file or the same '
+    + 'date range again will duplicate entries in Tally. Check the Excel file first.</div>';
+  if(from > to){ box.innerHTML = head + '<div class="empty">From date is after To date.</div></div>'; return; }
+  box.innerHTML = head + '<div class="empty">Loading sales…</div></div>';
+  try {
+    const { showrooms, groups } = await tallyFetch(from, to, branchId);
+    tallyState = { from, to, branchId, showrooms, groups };
+    const rows = showrooms.map(b => {
+      const t = tallyTotals(groups.get(b.id) || []);
+      return '<tr><td>' + esc(b.name) + '</td><td style="text-align:right">' + t.vouchers
+        + '</td><td style="text-align:right">' + t.pcs + '</td><td style="text-align:right">' + money(t.mrp)
+        + '</td><td style="text-align:right">' + money(t.promo) + '</td><td style="text-align:right">' + money(t.discount)
+        + '</td><td style="text-align:right">' + money(t.payable) + '</td><td style="text-align:right">' + money(t.received)
+        + '</td></tr>';
+    }).join('');
+    const ledgerRows = showrooms.map(b => {
+      const t = tallyTotals(groups.get(b.id) || []);
+      if(!t.ledgers.length) return '';
+      return '<p style="margin:8px 0"><b>' + esc(b.name) + ':</b> '
+        + t.ledgers.map(l => esc(l.name) + ' ' + money(l.amount)).join(' · ') + '</p>';
+    }).join('');
+    box.innerHTML = head
+      + '<div style="overflow:auto;padding:0 14px"><table style="width:100%;border-collapse:collapse">'
+      + '<thead><tr><th style="text-align:left">Showroom (separate Tally company)</th><th style="text-align:right">Vouchers</th>'
+      + '<th style="text-align:right">Pcs</th><th style="text-align:right">MRP</th><th style="text-align:right">Promo</th>'
+      + '<th style="text-align:right">Discount</th><th style="text-align:right">Payable</th><th style="text-align:right">Received</th></tr></thead>'
+      + '<tbody>' + rows + '</tbody></table>' + ledgerRows
+      + '<p class="small">Sales go to Tally at full MRP; Promo goes to Promo Receivable (company), '
+      + 'Discount to Discount Allowed, and Cash / Bkash / Nagad / Bank / Card / Bangla QR / Installment '
+      + 'to their own ledgers. Warehouse deliveries are not included.</p></div></div>'
+      + '<p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
+  } catch(e){
+    tallyState = null;
+    box.innerHTML = head + '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div></div>';
+  }
+};
+window.tallyExportDownload = async (kind) => {
+  if(!isAdmin()){ alert('Tally Export is for Admin only.'); return; }
+  if(!tallyState) await loadTallyExport();
+  if(!tallyState) return;
+  const { from, to, branchId, showrooms, groups } = tallyState;
+  const withSales = showrooms.filter(b => (groups.get(b.id) || []).length);
+  if(!withSales.length){ alert('No showroom sales in this date range.'); return; }
+  const totalVouchers = withSales.reduce((a, b) => a + groups.get(b.id).length, 0);
+  const totalPayable = r2(withSales.reduce((a, b) => a + tallyTotals(groups.get(b.id)).payable, 0));
+  const sig = [kind, from, to, branchId || 'all', totalVouchers, totalPayable].join('|');
+  let last = '';
+  try { last = localStorage.getItem('cafeTallyLastExport') || ''; } catch(e){}
+  const again = last === sig
+    ? '\n\n⚠️ This exact export was already downloaded from this device. If it was already imported into Tally, importing again will DUPLICATE entries.'
+    : '';
+  const what = branchId
+    ? withSales[0].name + ' — one ' + (kind === 'xml' ? 'Tally XML' : 'Excel') + ' file'
+    : withSales.length + ' showroom(s) — separate ' + (kind === 'xml' ? 'Tally XML' : 'Excel')
+      + ' file per showroom, in one ZIP';
+  if(!confirm('Download ' + what + '?\n' + from + ' to ' + to + ' · ' + totalVouchers
+    + ' voucher(s) · Payable ' + money(totalPayable)
+    + '\n\nImport each XML into that showroom\'s own Tally company ONCE only.' + again)) return;
+  const files = withSales.map(b => {
+    const vouchers = groups.get(b.id);
+    const base = tallyFileBase(b.name, from, to);
+    return kind === 'xml'
+      ? { name: base + '.xml', content: tallyXml(vouchers, b.name, from, to), type: 'application/xml' }
+      : { name: base + '.xls', content: '\ufeff' + tallyExcelHtml(vouchers, b.name, from, to), type: 'application/vnd.ms-excel' };
+  });
+  if(files.length === 1) tallyDownload(new Blob([files[0].content], { type: files[0].type }), files[0].name);
+  else tallyDownload(tallyZipBlob(files),
+    'tally-' + (kind === 'xml' ? 'xml' : 'excel') + '-all-showrooms-' + from + '-to-' + to + '.zip');
+  try { localStorage.setItem('cafeTallyLastExport', sig); } catch(e){}
+};
+window.__tally = { tallyPaymentParts, tallyBuildVouchers, tallyXml, tallyExcelHtml, tallyTotals, tallyZipBlob, tallyLedgerName };
+
 // Expense Report date range (Afia, 2026-12-20): From-To range, rows by
 // date + showroom, Expense / Promo / Discount in separate columns with
 // separate totals. Promo/Discount come from sales; a manually entered
@@ -6929,7 +7321,7 @@ window.pickPurchaseModel = async (name, variant) => {
   } catch(err){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(err)) + '</div>'; }
 };
 function currentReportWrap(){
-  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap', pricehistory: 'dailyPriceHistoryWrap', expense: 'dailyExpenseWrap', stockcount: 'dailyStockCountWrap' };
+  const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap', pricehistory: 'dailyPriceHistoryWrap', expense: 'dailyExpenseWrap', stockcount: 'dailyStockCountWrap', tally: 'dailyTallyWrap' };
   return document.getElementById(wraps[reportTab] || 'dailyReportWrap');
 }
 document.getElementById('excelBtn').addEventListener('click', () => {

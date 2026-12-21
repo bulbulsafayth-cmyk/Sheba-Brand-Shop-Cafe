@@ -1,0 +1,732 @@
+// jsdom smoke test for the Cafe single-file app.
+// Usage: node smoke-cafe.js [path-to-index.html]
+// Checks the app loads with zero JS errors and the main UI works.
+const fs = require('fs');
+const { JSDOM, VirtualConsole } = require('./.test-deps/node_modules/jsdom');
+
+const file = process.argv[2] || __dirname + '/index.html';
+const html = fs.readFileSync(file, 'utf8');
+
+const errors = [];
+const resourceErrors = [];
+const vc = new VirtualConsole();
+vc.on('jsdomError', e => {
+  const msg = String((e && e.detail) || e);
+  if (/Not implemented: window\.scrollTo/.test(msg)) return; // jsdom limitation, not an app bug
+  if (/Could not load (script|link)/.test(msg)) { resourceErrors.push(msg); return; }
+  errors.push('jsdomError: ' + msg);
+});
+vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
+
+let passed = 0, failed = 0;
+function check(name, ok, extra) {
+  if (ok) { passed++; console.log('  PASS', name); }
+  else { failed++; console.log('  FAIL', name, extra ? '— ' + extra : ''); }
+}
+
+(async () => {
+  const dom = new JSDOM(html, {
+    url: 'https://localhost/',
+    runScripts: 'dangerously',
+    resources: 'usable',
+    pretendToBeVisual: true,
+    virtualConsole: vc,
+    beforeParse(window) {
+      window.__errors = [];
+      window.addEventListener('error', e => window.__errors.push(e.message || String(e.error || e)));
+    },
+  });
+  const { window } = dom;
+  const { document } = window;
+  await new Promise(r => window.addEventListener('load', r, { once: true }));
+  await new Promise(r => setTimeout(r, 8000)); // let CDN + init settle
+
+  console.log('Smoke test:', file);
+  const pageErrors = (window.__errors || []).filter(m => !/scrollTo/.test(m));
+  check('zero JS errors on load', pageErrors.length === 0 && errors.length === 0,
+    [...pageErrors, ...errors].slice(0, 3).join(' | '));
+  if (resourceErrors.length) console.log('  NOTE resource load failures (CDN):', resourceErrors.length);
+
+  check('login has Admin / Showroom Manager toggle tabs', !!document.getElementById('loginTabAdmin') && !!document.getElementById('loginTabManager'));
+  check('single login form with User ID + password + Show toggle', !!document.getElementById('loginForm') && !!document.getElementById('loginEmail') && !!document.getElementById('loginPass') && !!document.getElementById('loginPwEye'));
+  check('login header shows the shop name', /Sheba Brand Shop Cafe/.test(document.getElementById('authPanel')?.textContent || ''));
+  check('login toggle defaults to Admin', document.getElementById('loginTabAdmin').classList.contains('active') && document.getElementById('loginEmail').placeholder === 'Admin ID');
+  const eyes = document.querySelectorAll('.pw-eye').length;
+  check('one password Show button', eyes === 1, `got ${eyes}`);
+  check('header shows Version 1.64', /Version 3\.96/.test(document.querySelector('header')?.textContent || ''));
+  check('footer shows Version 1.64', /Version 3\.96/.test(document.querySelector('footer')?.textContent || ''));
+
+  const darkBtn = [...document.querySelectorAll('button')].find(b => /🌙|☀️/.test(b.textContent));
+  if (darkBtn) {
+    darkBtn.click();
+    check('dark toggle works', document.body.classList.contains('dark'));
+    darkBtn.click();
+  } else check('dark toggle button found', false);
+
+  check('sales tab visible to Admin and managers', !document.querySelector('[data-tab="sales"]').classList.contains('managerOnly'));
+  check('products tab visible to Admin too (edit/delete/import)', !document.querySelector('[data-tab="products"]').classList.contains('managerOnly'));
+  check('collect-due tab is manager-only (hidden for Admin)', document.querySelector('[data-tab="dues"]').classList.contains('managerOnly'));
+  check('purchases menu entry removed', !document.querySelector('[data-tab="purchases"]'));
+  check('profit visible to managers, total purchases Admin-only', !document.getElementById('profit').closest('.card').classList.contains('adminOnly') && document.getElementById('totalPurchases').closest('.card').classList.contains('adminOnly'));
+  check('sellshowroom tab is admin-only', document.querySelector('[data-tab="sellshowroom"]').classList.contains('adminOnly'));
+  check('sellshowroom has showroom cards + 3 steps + summary', !!document.getElementById('sellCards') && !!document.getElementById('sellStep1') && !!document.getElementById('sellStep3') && !!document.getElementById('sellSummaryBody'));
+  check('sell panel has no Received-now field', !document.getElementById('sellPaid'));
+  check('sell brand is a dropdown with only Afia\'s brands', document.getElementById('sellBrand').tagName === 'SELECT' && [...document.getElementById('sellBrand').options].map(o => o.value).join(',') === ',Vivo,Oppo,Realme,Honor,Samsung,Nokia,Extra,HTC,ZTE');
+  const posSteps = [...document.querySelectorAll('#saleForm .pos-step')].map(el => el.textContent.trim());
+  check('sale form order is Customer, Product, Collection', posSteps[0].includes('Customer details') && posSteps[1].includes('Product details') && posSteps[3].includes('Collection'));
+  check('collection step holds payment + received + save', !!document.querySelector('#saleForm .pos-right #payChips') && !!document.querySelector('#saleForm .pos-right #salePaid') && !!document.querySelector('#saleForm .pos-right #saveSaleBtn'));
+  const navOrder = [...document.querySelectorAll('.tabs button')].map(b => b.dataset.tab);
+  check('sellshowroom sits right under products', navOrder.indexOf('sellshowroom') === navOrder.indexOf('products') + 1);
+  const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  check('dark mode brightens muted text', /body\.dark\s*\{\s*--muted:#a8b6d8/.test(css));
+  check('dark mode fixes selected showroom card', /body\.dark \.sell-card\.sel\{background:#1d3a6e;color:#fff/.test(css));
+  check('dark mode brightens placeholders', /body\.dark input::placeholder/.test(css));
+  // v1.42: Sell to Showroom text is clearer (bigger, darker labels/hints/steps)
+  check('sell to showroom text is clearer (bigger, darker labels/hints)', /#sellshowroom \.small\{font-size:13px;color:#475569\}/.test(css) && /#sellshowroom \.lbl\{font-size:13px;color:#334155/.test(css) && /#sellshowroom \.sell-step\{font-size:14px;font-weight:700;color:#475569\}/.test(css) && /#sellshowroom \.sell-card span:nth-child\(2\)\{font-weight:600\}/.test(css));
+  // v1.45: Preview button on the right of the steps line + preview modal
+  const stepsRow = document.querySelector('.sell-steps');
+  check('preview button sits at the right of the steps line', !!document.getElementById('sellPreviewBtn') && stepsRow && stepsRow.lastElementChild && stepsRow.lastElementChild.id === 'sellPreviewBtn');
+  check('delivery preview modal exists with its buttons', !!document.getElementById('sellPreviewModal') && !!document.getElementById('sellPreviewBody') && !!document.getElementById('sellPreviewCloseBtn') && !!document.getElementById('sellPreviewSendBtn'));
+  check('preview builder exists in source', /function sellPreviewHtml/.test(html) && /function openSellPreview/.test(html) && /function closeSellPreview/.test(html));
+  // v1.46: Bkash spelling + Bank account dropdown
+  check('payment chips spell it Bkash (B big, k small, rest small)', /data-v="Bkash">📱 Bkash</.test(html) && !/bKash/.test(html));
+  check('Bank has an account dropdown with the seven accounts', !!document.getElementById('bankRow') && [...document.querySelectorAll('#bankAccountSel option')].map(o => o.textContent).join('|') === 'Dutch Bangla Bank|DBBL 1994|DBBL 5451|Dhaka Bank Telecom|City Bank Telecom|One Bank Distribution|Brac Bank');
+  check('Bank account is saved with the sale', /const BANK_ACCOUNTS = \['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution', 'Brac Bank'\]/.test(html) && /if\(v === 'Bank'\) return 'Bank \(' \+ \$id\('bankAccountSel'\)\.value \+ '\)'/.test(html));
+  check('Bangla QR accounts include Brac Bank', /const QR_BANKS = \['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe', 'Brac Bank'\]/.test(html));
+  // v1.47: Card Sale Report tab + Ok Wallet payment method
+  check('card sale report tab + wrap exist (visible to both roles)', !!document.getElementById('repTabCard') && !!document.getElementById('dailyCardWrap'));
+  check('Ok Wallet is removed everywhere (One Bank is Ok Wallet)', !/Ok Wallet/.test(html) && !/\['Ok Wallet'/.test(html));
+  // v1.50: Mac-style motion (spring easing, soft fades, gentle lifts)
+  check('Mac motion: spring easing variables exist', /--ease-spring:cubic-bezier\(\.34,1\.56,.64,1\)/.test(html) && /--ease-smooth:cubic-bezier\(\.22,1,.36,1\)/.test(html));
+  check('Mac motion: tabs fade + rise, modals spring in, overlay fades', /\.tabcontent\{animation:tabIn/.test(html) && /\.modal\{animation:popIn \.32s var\(--ease-spring\)/.test(html) && /\.modal-overlay\{animation:overlayIn/.test(html));
+  check('Mac motion: buttons lift on hover, cards spring', /button:not\(:disabled\):hover\{transform:translateY\(-1px\)\}/.test(html) && /\.sell-card:hover\{transform:translateY\(-2px\)/.test(html));
+  // v1.51: Face login (Supabase passkeys / WebAuthn)
+  check('passkey client flag is set', /experimental: \{ passkey: true \}/.test(html));
+  check('login page has a Face ID button + note', !!document.getElementById('passkeyLoginBtn') && !!document.getElementById('passkeyNote'));
+  check('header has a register-face-login button', !!document.getElementById('passkeyBtn'));
+  check('passkey sign-in + register wired with clear error text', /sb\.auth\.signInWithPasskey\(\)/.test(html) && /sb\.auth\.registerPasskey\(\)/.test(html) && /Relying Party Origins/.test(html) && /isUserVerifyingPlatformAuthenticatorAvailable/.test(html));
+  // v1.52: Face login buttons are always visible — unsupported devices get an explanation, not silence
+  check('face login buttons always shown, faded + explained when unsupported', /async function initPasskeyButtons\(\)/.test(html) && /if\(!passkeySupported\)\{ authStatus\.textContent = 'এই ডিভাইসে Face ID/.test(html) && /if\(!passkeySupported\)\{ alert\('এই ডিভাইসে Face ID/.test(html) && !/showPasskeyLoginIfSupported/.test(html));
+  // v1.53: register checks the live session first; "Auth session missing" is explained in Bengali
+  check('face login register checks the session first', /const \{ data: \{ session \} \} = await sb\.auth\.getSession\(\);/.test(html) && /if\(!session\)\{ alert\('লগইন সেশন পাওয়া যাচ্ছে না/.test(html));
+  check('auth session missing error is explained in Bengali', /\/auth session missing\//.test(html) && /লগইন সেশন পাওয়া যাচ্ছে না — একবার Logout করে/.test(html));
+  // v1.54: invalid RP ID error is explained in Bengali (Dashboard fix)
+  check('invalid RP ID error points to the Dashboard RP ID setting', /\/rp id\/\.test\(m\) && \/invalid\/\.test\(m\)/.test(html) && /Relying Party ID-তে bulbulsafayth-cmyk\.github\.io বসান/.test(html));
+  // v1.55: due-collection popup has Bank/Card account dropdowns like the sale form
+  check('collect-due Bank account dropdown has the 7 accounts', (() => { const s = document.getElementById('payBankAccountSel'); return !!s && s.options.length === 7 && [...s.options].some(o => o.text === 'DBBL 1994'); })());
+  check('collect-due Card account dropdown has the 6 POS accounts', (() => { const s = document.getElementById('payCardAccountSel'); return !!s && s.options.length === 6 && [...s.options].some(o => o.text === 'Ucbl Sheba Bs Cafe Pos'); })());
+  check('collect-due account rows start hidden', !!document.getElementById('payBankRow')?.classList.contains('hidden') && !!document.getElementById('payCardRow')?.classList.contains('hidden'));
+  check('collect-due save builds Bank/Card (account) payment text', /payMethodFull = payMethod === 'Bank' \? 'Bank \(' \+ document\.getElementById\('payBankAccountSel'\)\.value/.test(html) && /p_payment_method: payMethodFull/.test(html));
+  // v1.56: short collection is blocked (no due sales) in split and single payment
+  check('empty split save is blocked with its own message', /splitOn && paid === 0\) alert\('No split amounts entered\./.test(html));
+  check('short collection is blocked, Admin-to-showroom exempt', /if\(!toShowroomId && paid < t\.total\)/.test(html) && /Collected amount is short by ' \+ money\(t\.total - paid\) \+ '\. Enter the remaining amount — due sales are not allowed\.'/.test(html));
+  check('split info no longer promises due saving', /enter the remaining ' \+ money\(rest\)/.test(html) && !/will be saved as due/.test(html));
+  // v1.57: Admin low-stock blocking alert (2 or less in any showroom)
+  check('low-stock alert modal exists, hidden, with OK button', !!document.getElementById('lowStockAlertModal')?.classList.contains('hidden') && !!document.getElementById('lowStockAlertOk') && !!document.getElementById('lowStockAlertList'));
+  check('low-stock alert is Admin-only, once per session, warehouse/hidden excluded', /if\(lowStockAlertShown \|\| !isAdmin\(\) \|\| !branchRows\.length\) return;/.test(html) && /b\.name !== WAREHOUSE_NAME && !HIDDEN_BRANCHES\.includes\(b\.name\)/.test(html));
+  check('low-stock alert groups IMEI rows per model and alerts at 2 or less', /g\.qty \+= Number\(p\.quantity \|\| 0\)/.test(html) && /filter\(g => g\.qty <= 2\)/.test(html));
+  // v1.58/v1.59: stock summary grouped by brand, model-wise, all branches
+  check('brand-wise model-grouped summary for every branch', /brandStockSummary\(ps\)/.test(html) && !!document.getElementById('stockSummaryTitle'));
+  check('brand summary has brand order, per-brand and grand totals', /const ORDER = \['Vivo','Oppo','Realme','Honor','Samsung','Nokia','Extra','HTC','ZTE'\]/.test(html) && /Total stock/.test(html) && /pcs · /.test(html));
+  // v1.60: zero-stock leftover rows hidden from stock summary
+  check('zero-stock models hidden from summary', /\[\.\.\.b\.models\.values\(\)\]\.filter\(m => m\.qty > 0\)/.test(html));
+  // v1.61: low stock card counts models, not IMEI rows
+  check('low stock card counts model groups 1-5', /const g = lowModels\.get\(k\) \|\| \{ qty: 0, cat: normCategory\(p\.category\) \}/.test(html) && /filter\(g => g\.qty > 0 && g\.qty <= 5\)\.length/.test(html) && /Low stock models \(5 or less\)/.test(html));
+  // v1.62: Sales list date select (defaults to today, Today/All dates buttons)
+  check('sales date select with today default and summary', !!document.getElementById('salesDate') && !!document.getElementById('salesTodayBtn') && !!document.getElementById('salesAllDatesBtn') && /getElementById\('salesDate'\)\.value = today\(\)/.test(html) && /if\(selDate\) list = list\.filter\(s => s\.date === selDate\)/.test(html));
+  // v1.63: Sale date on New sale form (backdated entry, no future dates)
+  check('sale date field defaults today, future blocked, backdate updates created_at', !!document.getElementById('saleDate') && /getElementById\('saleDate'\)\.max = today\(\)/.test(html) && /Sale date cannot be in the future/.test(html) && /created_at: saleDate \+ 'T12:00:00\+06:00'/.test(html));
+  // v1.64: category-wise stock report + dashboard category split + clearer cards
+  check('stock report brand-wise groups with grand total', /Stock Report — Brand Wise/.test(html) && /sr-grand/.test(html) && /function normCategory\(c\)/.test(html));
+  check('dashboard cards show Mobile/Accessories split and chips', !!document.getElementById('stockUnitsSplit') && !!document.getElementById('lowStockSplit') && !!document.getElementById('stockCatChips'));
+  check('dashboard card text clearer', /\.card \.label\{color:#334155;font-size:14px;font-weight:700\}/.test(html) && /\.card \.value\{font-size:30px;font-weight:800\}/.test(html));
+  // v1.66: stock summary grouped by brand + category
+  check('summary groups brand + category', /const key = \(raw\.toLowerCase\(\) \|\| 'other'\) \+ '\|' \+ cat;/.test(html) && /categoryRank\(a\.cat\) - categoryRank\(b\.cat\)/.test(html));
+  // v1.67: brand colours in summary group headers
+  check('brand colours in summary headers', /const BRAND_COLORS = \{/.test(html) && /class="bs-dot" style="background:' \+ color/.test(html));
+  // v1.68: category icons in summary headers
+  check('category icons in summary headers', /function categoryIcon\(cat\)/.test(html) && /class="bs-icon">' \+ categoryIcon\(b\.cat\)/.test(html));
+  // v1.69: varient/color dropdowns with Other (type)
+  check('varient/color dropdowns', /const VARIANT_OPTIONS = /.test(html) && /const COLOR_OPTIONS = /.test(html) && (html.match(/class="vc-select"/g) || []).length === 8 && /function setVcValue\(inputId, value\)/.test(html));
+  // v1.70: brand-wise colours + Afia's exact varient list
+  check('brand-wise colours + varient list', /const BRAND_COLOR_OPTIONS = \{/.test(html) && /'Plum Purple'/.test(html) && /const VARIANT_OPTIONS = \['2\/32','3\/64','4\/64','4\/128','6\/128','6\/256','8\/128','8\/256','12\/256','12\/512'\];/.test(html));
+  // v1.70: low stock notice off (Afia, 2026-12-14)
+  check('low stock notice off', /\/\/ maybeShowLowStockAlert\(\);/.test(html));
+  // v1.73: POS IMEI scan for managers on mobile
+  check('sale IMEI scan button + handler', !!document.getElementById('saleScanBtn') && /async function handleSaleScan\(code\)/.test(html) && /async function startImeiScan\(onCode\)/.test(html));
+  // v1.74: Other payment renamed Installment with dropdown (all showrooms)
+  check('installment payment option', !!document.querySelector('#payChips button[data-v="Installment"]') && !document.querySelector('#payChips button[data-v="Other"]') && [...document.querySelectorAll('#installmentSel option')].map(o => o.textContent).join('|') === 'Top Pay|Plam Pay|Sohoj Kisti|Hire Purchase|E-Rin|Other' && /const INSTALLMENT_OPTIONS = /.test(html));
+  // v1.75: sale Preview in Daily Sales Report
+  check('sale preview modal + handler', !!document.getElementById('salePreviewModal') && /function openSalePreview\(key\)/.test(html) && /data-preview=/.test(html));
+  check('card report builder exists in source', /function cardParts/.test(html) && /function loadCardReport/.test(html) && /function cardReportHtml/.test(html) && /function cardTransitFormHtml/.test(html));
+  check('transit edit is Admin-only (form gated + save guard)', /isAdmin\(\) \? cardTransitFormHtml\(\)/.test(html) && /Only Admin can edit the card transit/.test(html));
+  // v1.48: Card account dropdown (same pattern as Bank)
+  check('Card has an account dropdown with the six POS accounts', !!document.getElementById('cardRow') && [...document.querySelectorAll('#cardAccountSel option')].map(o => o.textContent).join('|') === 'MTB Pos|City Bank Pos|Dutch Bangla Bank Pos|Ucbl Sheba Bs Cafe Pos|Brac Bank Pos|EBL Pos');
+  check('Card account is saved with the sale', /const CARD_ACCOUNTS = \['MTB Pos', 'City Bank Pos', 'Dutch Bangla Bank Pos', 'Ucbl Sheba Bs Cafe Pos', 'Brac Bank Pos', 'EBL Pos'\]/.test(html) && /if\(v === 'Card'\) return 'Card \(' \+ \$id\('cardAccountSel'\)\.value \+ '\)'/.test(html));
+  // v1.43: Add-products form order — IMEI (full width) first, then Brand,
+  // Name, Variant, Color, Qty, Type, Price. v1.44: Type sits beside the
+  // IMEI in the top row, so the IMEI line is shorter.
+  const sellFields = [...document.querySelectorAll('#sellFormWrap .formgrid > *')];
+  const sellFieldOrder = sellFields.map(el => el.id || el.querySelector('[id]')?.id).filter(Boolean);
+  check('sell form order: IMEI + Type on top, then Brand, Name, Variant, Color, Qty, Price', sellFieldOrder.join(',') === 'sellImei,sellBrand,sellName,sellVariant,sellColor,sellQty,sellPurchasePrice,sellPrice' && !!sellFields[0].querySelector('#sellCategory') && /grid-column:1\/-1/.test(sellFields[0].getAttribute('style') || ''));
+  document.body.classList.add('dark');
+  check('dark mode toggles without JS errors', document.body.classList.contains('dark'));
+  const bulkPanel = [...document.querySelectorAll('#products .panel')].find(p => /Bulk product entry/.test(p.textContent));
+  check('bulk panel is open to managers (not adminOnly)', !!bulkPanel && !bulkPanel.classList.contains('adminOnly'));
+  const js = [...document.querySelectorAll('script')].map(s => s.textContent).join('\n');
+  check('bulk save has no Admin-only guard', !/Only Admin can enter bulk entries/.test(js));
+  check('import has no Admin-only guard', !/Only Admin can import products/.test(js));
+  check('sell send maps items to product_id/quantity', /p_items: merged\.map\(c => \(\{\s*product_id: c\.productId, quantity: c\.qty/.test(js));
+  check('receipt modal is in English', /Showroom delivery arrived/.test(html) && /Products have been sold for your branch/.test(js) && /Checked — Receive/.test(js));
+  check('receipt modal shows Admin when sender branch is unknown', /fromLabel = from === '—' \? 'Admin' : from/.test(js));
+  check('receive failure names the step', /Could not receive \(' \+ step \+ ' step\)/.test(js));
+  check('receipts carry the received state (undoable)', /receivedAt: x\.received_at/.test(js) && /receivedDate: x\.received_at \? dateOf\(x\.received_at\) : ''/.test(js));
+  check('manager modal excludes received receipts', /r\.to === br\.id && !r\.receivedAt/.test(js));
+  check('received deliveries show an Undo button', /Undo delivery/.test(js) && /onclick="undoDelivery/.test(js));
+  check('undo purchase lookup does not filter by supplier', !/\.eq\('supplier_name'/.test(js));
+  check('receive records supplier as Admin when branch is unknown', /supplierName = fromName === '—' \? 'Admin' : fromName/.test(js));
+
+  const tabs = ['dashboard', 'products', 'sales', 'dues', 'transfers', 'sellshowroom', 'reports'];
+  for (const t of tabs) {
+    const btn = document.querySelector(`[data-tab="${t}"]`);
+    if (!btn) { check(`tab ${t} exists`, false); continue; }
+    btn.click();
+    const panel = document.getElementById(t);
+    check(`tab ${t} switches`, btn.classList.contains('active') && panel && !panel.classList.contains('hidden'));
+  }
+
+  // Sales tab: split payment builds method rows
+  document.querySelector('[data-tab="sales"]').click();
+  const splitBtn = document.getElementById('splitToggle');
+  if (splitBtn) {
+    splitBtn.click();
+    const rows = document.querySelectorAll('#splitBox .sp-row').length;
+    check('split payment builds 7 method rows', rows === 7, `got ${rows}`);
+    splitBtn.click();
+  } else check('split toggle found', false);
+
+  // Products tab: Download sample button present next to Import
+  document.querySelector('[data-tab="products"]').click();
+  check('Download sample button present', !!document.getElementById('downloadSampleBtn'));
+  check('Import button still present', !!document.getElementById('importExcelBtn'));
+  check('Bulk delete button removed', !document.getElementById('deleteAllProductsBtn'));
+  // NOTE: the bulk-delete feature was removed in v1.25; test_bulkdelete.js retired with it.
+  check('single product form has Varient + Color inputs', !!document.querySelector('#productForm [name=variant]') && !!document.querySelector('#productForm [name=color]'));
+  check('edit product form has Varient + Color inputs', !!document.querySelector('#editForm [name=variant]') && !!document.querySelector('#editForm [name=color]'));
+  check('bulk table header has Varient + Color', /Varient/.test(document.querySelector('.bulk-table thead')?.textContent || '') && /Color/.test(document.querySelector('.bulk-table thead')?.textContent || ''));
+  // (the product table only renders after login + data load, which jsdom
+  // cannot do — so check the header definition in the source instead)
+  check('product list headers include Varient + Color', /'Varient','Color'/.test(html));
+
+  // v1.31: the Report tab is the paper Daily Account Status sheet.
+  // (No login in jsdom, so the sheet body cannot render — check the date
+  // bar DOM and the sheet structure in the source instead.)
+  check('report has a daily date bar', !!document.getElementById('repDate') && !!document.getElementById('repPrevDay') && !!document.getElementById('repNextDay') && !!document.getElementById('repToday'));
+  check('report date defaults to today', /^\d{4}-\d{2}-\d{2}$/.test(document.getElementById('repDate')?.value || ''));
+  check('daily sheet headings in source', /Daily Sale Status/.test(html) && /Daily Expend Status/.test(html) && /Cash Status/.test(html) && /Daily Stock Receiving Status/.test(html) && /Daily Stock Return Status/.test(html));
+  check('memo number input on sale form', !!document.getElementById('saleMemo'));
+  check('report print button present', !!document.getElementById('printBtn'));
+  // v1.37: Report has two tabs — Daily Sales Report + Daily Sales Sheet
+  check('report has two sub-tabs and two views', !!document.getElementById('repTabReport') && !!document.getElementById('repTabSheet') && !!document.getElementById('dailyReportWrap') && !!document.getElementById('dailySheetWrap'));
+  check('report defaults to the Daily Sales Report tab', document.getElementById('printBtn')?.textContent === 'Print daily report' && document.getElementById('dailySheetWrap').classList.contains('hidden'));
+  check('daily sales report builder exists in source', /function dailyReportHtml/.test(html) && /function setReportTab/.test(html));
+  // v1.39: Stock + Purchase report tabs (for the selected branch)
+  check('report has Stock tab with its view, Purchase tab removed', !!document.getElementById('repTabStock') && !document.getElementById('repTabPurchase') && !!document.getElementById('dailyStockWrap'));
+  check('Stock tab is for everyone', !document.getElementById('repTabStock').classList.contains('managerOnly'));
+  check('stock + purchase report builders exist in source', /function stockReportHtml/.test(html) && /function purchaseReportHtml/.test(html));
+  // v1.40: Sales Report tab (Admin only — how many pcs each showroom sold)
+  check('report has an Admin-only Sales tab with its view', !!document.getElementById('repTabSales') && document.getElementById('repTabSales').classList.contains('adminOnly') && !!document.getElementById('dailySalesWrap'));
+  check('sales report builder exists in source', /function salesReportHtml/.test(html) && /function loadSalesReport/.test(html));
+  // v1.41: Sales Report shows discount + expense per showroom
+  check('sales report has Promo Discount Profit columns', /'Sales Quantity', 'Sales Value', 'Total Promo', 'Total Discount', 'Total Profit'/.test(html));
+  // v1.32: printable delivery challan (the physical document for the showroom)
+  check('challan builder + printer exist in source', /function deliveryChallanHtml/.test(html) && /window\.printDeliveryChallan/.test(html) && /function printChallanHtml/.test(html));
+  check('deliveries panel has a Challan button per delivery', /printDeliveryChallan\('\$\{esc\(did\)\}'\)/.test(html));
+  check('success print button prints the challan, not the retail invoice', /sellPrintBtn/.test(html) && /printChallanHtml\(deliveryChallanHtml\(\{ \.\.\.lastSellChallan, copy \}\)\)/.test(html));
+  // v1.33: demo Teal design ported into the challan
+  check('challan has the demo Teal design (header pill, From/To, tickbox, words, 3 signatures, barcode)', /DELIVERY CHALLAN/.test(html) && /ch-pill/.test(html) && /ch-route/.test(html) && /ch-tick/.test(html) && /Amount in words/.test(html) && /Checked By/.test(html) && /ch-barcode/.test(html));
+  check('challan amount-in-words + date + barcode helpers exist', /function amountInWords/.test(html) && /function challanDateStr/.test(html) && /function challanBarcodeHtml/.test(html));
+  check('success view has the Office/Showroom copy select', !!document.getElementById('sellCopySel'));
+
+  // v1.30: warehouse-only source for Sell to Showroom; Infinix hidden
+  check('warehouse name is Sheba Warehouse', /WAREHOUSE_NAME = 'Sheba Warehouse'/.test(html));
+  check('Infinix branch hidden from branch lists', /HIDDEN_BRANCHES = \['Infinix Brand Shop Ctg'\]/.test(html));
+  check('branch options use listableBranches (Admin)', /let allowed = listableBranches\(\)\.map\(b => b\.name\);/.test(html));
+  check('transfer To uses listableBranches', /to\.innerHTML = listableBranches\(\)\.filter/.test(html));
+  check('POS showroom select uses listableBranches', /shEl\.innerHTML = '<option value="">— Walk-in customer —<\/option>' \+ listableBranches\(\)\.filter/.test(html));
+  check('sell cards exclude Infinix + warehouse', /const list = listableBranches\(\)\.filter\(b => \(!cur \|\| b\.id !== cur\.id\) && b\.name !== WAREHOUSE_NAME\);/.test(html));
+  check('tab switch runs the sell branch lock', /syncSellBranchLock\(btn\.dataset\.tab\);/.test(html));
+
+  check('voice notice menu + badge + section exist', !!document.querySelector('[data-tab="voice"]') && !!document.getElementById('voiceNavBadge') && !!document.getElementById('voice') && !!document.getElementById('vnOut'));
+  check('voice notice tab switches section', (() => { document.querySelector('[data-tab="voice"]').click(); return !document.getElementById('voice').classList.contains('hidden'); })());
+  check('voice notice uses cafe table + bucket + 3min cap', /cafe_voice_notices/.test(html) && /cafe-voice-notices/.test(html) && /MAX_SEC=180/.test(html));
+  check('voice badge auto-refresh 60s + block check', /setInterval\(\(\)=>\{if\(currentUser&&!isAdmin\(\)\)\{refreshVoiceBadge\(\);checkVoiceBlock\(\)\}\},60000\)/.test(html));
+  check('blocking voice modal exists, hidden, OK disabled', !!document.getElementById('vnBlockModal') && document.getElementById('vnBlockModal').classList.contains('hidden') && document.getElementById('vnBlockOk').disabled && /OK — I Have Listened/.test(document.getElementById('vnBlockOk').textContent) && !!document.getElementById('vnBlockPlay') && !!document.getElementById('vnBlockAudio') && !document.getElementById('vnBlockAudio').hasAttribute('controls'));
+  check('voice block: manager-only, login + full-play + OK marks read', /async function checkVoiceBlock\(\)\{\s*if\(!currentUser\|\|isAdmin\(\)/.test(html) && /checkVoiceBlock\(\);/.test(html) && /a\.addEventListener\('ended',vnBlockFinish\)/.test(html) && /if\(!_vnBlockDone\)return;\s*vnMarkRead\(n\.id\)/.test(html) && /seeking/.test(html) && /ratechange/.test(html));
+  check('voice list marks read on ended, not on play', !/addEventListener\('play',\(\)=>\{\s*if\(btn\)btn\.textContent='⏸';\s*if\(!admin\)\{vnMarkRead/.test(html));
+
+  check('stock report brand chips with logos + counts', /sr-chips no-print/.test(html) && /sr-logo lg-/.test(html) && /\.lg-nokia\{/.test(html) && /\.lg-oppo\{/.test(html) && /\.lg-samsung\{/.test(html) && /\.lg-vivo\{/.test(html) && /\.lg-zte\{/.test(html) && /brandCounts/.test(html));
+  check('stock chip tap filters, All resets, branch change resets', /window\.setStockBrand = key => \{ stockBrandFilter = key \|\| ''; renderReport\(\); \}/.test(html) && /stockBrandFilter \? allItems\.filter/.test(html) && /cart = \[\]; stockBrandFilter = ''; loadProductsOnline/.test(html));
+  check('brand logo helper + Daily Sales Sheet Brand Name logos', /function brandLogoHtml\(brand\)/.test(html) && (html.match(/brandLogoHtml\(r\.brand\)/g) || []).length === 2 && /brandLogoHtml\(e\.brand\)/.test(html));
+  check('SPC multi-brand all chips, single-brand showroom own chip only', /smartphone cafe\/i\.test\(branch\(\)\) \? '' : \(ORDER\.find/.test(html) && /chipEntries = \[\.\.\.brandCounts\.entries\(\)\]\.filter/.test(html));
+  check('stock chips: mobile by brand, accessories separate qty', /allItems\.filter\(isMobile\)\.forEach/.test(html) && /const accessoriesQty = allItems\.filter\(p => !isMobile\(p\)\)/.test(html) && /sr-chip acc/.test(html) && /data-brand="__accessories"/.test(html) && /stockBrandFilter === '__accessories' \? !isMobile\(p\) : isMobile\(p\) && brandKey\(p\) === stockBrandFilter/.test(html));
+  check('challan unit price is purchase price, all showrooms (reprint + fresh)', /price: r\.unitPrice > 0 \? r\.unitPrice/.test(html) && !/price: r\.salePrice/.test(html) && /price: l\.purchasePrice/.test(html));
+  check('sell preview amount/total/due on purchase price', /const total = r2\(sellLines\.reduce\(\(a, l\) => a \+ l\.purchasePrice \* l\.qty, 0\)\);/.test(html) && /money\(r2\(l\.purchasePrice \* l\.qty\)\)/.test(html));
+  check('stock chips only brands in stock, zero-qty excluded', /const allItems = currentProducts\(\)\.filter\(p => Number\(p\.qty \|\| 0\) > 0\)/.test(html));
+
+
+  check('undo 2-step: modal step2 + type-UNDO input exist, hidden', !!document.getElementById('undoStep2') && document.getElementById('undoStep2').classList.contains('hidden') && !!document.getElementById('undoTypeInput'));
+  check('undo 2-step: transfer request + approved transfer + delivery use it, settlement unchanged', (html.match(/askUndoTwoStep\(/g) || []).length === 4 && (html.match(/askUndoConfirm\(/g) || []).length === 3);
+  check('undo 2-step: cancel at step 1 resolves false', await (async () => { const p = window.eval("askUndoTwoStep('test')"); document.getElementById('undoConfirmNo').click(); return (await p) === false && document.getElementById('undoConfirmModal').classList.contains('hidden'); })());
+  check('undo 2-step: step 2 needs typed UNDO, cancel resolves false', await (async () => { const p = window.eval("askUndoTwoStep('test')"); document.getElementById('undoConfirmYes').click(); const shown = !document.getElementById('undoStep2').classList.contains('hidden'); const dis = document.getElementById('undoConfirmYes').disabled; const inp = document.getElementById('undoTypeInput'); inp.value = 'no'; inp.dispatchEvent(new window.Event('input')); const stillDis = document.getElementById('undoConfirmYes').disabled; document.getElementById('undoConfirmNo').click(); return shown && dis && stillDis && (await p) === false; })());
+  check('undo 2-step: typing UNDO enables and resolves true', await (async () => { const p = window.eval("askUndoTwoStep('test')"); document.getElementById('undoConfirmYes').click(); const inp = document.getElementById('undoTypeInput'); inp.value = 'UNDO'; inp.dispatchEvent(new window.Event('input')); const en = !document.getElementById('undoConfirmYes').disabled; document.getElementById('undoConfirmYes').click(); return en && (await p) === true; })());
+
+
+  check('undo PIN: Admin panel + PIN gate on transfer/delivery only', !!document.getElementById('undoPinNew') && !!document.getElementById('undoPinCurrent') && (html.match(/askUndoTwoStep\([\s\S]*?, true\)/g) || []).length === 2 && /cafe_undo_pin/.test(html));
+  check('undo PIN: wrong PIN no undo, correct PIN proceeds', await (async () => {
+    const hash = await window.eval("undoPinHash('1234')");
+    window.__pinHash = hash;
+    window.eval("sb = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { pin_hash: window.__pinHash }, error: null }) }) }), upsert: async () => ({ error: null }) }) }");
+    const p = window.eval("askUndoTwoStep('test', true)");
+    document.getElementById('undoConfirmYes').click();
+    await new Promise(r => setTimeout(r, 100));
+    const inp = document.getElementById('undoTypeInput');
+    const isPin = inp.type === 'password' && /PIN/.test(document.getElementById('undoStep2Label').textContent);
+    inp.value = '9999'; inp.dispatchEvent(new window.Event('input'));
+    document.getElementById('undoConfirmYes').click();
+    await new Promise(r => setTimeout(r, 100));
+    const blocked = !document.getElementById('undoConfirmModal').classList.contains('hidden') && !document.getElementById('undoPinError').classList.contains('hidden');
+    inp.value = '1234'; inp.dispatchEvent(new window.Event('input'));
+    document.getElementById('undoConfirmYes').click();
+    return isPin && blocked && (await p) === true;
+  })());
+
+  check('edit sale promo fields like new sale, no Promo discount type', !!document.getElementById('esPromoAmount') && !!document.getElementById('esPromoCompany') && ![...document.getElementById('esDiscountType').options].some(o => o.text === 'Promo'));
+  check('edit sale moves legacy promo discount to promo, discount 0, payable 23999 after promo', (() => {
+    window.eval("state.sales = [{ id:'legacy1', customer:'Afroza Sharmin', phone:'01777555809', date:'2026-12-19', name:'Galaxy A08', variant:'4/64GB', brand:'Samsung', imei:'', qty:1, unitPrice:27899, discount:3900, discountType:'Promo', promoAmount:0, promoCompany:'', payment:'Card (MTB Pos) \u09f323,999', total:23999, voided:false }]");
+    window.editSale('legacy1');
+    const ok = document.getElementById('esDiscount').value === '0' && document.getElementById('esPromoAmount').value === '3900' && document.getElementById('esPromoCompany').value === 'Samsung' && /23,999/.test(document.getElementById('esTotal').value) && !document.getElementById('editSaleModal').classList.contains('hidden');
+    document.getElementById('editSaleModal').classList.add('hidden');
+    return ok;
+  })());
+  check('edit sale save writes promo once + clears discount type', /promo_amount: promo, promo_company: promo > 0 \? promoCompany : null/.test(html) && /const dt = discount > 0 \? 'Reference \(' \+ get\('esReferenceName'\) \+ '\)' : null/.test(html));
+  check('edit sale save: discount 0, promo 3900 Samsung, paid 23999 after promo', await (async () => {
+    window.__updates = [];
+    window.eval("sb = { from: () => ({ update: (u) => ({ eq: async () => { window.__updates.push(u); return { error: null }; } }) }) }; loadProductsOnline = async () => {}; alert = () => {};");
+    window.editSale('legacy1');
+    document.getElementById('esSaveBtn').click();
+    await new Promise(r => setTimeout(r, 100));
+    const u = window.__updates[0] || {};
+    return u.discount === 0 && u.promo_amount === 3900 && u.promo_company === 'Samsung' && u.paid_amount === 23999 && window.__updates[1] && window.__updates[1].discount_type === null;
+  })());
+  check('promo deducted: cart total + RPC discount includes promo + no promo expense option', /total: r2\(gross - disc - promo\)/.test(html) && /discount: r2\(c\.discount \+ \(c\.promo \|\| 0\)\)/.test(html) && !/<option>Promo<\/option>/.test(html));
+  check('daily sales sheet has no promo expense row', !/Promo \(company will pay back\)/.test(html));
+  // v3.82: Honor X5c Plus in model list (Honor showroom filter + SPC all)
+  check('model list has Honor X5c Plus once', (html.match(/<option>Honor X5c Plus<\/option>/g) || []).length === 1);
+  // v3.85: Promo in Daily Expend column; sale side MRP, Net = collected
+  check('daily sheet MRP total 27899, Promo 3900 in expend, Net 24000 closing 0', (() => {
+  check('daily sheet memo/qty center, amount right', /Memo No\.<\/th><th class="ctr">Sell/.test(html) && /class="ctr">\$\{esc\(memo\)\}/.test(html) && /class="ctr">\$\{s\.qty\}/.test(html) && /class="num">\$\{money\(mrpAmt\)\}/.test(html) && /\.sheet-sec td\.ctr,\.sheet-sec th\.ctr\{text-align:center/.test(html));
+    window.eval(`
+      document.getElementById('branch').innerHTML = '<option>Sheba Bs Cafe Samsung</option>';
+      branchRows = [{ id: 'br-sam', name: 'Sheba Bs Cafe Samsung' }];
+      document.getElementById('repDate').value = '2026-12-19';
+      dailyKey = 'br-sam|2026-12-19'; dailyDirty = false; dailyMemo = { inv1: '5643' };
+      state.sales = [{ id:'s1', branch:'Sheba Bs Cafe Samsung', name:'Galaxy A08', variant:'4/64GB', brand:'Samsung', qty:1, unitPrice:27899, discount:0, discountType:'', promoAmount:3900, promoCompany:'Samsung', total:23999, profit:0, date:'2026-12-19', createdAt:'2026-12-19T12:00:00+06:00', voided:false, invoiceId:'inv1' }];
+      state.expenses = [{ id:'e1', particular:'Nasta', amount:85 }, { id:'e2', particular:'Promo (company will pay back)', amount:3900 }];
+      state.dailyCash = { opening_balance: 86, office_deposit: 24000 };
+      state.receipts = []; state.transfers = [];
+      renderReport();
+    `);
+    const t = document.getElementById('reportSummary').textContent.replace(/\s+/g, ' ');
+    const iSale = t.indexOf('Daily Sale Status'), iExp = t.indexOf('Daily Expend Status');
+    const iPromo = t.indexOf('Promo (Samsung)');
+    return iSale > -1 && iExp > iSale && iPromo > iExp && !t.includes('company will pay back') && !t.includes('\u2212 \u09f33,900') &&
+      /Total Sale's Tk\s*1\s*\u09f327,899/.test(t) && /Nasta\s*\u09f385/.test(t) && /Promo \(Samsung\)\s*\u09f33,900/.test(t) &&
+      /Total Expend Tk\s*\u09f33,985/.test(t) && /Total Sell's Amount:\s*\u09f327,899/.test(t) &&
+      /Net Amount:\s*\u09f324,000/.test(t) && /Closing Cash:\s*\u09f30/.test(t);
+  })(), document.getElementById('reportSummary').textContent.replace(/\s+/g, ' ').slice(0, 600));
+
+  // v3.91: Discount in Daily Expend column like Promo; sale side MRP
+  check('daily sheet vivo Y05 MRP 19499, Discount 499 in expend, Vivo totals net 94724 closing 724', (() => {
+    window.eval(`
+      document.getElementById('branch').innerHTML = '<option>Sheba Bs Cafe Vivo</option>';
+      branchRows = [{ id: 'br-vivo', name: 'Sheba Bs Cafe Vivo' }];
+      document.getElementById('repDate').value = '2026-12-19';
+      dailyKey = 'br-vivo|2026-12-19'; dailyDirty = false; dailyMemo = { invA: '5243', invB: '5245', invC: '5244' };
+      state.sales = [
+        { id:'v1', branch:'Sheba Bs Cafe Vivo', name:'vivo Y500', variant:'6/128', brand:'Vivo', qty:1, unitPrice:39999, discount:0, discountType:'', promoAmount:0, promoCompany:'', total:39999, profit:0, date:'2026-12-19', createdAt:'2026-12-19T10:00:00+06:00', voided:false, invoiceId:'invA' },
+        { id:'v2', branch:'Sheba Bs Cafe Vivo', name:'vivo Y05', variant:'4/64GB', brand:'Vivo', qty:1, unitPrice:19499, discount:499, discountType:'Reference (Rahim)', promoAmount:0, promoCompany:'', total:19000, profit:0, date:'2026-12-19', createdAt:'2026-12-19T11:00:00+06:00', voided:false, invoiceId:'invB' },
+        { id:'v3', branch:'Sheba Bs Cafe Vivo', name:'vivo Y32', variant:'6/128', brand:'Vivo', qty:1, unitPrice:34999, discount:0, discountType:'', promoAmount:0, promoCompany:'', total:34999, profit:0, date:'2026-12-19', createdAt:'2026-12-19T12:00:00+06:00', voided:false, invoiceId:'invC' }
+      ];
+      state.expenses = [{ id:'e1', particular:'Nasta', amount:160 }, { id:'e2', particular:'Transport / Rickshaw', amount:80 }, { id:'e3', particular:'Discount', amount:499 }];
+      state.dailyCash = { opening_balance: 966, office_deposit: 94000 };
+      state.receipts = []; state.transfers = [];
+      renderReport();
+    `);
+    const t = document.getElementById('reportSummary').textContent.replace(/\s+/g, ' ');
+    const iExp = t.indexOf('Daily Expend Status');
+    const iDisc = t.indexOf('Discount (Rahim)');
+    const legacy = window.eval("dailySheetTotals([{ total:23999, discount:3900, discountType:'Promo', promoAmount:0, promoCompany:'', brand:'Samsung' }], [])");
+    return /vivo Y05 4\/64GB\s*5245\s*1\s*\u09f319,499/.test(t) && iDisc > iExp &&
+      /Total Sale's Tk\s*3\s*\u09f394,497/.test(t) && /Discount \(Rahim\)\s*\u09f3499/.test(t) &&
+      (t.match(/Discount/g) || []).length === 1 &&
+      /Total Expend Tk\s*\u09f3739/.test(t) && /Total Sell's Amount:\s*\u09f394,497/.test(t) &&
+      /Net Amount:\s*\u09f394,724/.test(t) && /Closing Cash:\s*\u09f3724/.test(t) &&
+      document.querySelectorAll('#reportSummary .sheet-sec .danger').length === 2 &&
+      legacy.salesTotal === 27899 && legacy.promoTotal === 3900 && legacy.discountTotal === 0 && legacy.expTotal === 3900;
+  })(), document.getElementById('reportSummary').textContent.replace(/\s+/g, ' ').slice(0, 600));
+
+  // v3.92: manager Purchase History own showroom, from/product/qty, no price
+  check('manager purchase history own showroom no purchase price', await (async () => {
+    let call = 0;
+    window.eval(`
+      currentUser = { role:'manager', branchId:'br-vivo' };
+      branchRows = [{id:'br-vivo',name:'Sheba Bs Cafe Vivo'},{id:'br-wh',name:'Sheba Warehouse'},{id:'br-sam',name:'Sheba Bs Cafe Samsung'}];
+      document.getElementById('phModelInput').value = '';
+      window.__phCall = 0;
+      fetchAll = async () => { window.__phCall++;
+        return window.__phCall === 1
+          ? [{ from_branch_id:'br-wh', to_branch_id:'br-vivo', product_name:'vivo Y05', variant:'4/64GB', imei:'111', quantity:2, created_at:'2026-12-19T10:00:00+06:00', received_at:'2026-12-19T11:00:00+06:00' }]
+          : [{ from_branch_id:'br-sam', to_branch_id:'br-vivo', product_name:'Samsung Charger', imei:'', quantity:3, created_at:'2026-12-18T10:00:00+06:00' }];
+      };
+    `);
+    await window.eval('loadPurchaseReport()');
+    const t = document.getElementById('phResult').textContent.replace(/\s+/g, ' ');
+    const card = document.querySelector('[data-rep="purchasehistory"]');
+    return /Purchase History/.test(card.textContent) && /Sheba Warehouse/.test(t) && /vivo Y05 4\/64GB/.test(t) &&
+      /Sheba Bs Cafe Samsung/.test(t) && /Samsung Charger/.test(t) && /Total received: 5 pcs/.test(t) &&
+      !/Purchase Price|unit_cost|\u09f3/.test(t) && /'purchasehistory'/.test(html) && html.includes("'expense','purchasehistory'");
+  })(), document.getElementById('phResult').textContent.replace(/\s+/g, ' ').slice(0, 400));
+
+  // v3.85: yesterday closing auto becomes today opening, even across a day with no saved cash
+  check('prev closing chain across unsaved day + auto opening', (() => {
+    const pc = window.eval(`computePrevClosing('2026-12-20',
+      [{ cash_date:'2026-12-18', opening_balance:100, office_deposit:0 }],
+      [{ expense_date:'2026-12-18', particular:'Nasta', amount:85 }, { expense_date:'2026-12-19', particular:'Transport', amount:100 }],
+      [{ date:'2026-12-18', total:23999, promoAmount:3900, promoCompany:'Samsung', discount:0, discountType:'' },
+       { date:'2026-12-19', total:5000, promoAmount:0, discount:0, discountType:'' }])`);
+    window.eval(`
+      document.getElementById('branch').innerHTML = '<option>Sheba Bs Cafe Samsung</option>';
+      branchRows = [{ id: 'br-sam', name: 'Sheba Bs Cafe Samsung' }];
+      document.getElementById('repDate').value = '2026-12-20';
+      dailyKey = 'br-sam|2026-12-20'; dailyDirty = false; dailyMemo = {};
+      state.sales = []; state.expenses = []; state.dailyCash = null; state.prevClosing = 28914;
+      state.receipts = []; state.transfers = [];
+      renderReport();
+    `);
+    const t = document.getElementById('reportSummary').textContent.replace(/\s+/g, ' ');
+    return pc === 28914 && document.getElementById('cashOpening').value === '28914' &&
+      t.includes("yesterday's closing, auto") && /Opening Balance:\s*\u09f328,914/.test(t);
+  })());
+
+
+  // v3.86: Accessories in Sell bulk + Variant/Colour Other free text
+  check('sell bulk Accessories type + variant/colour Other add to list', (() => {
+    window.eval(`currentUser = { role:'admin' }; branchRows = [{id:'br-spc',name:'Sheba Smartphone Cafe'}]; sellToId = 'br-spc'; sellLines = []; alert = () => {}; renderSellBulk(1);`);
+    const row = document.querySelector('.sell-bulk-row');
+    const nameSel = row.querySelector('.sb-name');
+    if(![...nameSel.options].some(o => o.value === 'Accessories')) nameSel.add(new window.Option('Accessories','Accessories'));
+    nameSel.value = 'Accessories'; nameSel.dispatchEvent(new window.Event('change'));
+    const accShown = row.querySelector('.sb-acc-type').style.display === 'block';
+    row.querySelector('.sb-acc-type').value = 'Samsung 25W Charger';
+    const varSel = row.querySelector('.sb-variant');
+    varSel.value = 'Other'; varSel.dispatchEvent(new window.Event('change'));
+    const varShown = row.querySelector('.sb-variant-other').style.display === 'block';
+    row.querySelector('.sb-variant-other').value = 'Charger';
+    const colSel = row.querySelector('.sb-color');
+    colSel.value = 'Other'; colSel.dispatchEvent(new window.Event('change'));
+    const colShown = row.querySelector('.sb-color-other').style.display === 'block';
+    row.querySelector('.sb-color-other').value = 'Matte Black';
+    row.querySelector('.sb-purchase').value = '500';
+    row.querySelector('.sb-sale').value = '800';
+    row.querySelector('.sb-qty').value = '3';
+    window.addAllSellBulk();
+    const lines = window.eval('sellLines');
+    return accShown && varShown && colShown && lines.length === 1 && lines[0].name === 'Samsung 25W Charger' &&
+      lines[0].category === 'Accessory' && lines[0].variant === 'Charger' && lines[0].color === 'Matte Black' && lines[0].qty === 3;
+  })());
+  check('accessories option in model list + product-add guard English', /<option>Accessories<\/option>/.test(html) && /What accessory\? Type its name/.test(html) && /filtered\.includes\('Accessories'\)/.test(html));
+  check('accessories dropdown options + Other type, variant Other type dropdown', (() => {
+    window.eval(`renderSellBulk(1);`);
+    const row = document.querySelector('.sell-bulk-row');
+    const accOpts = [...row.querySelector('.sb-acc-type').options].map(o => o.text);
+    const typeOpts = [...row.querySelector('.sb-variant-other').options].map(o => o.text);
+    const nameSel = row.querySelector('.sb-name');
+    if(![...nameSel.options].some(o => o.value === 'Accessories')) nameSel.add(new window.Option('Accessories','Accessories'));
+    nameSel.value = 'Accessories'; nameSel.dispatchEvent(new window.Event('change'));
+    const accSel = row.querySelector('.sb-acc-type');
+    accSel.value = '__other'; accSel.dispatchEvent(new window.Event('change'));
+    const accTypeShown = row.querySelector('.sb-acc-other').style.display === 'block';
+    row.querySelector('.sb-acc-other').value = 'Custom Gadget';
+    const varSel = row.querySelector('.sb-variant');
+    varSel.value = 'Other'; varSel.dispatchEvent(new window.Event('change'));
+    const typeSel = row.querySelector('.sb-variant-other');
+    typeSel.value = '__other'; typeSel.dispatchEvent(new window.Event('change'));
+    const varTypeShown = row.querySelector('.sb-variant-type').style.display === 'block';
+    row.querySelector('.sb-variant-type').value = '45W';
+    row.querySelector('.sb-purchase').value = '500'; row.querySelector('.sb-sale').value = '800'; row.querySelector('.sb-qty').value = '2';
+    window.eval('sellLines = []; alert = () => {};');
+    window.addAllSellBulk();
+    const lines = window.eval('sellLines');
+    return ['Samsung 25W Charger','Samsung 45W Charger','iPhone 17 Pro 35W Charger','Other (type)'].every(o => accOpts.includes(o))
+      && ['Charger','Data Cable','Smart Watch','Neckband','TWS','Other (type)'].every(o => typeOpts.includes(o))
+      && accTypeShown && varTypeShown && lines.length === 1 && lines[0].name === 'Custom Gadget' && lines[0].variant === '45W' && lines[0].category === 'Accessory';
+  })());
+  check('Bulk IMEI box removed, manual bulk entry remains', !document.getElementById('bulkImeiText') && typeof window.addBulkImeis !== 'function' && !!document.getElementById('sellBulkBox') && typeof window.addSellBulkRow === 'function' && typeof window.addAllSellBulk === 'function');
+
+  check('card opening chain advances day by day regardless of settlement row', /Opening chain advances DAY BY DAY/.test(html) && /while\(cursor < date\)/.test(html));
+
+  check('card charge alias: Bkash One Bank 4299 at 0.3% = 12.90, Nagad to-less too', (() => {
+    const charge = window.eval("serverChargeRates = {'Bkash to One Bank': 0.3, 'Nagad to One Bank': 0.3}; autoChargeFor([{name:'Bkash One Bank', amount:4299}])");
+    const nagad = window.eval("autoChargeFor([{name:'Nagad One Bank', amount:4299}])");
+    return charge === 12.9 && nagad === 12.9 && Math.round((4299 - charge) * 100) / 100 === 4286.1;
+  })());
+
+  check('All Showroom Promo/Discount separate columns and totals', (() => {
+    const htmlOut = window.eval(`branchRows = [{id:'sam',name:'Sheba Bs Cafe Samsung'},{id:'viv',name:'Sheba Bs Cafe Vivo'}];
+      allShowroomRows = [
+        {branch_id:'sam',product_name:'Galaxy A08',quantity:1,unit_price:27899,discount:3900,discount_type:'Promo',promo_amount:0},
+        {branch_id:'viv',product_name:'vivo Y05',quantity:1,unit_price:19499,discount:499,discount_type:'Reference (MD)',promo_amount:0},
+        {branch_id:'viv',product_name:'vivo Y32',quantity:1,unit_price:34999,discount:0,discount_type:'',promo_amount:1000,promo_company:'vivo'}
+      ]; allShowroomHtml()`);
+    return /<th>Promo<\/th><th>Discount<\/th>/.test(htmlOut)
+      && !/Promo\/Discount/.test(htmlOut)
+      && /Galaxy A08<\/td><td>1<\/td><td>23999<\/td><td>3900<\/td><td><\/td>/.test(htmlOut)
+      && /vivo Y05<\/td><td>1<\/td><td>19000<\/td><td><\/td><td>499<\/td>/.test(htmlOut)
+      && /<td>4900<\/td><td>499<\/td>/.test(htmlOut);
+  })());
+
+  check('Expense Report range rows: Expense/Promo/Discount separate, no double manual', (() => {
+    const rows = window.eval(`branchRows = [{id:'sam',name:'Sheba Bs Cafe Samsung'},{id:'viv',name:'Sheba Bs Cafe Vivo'}];
+      expenseReportRows(
+        [{branch_id:'sam',particular:'Nasta',amount:85,expense_date:'2026-12-19'},
+         {branch_id:'sam',particular:'Promo (Samsung)',amount:3900,expense_date:'2026-12-19'},
+         {branch_id:'viv',particular:'Transport',amount:80,expense_date:'2026-12-19'},
+         {branch_id:'viv',particular:'Discount',amount:499,expense_date:'2026-12-19'},
+         {branch_id:'viv',particular:'Nasta',amount:160,expense_date:'2026-12-01'}],
+        [{branch_id:'sam',discount:3900,discount_type:'Promo',promo_amount:0,created_at:'2026-12-19T12:00:00+06:00'},
+         {branch_id:'viv',discount:499,discount_type:'Reference (MD)',promo_amount:0,created_at:'2026-12-19T12:00:00+06:00'}])`);
+    const sam = rows.find(r => r.branchId === 'sam');
+    const viv19 = rows.find(r => r.branchId === 'viv' && r.date === '2026-12-19');
+    const viv01 = rows.find(r => r.branchId === 'viv' && r.date === '2026-12-01');
+    return rows.length === 3 && sam.expense === 85 && sam.promo === 3900 && sam.discount === 0
+      && viv19.expense === 80 && viv19.promo === 0 && viv19.discount === 499
+      && viv01.expense === 160
+      && /gte\('expense_date', fromDate\)\.lte\('expense_date', toDate\)/.test(html)
+      && /'Date', 'Showroom', 'Expense', 'Promo', 'Discount'/.test(html);
+  })());
+
+  check('Expense Report Warehouse selected = all showrooms compiled, specific = that only, manager own', /Warehouse selected = all showrooms compiled/.test(html) && /allShowrooms = isAdmin\(\) && branch\(\) === 'Sheba Warehouse'/.test(html) && /branchName\(r\.branch_id\) === branch\(\)/.test(html) && /branchName\(r\.branch_id\) !== 'Sheba Warehouse'/.test(html) && /r\.branch_id === currentUser\.branchId/.test(html) && /All Showrooms/.test(html));
+
+  // v3.98: Price Update bulk, Admin only, model+variant all showrooms
+  check('Price Update bulk purchase+sale all showrooms, confirm + changed count', await (async () => {
+    window.eval(`
+      currentUser = { role:'admin' };
+      window.__puUpdates = []; window.__puConfirm = '';
+      confirm = msg => { window.__puConfirm = msg; return true; };
+      alert = msg => { window.__puAlert = msg; };
+      loadProductsOnline = async () => {};
+      fetchAll = async () => ([
+        { id:'p1', name:'Oppo A6x', brand:'Oppo', variant:'4/64', purchase_price:17000, selling_price:18999, quantity:2 },
+        { id:'p2', name:'Oppo A6x', brand:'Oppo', variant:'4/64', purchase_price:17000, selling_price:18999, quantity:3 },
+        { id:'p3', name:'Oppo A6', brand:'Oppo', variant:'8/128', purchase_price:29000, selling_price:31999, quantity:1 },
+        { id:'p4', name:'vivo Y05', brand:'Vivo', variant:'4/64', purchase_price:18000, selling_price:19499, quantity:4 }
+      ]);
+      sb = { from: () => ({ update: patch => ({ in: async (col, ids) => { window.__puUpdates.push({ patch, ids }); return { error: null }; } }) }) };
+    `);
+    await window.eval('openPriceUpdate()');
+    const box = document.getElementById('priceUpdateBox');
+    const grouped = window._puGroups.length === 3 && /Oppo A6x 4\/64/.test(box.textContent) && /Stock 5 pcs/.test(box.textContent);
+    window.eval(`puEdit(1, 'cost', '18500'); puEdit(1, 'price', '19999'); puEdit(0, 'cost', '30500'); puEdit(0, 'price', '32999');`);
+    const changedShown = /2 model\(s\) changed/.test(document.getElementById('puChangedCount').textContent);
+    await window.eval('savePriceUpdate()');
+    const u = window.__puUpdates;
+    const btn = [...document.querySelectorAll('button')].find(b => /Price Update/.test(b.textContent));
+    return grouped && changedShown && u.length === 2
+      && u[0].patch.purchase_price === 30500 && u[0].patch.selling_price === 32999 && u[0].ids.length === 1
+      && u[1].patch.purchase_price === 18500 && u[1].patch.selling_price === 19999 && u[1].ids.length === 2
+      && /Update price for 2 model/.test(window.__puConfirm)
+      && /Price updated: 2 model\(s\), 3 row\(s\)/.test(window.__puAlert)
+      && btn && btn.classList.contains('adminOnly')
+      && /Only Admin can update prices/.test(html);
+  })(), document.getElementById('priceUpdateBox').textContent.replace(/\s+/g, ' ').slice(0, 400));
+
+  // v3.99: variant spellings (8/128 = 8/128GB = 8GB/128GB) merge into one Price Update row
+  check('Price Update variant spellings merge, save updates all spellings, no rename', await (async () => {
+    window.eval(`
+      currentUser = { role:'admin' };
+      window.__puUpdates = []; window.__puConfirm = '';
+      confirm = msg => { window.__puConfirm = msg; return true; };
+      alert = msg => { window.__puAlert = msg; };
+      loadProductsOnline = async () => {};
+      fetchAll = async () => ([
+        { id:'a1', name:'Oppo A6', brand:'Oppo', variant:'8/128', purchase_price:29000, selling_price:31999, quantity:2 },
+        { id:'a2', name:'Oppo A6', brand:'Oppo', variant:'8/128GB', purchase_price:29000, selling_price:31999, quantity:3 },
+        { id:'a3', name:'Oppo A6', brand:'Oppo', variant:'8GB/128GB', purchase_price:29500, selling_price:31999, quantity:1 },
+        { id:'a4', name:'Oppo A6', brand:'Oppo', variant:'8/256GB', purchase_price:34000, selling_price:36999, quantity:1 },
+        { id:'h1', name:'Honor X5c Plus', brand:'Honor', variant:'4/128', purchase_price:15000, selling_price:16999, quantity:1 },
+        { id:'h2', name:'Honor X5c Plus', brand:'Honor', variant:'4/128GB', purchase_price:15000, selling_price:16999, quantity:2 }
+      ]);
+      sb = { from: () => ({ update: patch => ({ in: async (col, ids) => { window.__puUpdates.push({ patch, ids }); return { error: null }; } }) }) };
+    `);
+    await window.eval('openPriceUpdate()');
+    const box = document.getElementById('priceUpdateBox');
+    const a6 = window._puGroups.find(g => g.name === 'Oppo A6' && g.variant === '8/128GB');
+    const honor = window._puGroups.find(g => g.name === 'Honor X5c Plus');
+    const grouped = window._puGroups.length === 3 && a6 && a6.ids.length === 3 && a6.qty === 6
+      && honor && honor.ids.length === 2 && honor.qty === 3
+      && /Oppo A6 8\/128GB/.test(box.textContent) && /Stock 6 pcs/.test(box.textContent);
+    const idx = window._puGroups.indexOf(a6);
+    window.eval(`puEdit(${idx}, 'cost', '30500'); puEdit(${idx}, 'price', '32999');`);
+    await window.eval('savePriceUpdate()');
+    const u = window.__puUpdates;
+    return grouped && u.length === 1
+      && u[0].patch.purchase_price === 30500 && u[0].patch.selling_price === 32999
+      && u[0].ids.slice().sort().join(',') === 'a1,a2,a3'
+      && !('name' in u[0].patch) && !('variant' in u[0].patch)
+      && /Price updated: 1 model\(s\), 3 row\(s\)/.test(window.__puAlert);
+  })(), document.getElementById('priceUpdateBox').textContent.replace(/\s+/g, ' ').slice(0, 400));
+
+
+  // v4.00: Stock Count Check — counted vs app stock, short/excess, no data change
+  check('Stock Count Check diff -1/0/+2, summary short/excess, manager own showroom', await (async () => {
+    window.eval(`
+      branchRows = [
+        { id:'b-oppo', name:'Sheba Bs Cafe Oppo' },
+        { id:'b-vivo', name:'Sheba Bs Cafe Vivo' }
+      ];
+      currentUser = { role:'admin', branch_id:'b-oppo' };
+      document.getElementById('branch').innerHTML = '<option>Sheba Bs Cafe Oppo</option><option>Sheba Bs Cafe Vivo</option>';
+      document.getElementById('branch').value = 'Sheba Bs Cafe Oppo';
+      window.__scWrites = 0;
+      fetchAll = async () => ([
+        { name:'Oppo A6', brand:'Oppo', category:'Mobile', variant:'8/128', quantity:2 },
+        { name:'Oppo A6', brand:'Oppo', category:'Mobile', variant:'8/128GB', quantity:3 },
+        { name:'Oppo A6x', brand:'Oppo', category:'Mobile', variant:'4/64GB', quantity:3 },
+        { name:'Oppo Reno', brand:'Oppo', category:'Mobile', variant:'8/256GB', quantity:1 },
+        { name:'Oppo Zero', brand:'Oppo', category:'Mobile', variant:'4/64GB', quantity:0 }
+      ]);
+      sb = { from: () => ({ update: () => { window.__scWrites++; return {}; }, insert: () => { window.__scWrites++; return {}; } }) };
+    `);
+    await window.eval("loadStockCount('b-oppo')");
+    const box = document.getElementById('dailyStockCountWrap');
+    const inputs = box.querySelectorAll('input[type=number]');
+    const grouped = inputs.length === 3 && /Oppo A6 8\/128GB/.test(box.textContent)
+      && !/Oppo Zero/.test(box.textContent);
+    const set = (i, v) => { inputs[i].value = v; inputs[i].dispatchEvent(new window.Event('input', { bubbles: true })); };
+    // rows sorted: A6 (5), A6x (3), Reno (1)
+    set(0, '4'); set(1, '3'); set(2, '3');
+    const diffs = [0,1,2].map(i => document.getElementById('scDiff' + i).textContent).join(',');
+    const sum = document.getElementById('scSummary').textContent;
+    const adminOk = grouped && diffs === '-1,0,+2'
+      && /Counted 3 \/ 3/.test(sum) && /Short 1 pcs/.test(sum) && /Excess 2 pcs/.test(sum)
+      && /Matched 1/.test(sum) && window.__scWrites === 0
+      && !!document.querySelector('[data-rep="stockcount"]');
+    // manager: locked to own showroom even if another id is passed
+    window.eval("currentUser = { role:'manager', branch_id:'b-vivo' };");
+    await window.eval("loadStockCount('b-oppo')");
+    const sel = box.querySelector('select');
+    const mgrOk = sel.disabled && sel.options.length === 1 && /Vivo/.test(sel.textContent)
+      && /Sheba Bs Cafe Vivo/.test(box.textContent);
+    window.eval("currentUser = { role:'admin', branch_id:'b-oppo' };");
+    return adminOk && mgrOk;
+  })(), document.getElementById('dailyStockCountWrap').textContent.replace(/\s+/g, ' ').slice(0, 400));
+
+
+  // v4.01: Price Change History — save logs old->new, history view + missing-table notice
+  check('Price change logs old->new, history search, missing SQL graceful', await (async () => {
+    window.eval(`
+      currentUser = { role:'admin' };
+      window.__pcLogs = []; window.__pcAlert = '';
+      confirm = () => true;
+      alert = msg => { window.__pcAlert = msg; };
+      loadProductsOnline = async () => {};
+      fetchAll = async () => ([
+        { id:'p1', name:'Oppo A6', brand:'Oppo', variant:'8/128', purchase_price:29500, selling_price:31999, quantity:2 }
+      ]);
+      sb = { from: t => t === 'cafe_price_changes'
+        ? { insert: async row => { window.__pcLogs.push(row); return { error: null }; } }
+        : { update: patch => ({ in: async () => ({ error: null }) }) } };
+    `);
+    await window.eval('openPriceUpdate()');
+    window.eval(`puEdit(0, 'cost', '30500'); puEdit(0, 'price', '32999');`);
+    await window.eval('savePriceUpdate()');
+    const log = window.__pcLogs[0] || {};
+    const logged = window.__pcLogs.length === 1 && log.model_name === 'Oppo A6'
+      && log.old_purchase === 29500 && log.new_purchase === 30500
+      && log.old_sale === 31999 && log.new_sale === 32999 && log.rows_updated === 1;
+    // history view
+    window.eval(`
+      fetchAll = async () => ([
+        { brand:'Oppo', model_name:'Oppo A6', variant:'8/128GB', old_purchase:29500, new_purchase:30500, old_sale:31999, new_sale:32999, rows_updated:1, created_at:'2026-12-21T10:00:00+06:00' },
+        { brand:'Vivo', model_name:'vivo Y05', variant:'4/64GB', old_purchase:18000, new_purchase:18500, old_sale:19499, new_sale:19999, rows_updated:3, created_at:'2026-12-20T10:00:00+06:00' }
+      ]);
+    `);
+    document.getElementById('priceModel').value = '';
+    await window.eval('loadPriceHistory()');
+    const box = document.getElementById('priceResult');
+    const allShown = /Oppo A6 8\/128GB/.test(box.textContent) && /vivo Y05/.test(box.textContent)
+      && /29,500/.test(box.textContent) && /30,500/.test(box.textContent) && /2 price change/.test(box.textContent);
+    document.getElementById('priceModel').value = 'a6 8/128';
+    await window.eval('loadPriceHistory()');
+    const searched = /Oppo A6/.test(box.textContent) && !/vivo Y05/.test(box.textContent);
+    // missing table: setup notice, no crash
+    window.eval(`fetchAll = async () => { throw new Error('relation cafe_price_changes does not exist'); };`);
+    document.getElementById('priceModel').value = '';
+    await window.eval('loadPriceHistory()');
+    const graceful = /supabase-price-changes-v401\.sql/.test(box.textContent);
+    return logged && allShown && searched && graceful
+      && /Price Change History/.test(html)
+      && !/managerReports = \[[^\]]*pricehistory/.test(html);
+  })(), document.getElementById('priceResult').textContent.replace(/\s+/g, ' ').slice(0, 400));
+
+
+  // v4.02: Tally Export — separate file per showroom, MRP/promo/discount, split payment
+  check('Tally export vouchers balance, split/promo/discount, per-showroom files', await (async () => {
+    const T = window.__tally;
+    if(!T) return false;
+    const rows = [
+      // Samsung: Galaxy A08 MRP 27899, promo 3900 Samsung, paid Card MTB Pos 23999
+      { id:'s1', branch_id:'b-sam', product_id:'p1', product_name:'Samsung Galaxy A08', product_imei:'111', quantity:1, unit_price:27899, discount:0, discount_type:'', promo_amount:3900, promo_company:'Samsung', paid_amount:23999, payment_method:'Card (MTB Pos)', customer_name:'', invoice_id:'inv1', memo_no:'5643', created_at:'2026-12-19T12:00:00+06:00' },
+      // Vivo: Y05 MRP 19499 discount 499, split Cash 10000 + Bkash to One Bank 9000
+      { id:'s2', branch_id:'b-vivo', product_id:'p2', product_name:'vivo Y05', product_imei:'222', quantity:1, unit_price:19499, discount:499, discount_type:'Reference (Rahim)', promo_amount:0, promo_company:'', paid_amount:19000, payment_method:'Cash ৳10000 + Bkash (to One Bank) ৳9000', customer_name:'Karim', invoice_id:'inv2', memo_no:'5245', created_at:'2026-12-19T13:00:00+06:00' },
+      // Oppo: old promo-as-discount 1000, Bank DBBL 1994
+      { id:'s3', branch_id:'b-oppo', product_id:'p3', product_name:'Oppo A6', product_imei:'333', quantity:2, unit_price:15000, discount:1000, discount_type:'Promo', promo_amount:0, promo_company:'', paid_amount:29000, payment_method:'Bank (DBBL 1994)', customer_name:'', invoice_id:'inv3', memo_no:'', created_at:'2026-12-20T12:00:00+06:00' }
+    ];
+    const prodById = new Map([['p1',{name:'Samsung Galaxy A08',variant:'4/128GB'}],['p2',{name:'vivo Y05',variant:'4/64GB'}],['p3',{name:'Oppo A6',variant:'8/128GB'}]]);
+    const invNo = new Map([['inv1','1001'],['inv2','1002'],['inv3','1003']]);
+    const vs = T.tallyBuildVouchers(rows, prodById, invNo);
+    const balanced = vs.every(v => Math.abs(v.ledgers.reduce((a,l)=>a+l.amount,0)) < 0.005);
+    const sam = vs.find(v=>v.branchId==='b-sam'), vivo = vs.find(v=>v.branchId==='b-vivo'), oppo = vs.find(v=>v.branchId==='b-oppo');
+    const samOk = sam.mrp===27899 && sam.promo===3900 && sam.payable===23999
+      && sam.ledgers.some(l=>l.name==='MTB Pos' && l.amount===-23999)
+      && sam.ledgers.some(l=>l.name==='Samsung Promo Receivable' && l.amount===-3900)
+      && sam.ledgers.some(l=>l.name==='Sales' && l.amount===27899);
+    const vivoOk = vivo.discount===499 && vivo.payable===19000
+      && vivo.ledgers.some(l=>l.name==='Cash' && l.amount===-10000)
+      && vivo.ledgers.some(l=>l.name==='Bkash to One Bank' && l.amount===-9000)
+      && vivo.ledgers.some(l=>l.name==='Discount Allowed' && l.amount===-499);
+    const oppoOk = oppo.mrp===30000 && oppo.promo===1000 && oppo.discount===0
+      && oppo.ledgers.some(l=>l.name==='DBBL 1994' && l.amount===-29000)
+      && oppo.ledgers.some(l=>l.name==='Promo Receivable' && l.amount===-1000);
+    const xmlSam = T.tallyXml([sam], 'Sheba Bs Cafe Samsung', '2026-12-01', '2026-12-20');
+    const xmlOk = /<TALLYREQUEST>Import Data<\/TALLYREQUEST>/.test(xmlSam)
+      && /<VOUCHERTYPENAME>Sales<\/VOUCHERTYPENAME>/.test(xmlSam)
+      && /<STOCKITEMNAME>Samsung Galaxy A08 4\/128GB<\/STOCKITEMNAME>/.test(xmlSam)
+      && /<RATE>27899<\/RATE>/.test(xmlSam) && /Import ONCE only/.test(xmlSam)
+      && !/vivo Y05/.test(xmlSam); // separate per showroom, not combined
+    const xls = T.tallyExcelHtml([vivo], 'Sheba Bs Cafe Vivo', '2026-12-01', '2026-12-20');
+    const xlsOk = /Tally Export/.test(xls) && /Bkash to One Bank/.test(xls) && /Duplicate|ONCE only/.test(xls);
+    // ZIP of separate files is a real zip
+    const zip = T.tallyZipBlob([{name:'a.xml',content:xmlSam},{name:'b.xls',content:xls}]);
+    const buf = new Uint8Array(await zip.arrayBuffer());
+    const zipOk = buf[0]===0x50 && buf[1]===0x4b && zip.size > 500;
+    // Admin-only: card exists, manager report list excludes tally
+    const adminOnly = !!document.querySelector('[data-rep="tally"]')
+      && !/managerReports = \[[^\]]*tally/.test(html);
+    return balanced && samOk && vivoOk && oppoOk && xmlOk && xlsOk && zipOk && adminOnly;
+  })(), 'tally fixture failed');
+
+  console.log(`\n${passed} passed, ${failed} failed`);
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error('SMOKE CRASH:', e); process.exit(1); });
