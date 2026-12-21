@@ -629,7 +629,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.04</p>
+  <p>Mobile Showroom Management · Version 4.05</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1376,7 +1376,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.04 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.05 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5414,7 +5414,7 @@ async function loadSalesReport(date, force){
       g.pcs += Number(r.quantity || 0);
       g.discount = r2(g.discount + (/^promo\b/i.test(r.discount_type || '') ? 0 : d));
       g.promo = r2(g.promo + promo);
-      g.amount = r2(g.amount + Number(r.quantity || 0) * Number(r.unit_price || 0) - d - Number(r.promo_amount || 0));
+      g.amount = r2(g.amount + Number(r.quantity || 0) * Number(r.unit_price || 0)); // Sales Value = MRP (Afia, 2026-12-21); Promo/Discount separate columns
       g.profit = r2(g.profit + Number(r.quantity || 0) * Number(r.unit_price || 0) - d + promo - Number(r.quantity || 0) * Number(r.unit_cost || 0));
       byBranch.set(r.branch_id, g);
     }
@@ -5448,7 +5448,7 @@ function salesReportHtml(){
     <div class="empty">${salesReportLoading ? 'Loading…' : 'No data yet.'}</div>
     ${salesReportNote ? `<p class="small">⚠️${esc(salesReportNote)}</p>` : ''}`;
   }
-  const rows = salesReportRows.map((r, i) => `<tr><td>${i + 1}</td><td>${nm(r.name)}</td><td>${r.pcs}</td><td>${money(r.amount)}</td><td>${money(r.promo || 0)}</td><td>${money(r.discount)}</td><td>${money(r.profit || 0)}</td><td class="no-print"><button type="button" class="secondary sm" onclick="document.getElementById('srPrev${i}').classList.toggle('hidden')">👁 Preview</button></td></tr><tr id="srPrev${i}" class="hidden no-print"><td colspan="8" style="background:#f8fbff">${(r.details || []).map((s, j) => '<p style="margin:5px 0">' + String(j + 1).padStart(2, '0') + '. ' + esc(s.product_name || 'Sale') + ' × ' + Number(s.quantity || 0) + ' — ' + money(Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0)) + '</p>').join('') || 'No sale.'}</td></tr>`);
+  const rows = salesReportRows.map((r, i) => `<tr><td>${i + 1}</td><td>${nm(r.name)}</td><td>${r.pcs}</td><td>${money(r.amount)}</td><td>${money(r.promo || 0)}</td><td>${money(r.discount)}</td><td>${money(r.profit || 0)}</td><td class="no-print"><button type="button" class="secondary sm" onclick="document.getElementById('srPrev${i}').classList.toggle('hidden')">👁 Preview</button></td></tr><tr id="srPrev${i}" class="hidden no-print"><td colspan="8" style="background:#f8fbff">${(r.details || []).map((s, j) => '<p style="margin:5px 0">' + String(j + 1).padStart(2, '0') + '. ' + esc(s.product_name || 'Sale') + ' × ' + Number(s.quantity || 0) + ' — ' + money(Number(s.quantity || 0) * Number(s.unit_price || 0)) + '</p>').join('') || 'No sale.'}</td></tr>`);
   const totalPcs = salesReportRows.reduce((a, r) => a + r.pcs, 0);
   const totalAmt = r2(salesReportRows.reduce((a, r) => a + r.amount, 0));
   const totalDiscount = r2(salesReportRows.reduce((a, r) => a + r.discount, 0));
@@ -5458,7 +5458,7 @@ function salesReportHtml(){
     ${table(rows, ['SL No.', 'Showroom', 'Sales Quantity', 'Sales Value', 'Total Promo', 'Total Discount', 'Total Profit', 'Preview'])}
     <table style="margin-top:10px"><tbody><tr style="background:#0f2a6b;color:#fff;font-weight:800"><td>Grand Total</td><td>${totalPcs} pcs</td><td>${money(totalAmt)}</td><td>${money(salesReportRows.reduce((a, r) => a + (r.promo || 0), 0))}</td><td>${money(totalDiscount)}</td><td>${money(salesReportRows.reduce((a, r) => a + (r.profit || 0), 0))}</td><td class="no-print"></td></tr></tbody></table>
     <p><strong>Total expense:</strong> ${totalExpense === null ? '—' : money(totalExpense)}</p>
-    <p class="small">Sales = after discount. Deliveries from the warehouse are not counted here.${salesReportExpensesOk ? '' : ' ⚠️ Expense data is not available — the v1.31 SQL (expenses table) has not been run yet.'}</p>`;
+    <p class="small">Sales Value = MRP, before Promo/Discount. Deliveries from the warehouse are not counted here.${salesReportExpensesOk ? '' : ' ⚠️ Expense data is not available — the v1.31 SQL (expenses table) has not been run yet.'}</p>`;
 }
 // Card Sale Report (v1.47) — the sheet Afia sends her boss: one row per
 // showroom for the shown day, in the sheet's own columns.
@@ -6386,7 +6386,7 @@ function allShowroomHtml(){
       const oldPromo = r && /^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0;
       const promo = r ? oldPromo + Number(r.promo_amount || 0) : 0;
       const discount = r ? Number(r.discount || 0) - oldPromo : 0;
-      const amt = r ? r2(qty * Number(r.unit_price || 0) - Number(r.discount || 0) - Number(r.promo_amount || 0)) : 0;
+      const amt = r ? r2(qty * Number(r.unit_price || 0)) : 0; // Sales Amount = MRP (Afia, 2026-12-21)
       totQty += qty; totAmt += amt; totPromo += promo; totDiscount += discount;
       body += '<tr>' + (i === 0 ? '<td rowspan="' + lines.length + '" style="background:' + bg + ';color:' + fg + ';font-weight:800;text-align:center;vertical-align:middle;border:1px solid #94a3b8">' + label + '</td>' : '') +
         '<td>' + (r ? esc(r.product_name || '') : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td>' + (discount || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (Number(r.promo_amount || 0) > 0 ? 'Promo' + (r.promo_company ? ' (' + esc(r.promo_company) + ')' : '') + (/^reference/i.test(r.discount_type || '') ? ' / ' + esc(r.discount_type) : '') : (/^promo\b/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (Number(r.discount || 0) > 0 ? 'Discount' : 'MRP')))) : '') + '</td></tr>';
@@ -6394,7 +6394,7 @@ function allShowroomHtml(){
   });
   return '<div style="overflow:auto"><div style="background:#ffc000;text-align:center;font-weight:800;padding:10px;border:1px solid #94a3b8;min-width:720px">' + esc(title) + '</div>' +
     '<style>#dailyAllShowroomWrap td,#dailyAllShowroomWrap th{border:1px solid #94a3b8;padding:7px}</style><table style="min-width:720px;width:100%;border-collapse:collapse;background:#fff;font-size:13px">' +
-    '<tr><th>Showroom Name</th><th>Model Name</th><th>Qty</th><th>Sales Amount (Final)</th><th>Promo</th><th>Discount</th><th>Remake</th></tr>' + body +
+    '<tr><th>Showroom Name</th><th>Model Name</th><th>Qty</th><th>Sales Amount (MRP)</th><th>Promo</th><th>Discount</th><th>Remake</th></tr>' + body +
     '<tr style="background:#d9d2e9;font-weight:800"><td>Total</td><td></td><td>' + totQty + '</td><td>' + r2(totAmt) + '</td><td>' + r2(totPromo) + '</td><td>' + r2(totDiscount) + '</td><td></td></tr></table></div>';
 }
 // Transfer Report (Afia, 2026-12-15): the day's showroom-to-showroom
