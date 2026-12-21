@@ -628,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.00</p>
+  <p>Mobile Showroom Management · Version 4.01</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1131,7 +1131,7 @@ body{transition:background 3s ease}
    <div id="dailyRankingWrap" class="hidden"></div>
    <div id="dailyExpenseWrap" class="hidden"></div>
    <div id="dailyStockCountWrap" class="hidden"></div>
-   <div id="dailyPriceHistoryWrap" class="hidden"><h3>Price History</h3><div style="display:flex;gap:8px"><input id="priceModel" placeholder="Type model name" style="flex:1;padding:12px;border:1.5px solid #2563eb;border-radius:12px"><button type="button" class="royal" onclick="loadPriceHistory()">Search</button></div><div id="priceResult" style="margin-top:12px"></div></div>
+   <div id="dailyPriceHistoryWrap" class="hidden"><h3>Price Change History</h3><p class="small">Every price change saved from Products &amp; Stock → Price Update is listed here, newest first. Search a model, or leave blank to see all recent changes.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="priceModel" placeholder="Search model (blank = all)" style="flex:1;min-width:160px;padding:12px;border:1.5px solid #2563eb;border-radius:12px" oninput="loadPriceHistory()"><button type="button" class="royal" onclick="loadPriceHistory()">Search</button></div><div id="priceResult" style="margin-top:12px"></div></div>
    <div id="dailyTrackingWrap" class="hidden"><h3>Transfer Tracking</h3><div style="display:flex;gap:8px"><input id="trackImei" placeholder="Type IMEI" style="flex:1;padding:12px;border:1.5px solid #2563eb;border-radius:12px"><button type="button" class="royal" onclick="loadTransferTracking()">Search</button></div><div id="trackResult" style="margin-top:12px"></div></div>
    <div id="dailyPurchaseHistoryWrap" class="hidden">
     <h3>Purchase History</h3>
@@ -1372,7 +1372,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.00 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.01 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2731,7 +2731,7 @@ window.savePriceUpdate = async () => {
   });
   if(changed.length > 15) lines.push('… and ' + (changed.length - 15) + ' more model(s)');
   if(!confirm('Update price for ' + changed.length + ' model(s) in all showrooms?\n\n' + lines.join('\n'))) return;
-  let okModels = 0, okRows = 0, failModels = 0;
+  let okModels = 0, okRows = 0, failModels = 0, logFailed = false;
   for(const g of changed){
     const e = window._puEdits[g.key];
     let failed = false;
@@ -2743,10 +2743,26 @@ window.savePriceUpdate = async () => {
       if(error){ failed = true; break; }
       okRows += chunk.length;
     }
-    if(failed) failModels++; else okModels++;
+    if(failed) failModels++;
+    else {
+      okModels++;
+      // Price Change History log (v4.01): one row per model change.
+      // If the cafe_price_changes table is not set up yet, the price
+      // update still stands; only the history log is skipped.
+      try {
+        const { error: logErr } = await sb.from('cafe_price_changes').insert({
+          brand: g.brand || '', model_name: g.name || '', variant: g.variant || '',
+          old_purchase: g.cost, new_purchase: Number(e.cost),
+          old_sale: g.price, new_sale: Number(e.price),
+          rows_updated: g.ids.length
+        });
+        if(logErr) logFailed = true;
+      } catch(e2){ logFailed = true; }
+    }
   }
   alert('Price updated: ' + okModels + ' model(s), ' + okRows + ' row(s) in all showrooms.'
-    + (failModels ? ' Failed: ' + failModels + ' model(s).' : ''));
+    + (failModels ? ' Failed: ' + failModels + ' model(s).' : '')
+    + (logFailed ? '\n\nNote: price history could not be saved yet (setup SQL not run). Prices are updated.' : ''));
   await loadProductsOnline();
   if(!failModels) await openPriceUpdate();
 };
@@ -6623,6 +6639,7 @@ document.querySelectorAll('.rep-card').forEach(btn => btn.addEventListener('clic
   if(t === 'ranking') loadStaffRanking();
   if(t === 'expense') loadExpenseReport();
   if(t === 'stockcount') loadStockCount();
+  if(t === 'pricehistory') loadPriceHistory();
 }));
 window.saveDailyTarget = async () => {
   const qty = Number(document.getElementById('dtQty').value || 0);
@@ -6776,16 +6793,33 @@ window.loadTransferTracking = async () => {
   } catch(e){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>'; }
 };
 window.loadPriceHistory = async () => {
-  const q = document.getElementById('priceModel').value.trim();
+  const q = document.getElementById('priceModel').value.trim().toLowerCase();
   const box = document.getElementById('priceResult');
-  if(q.length < 2){ box.innerHTML = '<div class="empty">Type a model name.</div>'; return; }
   box.innerHTML = '<div class="empty">Loading…</div>';
   try {
-    const sales = await fetchAll(() => sb.from('sales').select('product_name,unit_price,created_at,voided').ilike('product_name', '%' + q + '%').eq('voided', false).order('created_at', { ascending: false }));
-    const seen = new Set();
-    const rows = [];
-    (sales || []).forEach(s => { const k = s.product_name + '|' + s.unit_price; if(!seen.has(k)){ seen.add(k); rows.push('<tr><td>' + esc(dateOf(s.created_at)) + '</td><td>' + esc(s.product_name || '') + '</td><td>' + money(s.unit_price || 0) + '</td></tr>'); } });
-    box.innerHTML = '<div style="border:1px solid #94a3b8;border-radius:12px;padding:12px;background:#fff">' + table(rows.slice(0, 50), ['Date', 'Model', 'Sale Price']) + '</div><p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
+    let rows = null;
+    try {
+      rows = await fetchAll(() => sb.from('cafe_price_changes')
+        .select('brand,model_name,variant,old_purchase,new_purchase,old_sale,new_sale,rows_updated,created_at')
+        .order('created_at', { ascending: false }));
+    } catch(e){ rows = null; }
+    if(rows === null){
+      box.innerHTML = '<div class="empty">Price history setup is not done yet. Run the SQL file <b>supabase-price-changes-v401.sql</b> once in Supabase Dashboard → SQL Editor, then price changes will be recorded here. Prices can still be updated normally.</div>';
+      return;
+    }
+    const list = (rows || []).filter(r => !q ||
+      ((r.brand || '') + ' ' + (r.model_name || '') + ' ' + (r.variant || '')).toLowerCase().includes(q)
+      || puNormVariant((r.model_name || '') + ' ' + (r.variant || '')).includes(puNormVariant(q)));
+    if(!list.length){
+      box.innerHTML = '<div class="empty">' + (q ? 'No price change found for this model.' : 'No price change recorded yet. Change a price in Products &amp; Stock → Price Update and it will appear here.') + '</div>';
+      return;
+    }
+    const arrow = (a, b) => Number(a) === Number(b) ? money(b) : money(a) + ' → <b>' + money(b) + '</b>';
+    const trs = list.slice(0, 200).map(r => '<tr><td>' + esc(dateOf(r.created_at)) + '</td><td>' + esc((r.model_name || '') + (r.variant ? ' ' + r.variant : '')) + '<div class="small">' + esc(r.brand || '') + '</div></td><td style="text-align:right">' + arrow(r.old_purchase, r.new_purchase) + '</td><td style="text-align:right">' + arrow(r.old_sale, r.new_sale) + '</td></tr>');
+    box.innerHTML = '<div style="border:1px solid #94a3b8;border-radius:12px;padding:12px;background:#fff;overflow:auto">'
+      + table(trs, ['Date', 'Model', 'Purchase Price', 'Sale Price']) + '</div>'
+      + '<p class="small">' + list.length + ' price change(s)' + (q ? ' for this search' : '') + '.</p>'
+      + '<p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
   } catch(e){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>'; }
 };
 // Expense Report date range (Afia, 2026-12-20): From-To range, rows by
