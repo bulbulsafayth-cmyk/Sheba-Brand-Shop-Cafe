@@ -628,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.97</p>
+  <p>Mobile Showroom Management · Version 3.98</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -806,7 +806,10 @@ body{transition:background 3s ease}
   <div class="panel">
    <h2>Product list</h2>
    <input id="productFilter" placeholder="Search by name / brand / IMEI" style="width:100%;max-width:380px;margin-bottom:12px">
-   <button type="button" class="royal" onclick="bulkEditProducts()">✏️ Bulk Edit selected</button><div id="productsTable"></div>
+   <button type="button" class="royal" onclick="bulkEditProducts()">✏️ Bulk Edit selected</button>
+   <button type="button" class="royal adminOnly" onclick="openPriceUpdate()">💰 Price Update</button>
+   <div id="priceUpdateBox"></div>
+   <div id="productsTable"></div>
   </div>
  </section>
 
@@ -1367,7 +1370,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.97 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.98 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2610,6 +2613,125 @@ window.saveBulkEdit = async () => {
   }
   alert('Bulk edit: ' + ok + ' saved, ' + fail + ' failed.');
   location.reload();
+};
+
+// ========== PRICE UPDATE (Admin only, bulk, all showrooms) ==========
+window._puGroups = [];
+window._puEdits = {};
+window.openPriceUpdate = async () => {
+  if(!isAdmin()){ alert('Only Admin can update prices.'); return; }
+  const box = document.getElementById('priceUpdateBox');
+  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 26px rgba(8,28,79,.16)"><b>Price Update</b><p class="small">Loading all models…</p></div>';
+  try {
+    const data = await fetchAll(() => sb.from('products')
+      .select('id,name,brand,variant,purchase_price,selling_price,quantity')
+      .order('name', { ascending: true }).order('id', { ascending: true }));
+    const map = new Map();
+    data.forEach(p => {
+      const key = [String(p.name || '').trim().toLowerCase(), String(p.variant || '').trim().toLowerCase(), String(p.brand || '').trim().toLowerCase()].join('|');
+      let g = map.get(key);
+      if(!g){ g = { key, name: p.name || '', variant: p.variant || '', brand: p.brand || '', ids: [], qty: 0, pairs: new Map() }; map.set(key, g); }
+      g.ids.push(p.id);
+      g.qty += Number(p.quantity || 0);
+      const pair = Number(p.purchase_price || 0) + '|' + Number(p.selling_price || 0);
+      g.pairs.set(pair, (g.pairs.get(pair) || 0) + 1);
+    });
+    window._puGroups = [...map.values()].sort((a, b) =>
+      (a.brand + a.name + a.variant).localeCompare(b.brand + b.name + b.variant));
+    window._puGroups.forEach(g => {
+      const best = [...g.pairs.entries()].sort((a, b) => b[1] - a[1])[0][0].split('|');
+      g.cost = Number(best[0]); g.price = Number(best[1]);
+      g.mixed = g.pairs.size > 1;
+    });
+    window._puEdits = {};
+    renderPriceUpdate();
+  } catch(err){
+    box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0"><b>Price Update</b><p class="small">Failed to load: ' + esc(err.message || err) + '</p></div>';
+  }
+};
+function puChanged(){
+  return window._puGroups.filter(g => {
+    const e = window._puEdits[g.key];
+    return e && (Number(e.cost) !== g.cost || Number(e.price) !== g.price);
+  });
+}
+window.puEdit = (idx, field, value) => {
+  const g = window._puGroups[idx]; if(!g) return;
+  const e = window._puEdits[g.key] || { cost: g.cost, price: g.price };
+  e[field] = value;
+  window._puEdits[g.key] = e;
+  const c = document.getElementById('puChangedCount');
+  if(c) c.textContent = puChanged().length + ' model(s) changed';
+};
+window.renderPriceUpdate = () => {
+  const box = document.getElementById('priceUpdateBox'); if(!box) return;
+  const brandSel = document.getElementById('puBrand');
+  const searchEl = document.getElementById('puSearch');
+  const brand = brandSel ? brandSel.value : '';
+  const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+  const brands = [...new Set(window._puGroups.map(g => g.brand).filter(Boolean))].sort();
+  const rows = window._puGroups.map((g, idx) => ({ g, idx }))
+    .filter(({ g }) => (!brand || g.brand === brand) &&
+      (!q || (g.name + ' ' + g.variant + ' ' + g.brand).toLowerCase().includes(q)))
+    .map(({ g, idx }) => {
+      const e = window._puEdits[g.key] || { cost: g.cost, price: g.price };
+      return '<tr><td>' + esc(g.name) + (g.variant ? ' ' + esc(g.variant) : '')
+        + '<div class="small">' + esc(g.brand || '—') + ' · Stock ' + g.qty + ' pcs · ' + g.ids.length + ' row(s)'
+        + (g.mixed ? ' · <b style="color:#b45309">prices differ by showroom</b>' : '') + '</div></td>'
+        + '<td><input type="number" min="0" step="any" value="' + esc(e.cost) + '" oninput="puEdit(' + idx + ',\'cost\',this.value)" style="width:110px;text-align:right;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px"></td>'
+        + '<td><input type="number" min="0" step="any" value="' + esc(e.price) + '" oninput="puEdit(' + idx + ',\'price\',this.value)" style="width:110px;text-align:right;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px"></td></tr>';
+    }).join('');
+  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 26px rgba(8,28,79,.16)">'
+    + '<b>Price Update — all models, all showrooms</b>'
+    + '<p class="small">Change purchase and sale price model by model, then Save all prices. The new price applies to that model in every showroom (and Warehouse).</p>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
+    + '<select id="puBrand" onchange="renderPriceUpdate()" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px"><option value="">All Brands</option>'
+    + brands.map(b => '<option value="' + esc(b) + '"' + (b === brand ? ' selected' : '') + '>' + esc(b) + '</option>').join('') + '</select>'
+    + '<input id="puSearch" placeholder="Search model" value="' + esc(q) + '" oninput="renderPriceUpdate()" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px">'
+    + '<span id="puChangedCount" class="small" style="align-self:center">' + puChanged().length + ' model(s) changed</span></div>'
+    + '<div style="overflow:auto;max-height:55vh"><table><thead><tr><th>Model</th><th>Purchase Price</th><th>Sale Price</th></tr></thead><tbody>'
+    + (rows || '<tr><td colspan="3">No model found.</td></tr>') + '</tbody></table></div>'
+    + '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'
+    + '<button type="button" class="royal" onclick="savePriceUpdate()">Save all prices</button>'
+    + '<button type="button" class="secondary" onclick="document.getElementById(\'priceUpdateBox\').innerHTML=\'\'">Close</button></div></div>';
+  const s2 = document.getElementById('puSearch');
+  if(q && s2){ s2.focus(); s2.setSelectionRange(s2.value.length, s2.value.length); }
+};
+window.savePriceUpdate = async () => {
+  if(!isAdmin()){ alert('Only Admin can update prices.'); return; }
+  const changed = puChanged();
+  if(!changed.length){ alert('No price changed yet.'); return; }
+  for(const g of changed){
+    const e = window._puEdits[g.key];
+    if(!(Number(e.cost) > 0) || !(Number(e.price) > 0)){
+      alert('Purchase and sale price must be above 0 for: ' + g.name + (g.variant ? ' ' + g.variant : ''));
+      return;
+    }
+  }
+  const lines = changed.slice(0, 15).map(g => {
+    const e = window._puEdits[g.key];
+    return g.name + (g.variant ? ' ' + g.variant : '') + ': Purchase ' + g.cost + ' → ' + Number(e.cost) + ', Sale ' + g.price + ' → ' + Number(e.price);
+  });
+  if(changed.length > 15) lines.push('… and ' + (changed.length - 15) + ' more model(s)');
+  if(!confirm('Update price for ' + changed.length + ' model(s) in all showrooms?\n\n' + lines.join('\n'))) return;
+  let okModels = 0, okRows = 0, failModels = 0;
+  for(const g of changed){
+    const e = window._puEdits[g.key];
+    let failed = false;
+    for(let i = 0; i < g.ids.length; i += 100){
+      const chunk = g.ids.slice(i, i + 100);
+      const { error } = await sb.from('products')
+        .update({ purchase_price: Number(e.cost), selling_price: Number(e.price) })
+        .in('id', chunk);
+      if(error){ failed = true; break; }
+      okRows += chunk.length;
+    }
+    if(failed) failModels++; else okModels++;
+  }
+  alert('Price updated: ' + okModels + ' model(s), ' + okRows + ' row(s) in all showrooms.'
+    + (failModels ? ' Failed: ' + failModels + ' model(s).' : ''));
+  await loadProductsOnline();
+  if(!failModels) await openPriceUpdate();
 };
 document.getElementById('addBulkRowBtn').addEventListener('click', () => addBulkRow());
 document.getElementById('clearBulkBtn').addEventListener('click', () => {
