@@ -629,7 +629,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.05</p>
+  <p>Mobile Showroom Management · Version 4.06</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1376,7 +1376,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.05 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.06 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1890,14 +1890,15 @@ async function loadTransactionsOnline(br, seq){
       .or('to_branch_id.eq.' + br.id + ',from_branch_id.eq.' + br.id)
       .order('created_at', { ascending: false }).order('id', { ascending: true })),
     rpcData('branch_totals', { p_branch_id: br.id }),
-    rpcData('due_bills', { p_branch_id: br.id })
+    rpcData('due_bills', { p_branch_id: br.id }),
+    fetchAll(() => sb.from('sales').select('quantity,unit_price').eq('branch_id', br.id).eq('voided', false).order('id', { ascending: true }))
   ]);
   if(seq !== loadSeq) return;
 
   const val = i => jobs[i].status === 'fulfilled' ? jobs[i].value : null;
   // The receipts table may not exist yet (Supabase SQL not run) — that must not
   // block the rest of the data, so its failure stays quiet (console only).
-  const failed = jobs.filter((j, i) => j.status === 'rejected' && i !== 5);
+  const failed = jobs.filter((j, i) => j.status === 'rejected' && i !== 5 && i !== 8);
   if(jobs[5].status === 'rejected') console.warn('Showroom receipts not available (run the v1.18 Supabase SQL):', jobs[5].reason);
   if(failed.length){
     const r = failed[0].reason;
@@ -1919,6 +1920,7 @@ async function loadTransactionsOnline(br, seq){
     (promoRows || []).forEach(r => promoMap.set(r.id, r));
   } catch(e){}
   state.totals = val(6);
+  state.mrpSalesTotal = val(8) ? r2(val(8).reduce((a, x) => a + Number(x.quantity || 0) * Number(x.unit_price || 0), 0)) : null;
   state.dues = (val(7) || []).map(x => ({
     key: x.bill_key, invoiceId: x.inv_id || null, saleId: x.sale_id || null, invoiceNo: x.inv_no || null,
     customer: x.cust_name || '', phone: x.cust_phone || '', date: dateOf(x.bill_date),
@@ -2384,9 +2386,9 @@ function render(){
   const purs = activePurchases();
   const t = today();
 
-  const todayTotal = r2(ss.filter(s => s.date === t).reduce((a,s) => a + s.total, 0));
+  const todayTotal = r2(ss.filter(s => s.date === t).reduce((a,s) => a + saleMrpAmt(s), 0)); // MRP (Afia, 2026-12-21)
   const T = state.totals; // Lifetime totals from the server; fall back to the loaded data if unavailable
-  const salesTotal = T ? r2(T.sales) : r2(ss.reduce((a,s) => a + s.total, 0));
+  const salesTotal = (state.mrpSalesTotal !== null && state.mrpSalesTotal !== undefined) ? state.mrpSalesTotal : r2(ss.reduce((a,s) => a + saleMrpAmt(s), 0)); // MRP lifetime
   const purchTotal = T ? r2(T.purchases) : r2(purs.reduce((a,s) => a + s.total, 0));
   const units = ps.reduce((a,p) => a + p.qty, 0);
   // Low stock counts MODELS (brand+name+variant summed across IMEI rows),
@@ -5941,6 +5943,7 @@ function shiftRepDate(days){
 function salePromoAmt(s){
   return r2(Number(s.promoAmount || 0) + (/^promo\b/i.test(s.discountType || '') ? Number(s.discount || 0) : 0));
 }
+function saleMrpAmt(s){ return r2(Number(s.total || 0) + salePromoAmt(s) + saleDiscountAmt(s)); }
 function saleDiscountAmt(s){
   return /^promo\b/i.test(s.discountType || '') ? 0 : r2(Number(s.discount || 0));
 }
@@ -6451,7 +6454,7 @@ async function loadAllShowrooms(){
     const stock = {}, sale = {};
     (prodRows || []).forEach(p => { stock[p.branch_id] = (stock[p.branch_id] || 0) + Number(p.quantity || 0); });
     (saleRows || []).filter(s => dateOf(s.created_at) === date)
-      .forEach(s => { sale[s.branch_id] = r2((sale[s.branch_id] || 0) + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0)); });
+      .forEach(s => { sale[s.branch_id] = r2((sale[s.branch_id] || 0) + Number(s.quantity || 0) * Number(s.unit_price || 0)); });
     const branches = listableBranches();
     box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">' +
       branches.map(b => `<div style="background:#fff;border:1px solid #e2e8f0;border-top:4px solid #1d4ed8;border-radius:13px;padding:13px">
@@ -6664,9 +6667,9 @@ function renderDailyTarget(){
   const saved = JSON.parse(localStorage.getItem('dailyTarget-' + branch() + '-' + date) || '{"qty":0,"value":0}');
   const todaySales = activeSales().filter(s => s.date === date);
   const todayQty = todaySales.reduce((a, s) => a + Number(s.qty || 0), 0);
-  const todayValue = r2(todaySales.reduce((a, s) => a + s.total, 0));
+  const todayValue = r2(todaySales.reduce((a, s) => a + saleMrpAmt(s), 0));
   const month = date.slice(0, 7);
-  const tillNow = r2(activeSales().filter(s => s.date.startsWith(month) && s.date <= date).reduce((a, s) => a + s.total, 0));
+  const tillNow = r2(activeSales().filter(s => s.date.startsWith(month) && s.date <= date).reduce((a, s) => a + saleMrpAmt(s), 0));
   const now = new Date().toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
   const pct = (ach, tar) => tar ? Math.round(ach / tar * 100) : 0;
   const colour = p => p >= 100 ? '#16a34a' : p >= 50 ? '#f59e0b' : '#dc2626';
@@ -6691,7 +6694,7 @@ function renderDailyTarget(){
     + '<div style="background:#eff6ff;padding:14px"><b>Brandshop:</b> ' + esc(branch()) + ' &nbsp; <b>Date:</b> ' + esc(date) + ' &nbsp; <b>Time:</b> ' + esc(now) + '</div>'
     + row('Sales Qty', saved.qty, todayQty, '')
     + row('Sales Value', saved.value, todayValue, '')
-    + '<div style="padding:16px">' + todaySales.map((s, i) => '<p style="margin:6px 0">' + String(i + 1).padStart(2, '0') + '. ' + esc(s.name) + ' — ' + money(s.total) + '</p>').join('')
+    + '<div style="padding:16px">' + todaySales.map((s, i) => '<p style="margin:6px 0">' + String(i + 1).padStart(2, '0') + '. ' + esc(s.name) + ' — ' + money(saleMrpAmt(s)) + '</p>').join('')
     + '<button type="button" class="royal no-print" onclick="saveDailyTarget()">Save</button></div>'
     + '<p style="text-align:center;color:#64748b;font-size:12px;padding:10px">Design by Safayth Hossen Bulbul</p></div>';
   if(isAdmin()) loadTargetCompile(date);
@@ -6713,7 +6716,7 @@ async function loadTargetCompile(date){
       const t = (targets || []).find(x => x.branch_id === b.id) || { qty: 0, value: 0 };
       const ss = (sales || []).filter(s => s.branch_id === b.id);
       const q = ss.reduce((a, s) => a + Number(s.quantity || 0), 0);
-      const v = r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0), 0));
+      const v = r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0), 0));
       tq += Number(t.qty || 0); tv += Number(t.value || 0); aq += q; av += v;
       const brand = brandOf(b.name);
       return '<tr style="background:' + colourOf(brand) + ';color:' + (brand === 'Realme' || brand === 'Multi' || brand === 'Oppo' ? '#111' : '#fff') + '"><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td>' + brand + '</td><td>' + esc(inCharge[brand] || '') + '</td><td>' + t.qty + '</td><td>' + t.value + '</td><td>' + q + '</td><td>' + v + '</td><td>' + (t.qty ? (q / t.qty * 100).toFixed(2) : '0.00') + '</td><td>' + (t.value ? (v / t.value * 100).toFixed(2) : '0.00') + '</td><td></td></tr>';
