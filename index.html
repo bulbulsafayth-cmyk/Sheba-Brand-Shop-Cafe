@@ -628,7 +628,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 3.98</p>
+  <p>Mobile Showroom Management · Version 3.99</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1370,7 +1370,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 3.98 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 3.99 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2616,6 +2616,18 @@ window.saveBulkEdit = async () => {
 };
 
 // ========== PRICE UPDATE (Admin only, bulk, all showrooms) ==========
+// Variant spellings like 8/128, 8/128GB and 8GB/128GB are the same variant:
+// group them into one row so one price change updates every spelling.
+function puNormVariant(v){
+  return String(v || '').trim().toLowerCase()
+    .replace(/(\d+(?:\.\d+)?)\s*(?:gb|g)\b/g, '$1')
+    .replace(/\s+/g, '')
+    .replace(/\+/g, '/');
+}
+function puDisplayVariant(v){
+  const m = puNormVariant(v).match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  return m ? m[1] + '/' + m[2] + 'GB' : String(v || '').trim();
+}
 window._puGroups = [];
 window._puEdits = {};
 window.openPriceUpdate = async () => {
@@ -2628,9 +2640,11 @@ window.openPriceUpdate = async () => {
       .order('name', { ascending: true }).order('id', { ascending: true }));
     const map = new Map();
     data.forEach(p => {
-      const key = [String(p.name || '').trim().toLowerCase(), String(p.variant || '').trim().toLowerCase(), String(p.brand || '').trim().toLowerCase()].join('|');
+      const key = [String(p.name || '').trim().toLowerCase(), puNormVariant(p.variant), String(p.brand || '').trim().toLowerCase()].join('|');
       let g = map.get(key);
-      if(!g){ g = { key, name: p.name || '', variant: p.variant || '', brand: p.brand || '', ids: [], qty: 0, pairs: new Map() }; map.set(key, g); }
+      if(!g){ g = { key, name: p.name || '', variant: puDisplayVariant(p.variant), brand: p.brand || '', ids: [], qty: 0, pairs: new Map() }; map.set(key, g); }
+      const dv = puDisplayVariant(p.variant);
+      if(dv.length > g.variant.length) g.variant = dv;
       g.ids.push(p.id);
       g.qty += Number(p.quantity || 0);
       const pair = Number(p.purchase_price || 0) + '|' + Number(p.selling_price || 0);
@@ -2672,7 +2686,8 @@ window.renderPriceUpdate = () => {
   const brands = [...new Set(window._puGroups.map(g => g.brand).filter(Boolean))].sort();
   const rows = window._puGroups.map((g, idx) => ({ g, idx }))
     .filter(({ g }) => (!brand || g.brand === brand) &&
-      (!q || (g.name + ' ' + g.variant + ' ' + g.brand).toLowerCase().includes(q)))
+      (!q || (g.name + ' ' + g.variant + ' ' + g.brand).toLowerCase().includes(q)
+        || puNormVariant(g.name + ' ' + g.variant + ' ' + g.brand).includes(puNormVariant(q))))
     .map(({ g, idx }) => {
       const e = window._puEdits[g.key] || { cost: g.cost, price: g.price };
       return '<tr><td>' + esc(g.name) + (g.variant ? ' ' + esc(g.variant) : '')
