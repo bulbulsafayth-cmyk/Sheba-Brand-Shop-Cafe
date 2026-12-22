@@ -629,7 +629,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.10</p>
+  <p>Mobile Showroom Management · Version 4.11</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1376,7 +1376,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.10 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.11 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2238,7 +2238,7 @@ function brandLogoHtml(brand){
 // Varient / Color dropdowns (Afia, 2026-12-14): pick from the list, or
 // "Other (type)" for names not in it. The hidden input keeps the value,
 // so every reader (FormData, .value) works unchanged.
-const VARIANT_OPTIONS = ['2/32GB','3/64GB','4/64GB','4/128GB','6/128GB','6/256GB','8/128GB','8/256GB','12/256GB','12/512GB'];
+const VARIANT_OPTIONS = ['2/32GB','2/64GB','3/64GB','4/64GB','4/128GB','6/128GB','6/256GB','8/128GB','8/256GB','12/256GB','12/512GB'];
 const COLOR_OPTIONS = ['Black','White','Blue','Green','Purple','Violet','Gold','Silver','Gray','Pink','Red','Orange','Yellow','Brown','Teal','Cyan'];
 // Brand-wise colour names (web-searched 2026-12-14 + colours already in stock).
 const BRAND_COLOR_OPTIONS = {
@@ -5012,9 +5012,9 @@ function variantOf(row){
   return sel.value === '__other' ? row.querySelector('.sb-variant-type').value.trim() : sel.value.trim();
 }
 
-// Samsung price list (Afia, 2026-12-22): model + variant select in Sell to
-// Showroom auto-fills Purchase Price (RP) and Sale Price (MRP). Prices stay
-// editable for override. Other brands' lists will be added the same way.
+// Brand price lists (Afia, 2026-12-22): model + variant select in Sell to
+// Showroom auto-fills Purchase Price (RP) and Sale Price (MRP/RRP). Prices
+// stay editable for override.
 const SAMSUNG_PRICE_LIST = [
   ['A07','4/64',21037,22299],['A07','4/128',24433,25899],['A07','6/128',27641,29299],
   ['M06','4/64',20471,21699],['M06','6/128',27546,29199],
@@ -5029,20 +5029,54 @@ const SAMSUNG_PRICE_LIST = [
   ['A57 5G','8/256',75848,80399],['A57 5G','12/256',83584,88599],
   ['S25 FE','8/256',94339,99999]
 ];
+const OPPO_PRICE_LIST = [
+  ['A6c','4/64',18900,19999],['A6c','4/128',23620,24999],
+  ['A6x','4/64',19840,20999],['A6x','4/128',23620,24999],
+  ['A6k','4/128',26180,27999],['A6k','6/128',28050,29999],
+  ['A6','6/128',29760,31999],['A6','8/128',32550,34999],['A6','8/256',34410,36999],
+  ['A6 Pro','8/256',37200,39999],['A6s Pro','8/256',46500,49999],
+  ['Reno12 F 5G','12/256',35530,37999],['Reno14 F 5G','8/256',37190,39990],
+  ['Reno14 5G','12/256',55790,59990],['Reno15 F 5G','8/256',55800,59999]
+];
+const VIVO_PRICE_LIST = [
+  ['Y05e','4/64',17100,17999],['Y05','4/64',18490,19499],['Y05','4/128',20860,21999],
+  ['Y11d','4/128',24570,25999],['Y21d','6/128',25380,26999],['Y31d','4/128',25850,27499],
+  ['Y32','4/128',29140,30999],['Y32','6/128',32900,34999],
+  ['Y31d','6/128',27260,28999],['Y31d','8/128',32900,34999],['Y31d','8/256',34780,36999],
+  ['Y500','6/128',37600,39999],['Y500','6/256',44180,46999],
+  ['V70 FE 5G','8/256',51300,53999],['V70 FE 5G','12/256',59850,62999],
+  ['V70 5G','8/256',69350,72999],['V70 5G','12/512',83860,87999],
+  ['V80 Lite 5G','8/128',57000,59999],['V80 Lite 5G','8/256',66500,69999],
+  ['V80 5G','8/128',76000,79999],['V80 5G','8/256',85500,89999]
+];
+const ZTE_PRICE_LIST = [
+  ['Blade A35e','2/64',11250,11999],['Blade A37e','3/64',13150,13999],
+  ['Blade A36','4/64',14000,14999],['A57','4/64',16000,16999],['A57','4/128',17850,18999],
+  ['V80 Max','4/128',16800,17999],['V80 Max','6/128',19750,20999],
+  ['V80 Design','8/128',21550,22999],['V80 Pro','8/256',20600,21999],
+  ['Neo 3 5G','8/256',24200,25999],['Neo 5 GT','12/256',55500,59999]
+];
 function priceListKey(name, variant){
-  const m = String(name || '').toLowerCase().replace(/samsung|galaxy/g, '').replace(/5g/g, '').replace(/[^a-z0-9]/g, '');
+  const m = String(name || '').toLowerCase().replace(/samsung|galaxy|oppo|vivo|zte|nubia/g, '').replace(/5g/g, '').replace(/[^a-z0-9]/g, '');
   const v = String(variant || '').toLowerCase().replace(/gb/g, '').replace(/[^0-9/]/g, '');
   return m + '|' + v;
 }
-function samsungPriceFor(name, variant){
-  if(!/samsung|galaxy/i.test(String(name || '')) && !/^(A07|A08|A17|A18|A26|A27|A36|A37|A56|A57|M06|S25)/i.test(String(name || '').trim())) return null;
+function brandPriceFor(name, variant){
+  const n = String(name || '');
+  let list = null;
+  if(/samsung|galaxy/i.test(n) || /^(A07|A08|A17|A18|A26|A27|A36|A37|A56|A57|M06|S25)/i.test(n.trim())) list = SAMSUNG_PRICE_LIST;
+  else if(/oppo/i.test(n)) list = OPPO_PRICE_LIST;
+  else if(/vivo/i.test(n)) list = VIVO_PRICE_LIST;
+  else if(/zte|nubia/i.test(n)) list = ZTE_PRICE_LIST;
+  if(!list) return null;
   const key = priceListKey(name, variant);
-  const row = SAMSUNG_PRICE_LIST.find(r => priceListKey(r[0], r[1]) === key);
+  const row = list.find(r => priceListKey(r[0], r[1]) === key);
   return row ? { rp: row[2], mrp: row[3] } : null;
 }
+function samsungPriceFor(name, variant){ return brandPriceFor(name, variant); }
 function applyAutoPrice(purchaseInput, saleInput, name, variant){
   if(!purchaseInput || !saleInput) return;
-  const price = samsungPriceFor(name, variant);
+  const price = brandPriceFor(name, variant);
   if(price){
     purchaseInput.value = price.rp;
     saleInput.value = price.mrp;
@@ -5064,7 +5098,7 @@ function applySellSinglePrice(){
     document.getElementById('sellName').value, document.getElementById('sellVariant').value);
 }
 function sellBulkRowHtml(){
-  const variants = ['','2/32GB','3/64GB','4/64GB','4/128GB','6/128GB','6/256GB','8/128GB','8/256GB','12/256GB','12/512GB'];
+  const variants = ['','2/32GB','2/64GB','3/64GB','4/64GB','4/128GB','6/128GB','6/256GB','8/128GB','8/256GB','12/256GB','12/512GB'];
   return `<tr class="sell-bulk-row">
     <td><select class="sb-name" onchange="var a=this.nextElementSibling;a.style.display=this.value==='Accessories'?'block':'none';if(this.value!=='Accessories')a.nextElementSibling.style.display='none';if(this.value==='Accessories')a.focus();applySellBulkPrice(this)"><option value="">— Select model —</option></select><select class="sb-acc-type" style="display:none;margin-top:4px" onchange="this.nextElementSibling.style.display=this.value==='__other'?'block':'none';if(this.value==='__other')this.nextElementSibling.focus()"><option value="">— Select accessory —</option>${ACCESSORY_OPTIONS.map(o => `<option>${o}</option>`).join('')}<option value="__other">Other (type)</option></select><input class="sb-acc-other" placeholder="Type accessory name" style="display:none;margin-top:4px"></td>
     <td><select class="sb-variant" onchange="var a=this.nextElementSibling;a.style.display=this.value==='Other'?'block':'none';if(this.value!=='Other')a.nextElementSibling.style.display='none';if(this.value==='Other')a.focus();applySellBulkPrice(this)">${variants.map(v => `<option>${v}</option>`).join('')}<option>Other</option></select><select class="sb-variant-other" style="display:none;margin-top:4px" onchange="this.nextElementSibling.style.display=this.value==='__other'?'block':'none';if(this.value==='__other')this.nextElementSibling.focus()"><option value="">— Select type —</option>${ACCESSORY_TYPE_OPTIONS.map(o => `<option>${o}</option>`).join('')}<option value="__other">Other (type)</option></select><input class="sb-variant-type" placeholder="Type varient" style="display:none;margin-top:4px"></td>
