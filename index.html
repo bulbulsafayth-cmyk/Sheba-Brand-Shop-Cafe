@@ -629,7 +629,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.07</p>
+  <p>Mobile Showroom Management · Version 4.08</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1376,7 +1376,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.07 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.08 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -1852,6 +1852,7 @@ async function loadProductsOnline(){
       variant: p.variant || '', color: p.color || '',
       cost: Number(p.purchase_price || 0), price: Number(p.selling_price || 0), qty: Number(p.quantity || 0)
     }));
+    refreshColourSelects(); loadCustomColours();
     await loadTransactionsOnline(br, seq);
   } catch(err){
     document.getElementById('connectionStatus').textContent = '⚠️ Products failed to load: ' + (err.message || '');
@@ -2250,10 +2251,80 @@ const BRAND_COLOR_OPTIONS = {
   zte: ['Dusk Black','Cyber Silver','Space Black','Nebula Black','Shadow Black','Ice Green','Silver Gray','Amber Orange','Sky Cyan','Stardust Purple','Petal Gold','Black','Blue','Green','White'],
   htc: ['Black','Gray','Gold','Silver','Blue','White']
 };
+const SELL_BULK_COLORS = ['Black','Space Black','Swan Black','Velvet Black','Midnight Black','Voyage Black','White','Pearl White','Ice White','Moonlight White','Blue','Light Blue','Sapphire Blue','Stellar Blue','Haze Blue','Midnight Blue','Kingfisher Blue','Deepblue Tides','Green','Peacock Green','Light Violet','Lavender','Purple','Parrot Purple','Stardust Purple','Silver','Stellar Silver','Grey','Velvet Grey','Gold','Aurora Gold','Aurellia Gold','Golden Coast','Sunrise Gold','Pink','Coral Pink','Sakura Pink','Red','Rosewood Red','Brown','Cappuccino Brown','Reddish Brown','Titanium','Lunar Titanium','Platinum','Summit Platinum','Cyan','Sky Cyan','Ocean Cyan','Olive'];
+// Typed "Other" colours join the list (Afia, 2026-12-22): kept on this
+// device, in cafe_custom_colours on the server (SQL file), and derived
+// from colours already saved on products — so a saved typed colour is
+// selectable next time everywhere. Dedupe is case-insensitive.
+let customColours = [];
+try { customColours = JSON.parse(localStorage.getItem('cafeCustomColours') || '[]').filter(x => typeof x === 'string' && x.trim()); } catch(e){ customColours = []; }
+function dedupeColours(list){
+  const seen = new Set(), out = [];
+  (list || []).forEach(c => {
+    const v = String(c || '').trim().replace(/\s+/g, ' ');
+    if(!v || v.toLowerCase() === 'other' || seen.has(v.toLowerCase())) return;
+    seen.add(v.toLowerCase()); out.push(v);
+  });
+  return out;
+}
+function productColours(){ return dedupeColours((typeof state !== 'undefined' && state.products ? state.products : []).map(p => p.color)); }
+function colourListFor(base){ return dedupeColours([...(base || []), ...customColours, ...productColours()]); }
+function allColourOptions(){ return colourListFor([...COLOR_OPTIONS, ...Object.values(BRAND_COLOR_OPTIONS).flat(), ...SELL_BULK_COLORS]); }
+function refreshColourSelects(){
+  document.querySelectorAll('.vc-select[data-kind="color"]').forEach(sel => {
+    const input = document.getElementById(sel.dataset.target);
+    if(input) setVcValue(sel.dataset.target, input.value);
+  });
+  document.querySelectorAll('.bcolor-sel').forEach(sel => {
+    const input = sel.nextElementSibling, cur = input ? input.value.trim() : '';
+    const list = allColourOptions();
+    sel.innerHTML = '<option value="">— Colour —</option>' + list.map(c => '<option' + (cur.toLowerCase() === c.toLowerCase() ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '<option value="__other"' + (cur && !list.some(c => c.toLowerCase() === cur.toLowerCase()) ? ' selected' : '') + '>Other</option>';
+    if(input) input.style.display = sel.value === '__other' ? 'block' : 'none';
+  });
+  const be = document.getElementById('beColorSel');
+  if(be){
+    const input = document.getElementById('beColor'), cur = input ? input.value.trim() : '';
+    const list = allColourOptions();
+    be.innerHTML = '<option value="">New colour (blank = no change)</option>' + list.map(c => '<option' + (cur.toLowerCase() === c.toLowerCase() ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '<option value="__other"' + (cur && !list.some(c => c.toLowerCase() === cur.toLowerCase()) ? ' selected' : '') + '>Other</option>';
+    if(input) input.style.display = be.value === '__other' ? 'block' : 'none';
+  }
+  document.querySelectorAll('.sb-color').forEach(sel => {
+    const input = sel.nextElementSibling;
+    const cur = sel.value === 'Other' ? (input ? input.value.trim() : '') : sel.value;
+    const list = colourListFor(SELL_BULK_COLORS);
+    sel.innerHTML = '<option value="">— Colour —</option>' + list.map(c => '<option' + (cur.toLowerCase() === c.toLowerCase() ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '<option' + (cur && !list.some(c => c.toLowerCase() === cur.toLowerCase()) ? ' selected' : '') + '>Other</option>';
+    if(input) input.style.display = sel.value === 'Other' ? 'block' : 'none';
+  });
+}
+function registerColour(name){
+  const v = String(name || '').trim().replace(/\s+/g, ' ');
+  if(!v || v.toLowerCase() === 'other') return v;
+  const known = allColourOptions().find(c => c.toLowerCase() === v.toLowerCase());
+  if(known) return known;
+  customColours.push(v);
+  try { localStorage.setItem('cafeCustomColours', JSON.stringify(customColours)); } catch(e){}
+  refreshColourSelects();
+  // Server copy for other devices/showrooms; harmless if SQL not run yet.
+  try { sb.from('cafe_custom_colours').upsert({ name: v }, { onConflict: 'name' }).then(() => {}, () => {}); } catch(e){}
+  return v;
+}
+let customColoursLoaded = false;
+async function loadCustomColours(){
+  if(customColoursLoaded) return;
+  customColoursLoaded = true;
+  try {
+    const { data, error } = await sb.from('cafe_custom_colours').select('name').order('name');
+    if(error || !data) return;
+    const before = customColours.length;
+    customColours = dedupeColours([...customColours, ...data.map(r => r.name)]);
+    try { localStorage.setItem('cafeCustomColours', JSON.stringify(customColours)); } catch(e){}
+    if(customColours.length !== before) refreshColourSelects();
+  } catch(e){}
+}
 const VC_BRAND_SOURCE = { sellColor: 'sellBrand', manualColor: 'manualBrand', prodColor: 'prodBrand', editColor: 'editBrand' };
 function vcOptions(kind, brand){
   if(kind === 'variant') return VARIANT_OPTIONS;
-  return BRAND_COLOR_OPTIONS[String(brand || '').trim().toLowerCase()] || COLOR_OPTIONS;
+  return colourListFor(BRAND_COLOR_OPTIONS[String(brand || '').trim().toLowerCase()] || COLOR_OPTIONS);
 }
 function vcBrandOf(sel){
   const src = document.getElementById(VC_BRAND_SOURCE[sel.dataset.target] || '');
@@ -2514,6 +2585,7 @@ document.getElementById('productForm').addEventListener('submit', async e => {
   try {
     const { error } = await sb.from('products').insert(payload);
     if(error) throw error;
+    if(payload.color) registerColour(payload.color);
     form.reset();
     setVcValue('prodVariant', ''); setVcValue('prodColor', '');
     await loadProductsOnline();
@@ -2572,6 +2644,7 @@ document.getElementById('editForm').addEventListener('submit', async e => {
     quantity: Number(f.get('qty'))
   };
   const { error } = await sb.from('products').update(payload).eq('id', id);
+  if(!error && payload.color) registerColour(payload.color);
   if(error){ alert('Update failed: ' + friendlyError(error)); return; }
   document.getElementById('editModal').classList.add('hidden');
   await loadProductsOnline();
@@ -2585,7 +2658,7 @@ function addBulkRow(data = {}){
     <td><input name="bname" list="sellModelList" value="${esc(data.name||'')}" placeholder="Name"></td>
     <td><input name="bbrand" value="${esc(data.brand||'')}" placeholder="Brand"></td>
     <td><input name="bvariant" value="${esc(data.variant||'')}" placeholder="Varient"></td>
-    <td><select class="bcolor-sel" onchange="var i=this.nextElementSibling;if(this.value==='__other'){i.style.display='block';i.value='';i.focus()}else{i.style.display='none';i.value=this.value}"><option value="">— Colour —</option>${COLOR_OPTIONS.map(c=>`<option ${data.color===c?'selected':''}>${c}</option>`).join('')}<option value="__other" ${data.color && !COLOR_OPTIONS.includes(data.color)?'selected':''}>Other</option></select><input name="bcolor" value="${esc(data.color||'')}" placeholder="Type colour name" style="display:${data.color && !COLOR_OPTIONS.includes(data.color)?'block':'none'};margin-top:4px"></td>
+    <td><select class="bcolor-sel" onchange="var i=this.nextElementSibling;if(this.value==='__other'){i.style.display='block';i.value='';i.focus()}else{i.style.display='none';i.value=this.value}"><option value="">— Colour —</option>${allColourOptions().map(c=>`<option ${String(data.color||'').toLowerCase()===c.toLowerCase()?'selected':''}>${esc(c)}</option>`).join('')}<option value="__other" ${data.color && !allColourOptions().some(c=>c.toLowerCase()===String(data.color).toLowerCase())?'selected':''}>Other</option></select><input name="bcolor" value="${esc(data.color||'')}" placeholder="Type colour name" style="display:${data.color && !allColourOptions().some(c=>c.toLowerCase()===String(data.color).toLowerCase())?'block':'none'};margin-top:4px"></td>
     <td><select name="bcategory">
         <option ${data.category==='Mobile'?'selected':''}>Mobile</option>
         <option ${data.category==='Accessory'?'selected':''}>Accessory</option>
@@ -2606,7 +2679,7 @@ window.bulkEditProducts = () => {
     + '<input id="beName" placeholder="New product name (blank = no change)" style="width:100%;padding:10px;margin-top:10px;border:1.5px solid #cbd5e1;border-radius:10px">'
     + '<input id="beBrand" placeholder="New brand (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
     + '<input id="beVariant" placeholder="New variant (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
-    + '<select id="beColorSel" onchange="var i=document.getElementById(\'beColor\');if(this.value===\'__other\'){i.style.display=\'block\';i.value=\'\';i.focus()}else{i.style.display=\'none\';i.value=this.value}" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px"><option value="">New colour (blank = no change)</option>' + COLOR_OPTIONS.map(c=>'<option>'+c+'</option>').join('') + '<option value="__other">Other</option></select>'
+    + '<select id="beColorSel" onchange="var i=document.getElementById(\'beColor\');if(this.value===\'__other\'){i.style.display=\'block\';i.value=\'\';i.focus()}else{i.style.display=\'none\';i.value=this.value}" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px"><option value="">New colour (blank = no change)</option>' + allColourOptions().map(c=>'<option>'+esc(c)+'</option>').join('') + '<option value="__other">Other</option></select>'
     + '<input id="beColor" placeholder="Type colour name" style="display:none;width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
     + '<input id="bePrice" type="number" placeholder="New sale price (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
     + '<button type="button" class="royal" style="margin-top:12px" onclick="saveBulkEdit()">Save all</button></div>';
@@ -2630,6 +2703,7 @@ window.saveBulkEdit = async () => {
     const { error } = await sb.from('products').update(patch).eq('id', id);
     if(error) fail++; else ok++;
   }
+  if(ok && color) registerColour(color);
   alert('Bulk edit: ' + ok + ' saved, ' + fail + ' failed.');
   location.reload();
 };
@@ -2828,6 +2902,7 @@ document.getElementById('saveBulkBtn').addEventListener('click', async () => {
   try {
     const { data, error } = await sb.from('products').insert(rows).select('id');
     if(error) throw error;
+    rows.forEach(r => { if(r.color) registerColour(r.color); });
     status.textContent = 'Success! ' + (data?.length || rows.length) + ' products added.';
     document.getElementById('bulkBody').innerHTML = '';
     for(let i=0;i<3;i++) addBulkRow();
@@ -3368,6 +3443,7 @@ document.getElementById('manualAddBtn').addEventListener('click', async () => {
       if(error) throw error;
       productId = ins.id;
     }
+    if(color) registerColour(color);
     await loadProductsOnline();
     document.getElementById('saleProduct').value = productId;
     document.getElementById('saleQty').value = qty;
@@ -4888,6 +4964,7 @@ function addSellLine(){
   const ex = !imei ? sellLines.find(l => l.key === key) : null;
   if(ex){ ex.qty += qty; }
   else sellLines.push({ key, name, brand, variant, color, category, imei, purchasePrice, salePrice, qty });
+  if(color) registerColour(color);
   ['sellName', 'sellBrand', 'sellImei', 'sellPurchasePrice', 'sellPrice'].forEach(id => { document.getElementById(id).value = ''; });
   setVcValue('sellVariant', ''); setVcValue('sellColor', '');
   document.getElementById('sellQty').value = '1';
@@ -4919,7 +4996,7 @@ function sellBulkRowHtml(){
   return `<tr class="sell-bulk-row">
     <td><select class="sb-name" onchange="var a=this.nextElementSibling;a.style.display=this.value==='Accessories'?'block':'none';if(this.value!=='Accessories')a.nextElementSibling.style.display='none';if(this.value==='Accessories')a.focus()"><option value="">— Select model —</option></select><select class="sb-acc-type" style="display:none;margin-top:4px" onchange="this.nextElementSibling.style.display=this.value==='__other'?'block':'none';if(this.value==='__other')this.nextElementSibling.focus()"><option value="">— Select accessory —</option>${ACCESSORY_OPTIONS.map(o => `<option>${o}</option>`).join('')}<option value="__other">Other (type)</option></select><input class="sb-acc-other" placeholder="Type accessory name" style="display:none;margin-top:4px"></td>
     <td><select class="sb-variant" onchange="var a=this.nextElementSibling;a.style.display=this.value==='Other'?'block':'none';if(this.value!=='Other')a.nextElementSibling.style.display='none';if(this.value==='Other')a.focus()">${variants.map(v => `<option>${v}</option>`).join('')}<option>Other</option></select><select class="sb-variant-other" style="display:none;margin-top:4px" onchange="this.nextElementSibling.style.display=this.value==='__other'?'block':'none';if(this.value==='__other')this.nextElementSibling.focus()"><option value="">— Select type —</option>${ACCESSORY_TYPE_OPTIONS.map(o => `<option>${o}</option>`).join('')}<option value="__other">Other (type)</option></select><input class="sb-variant-type" placeholder="Type varient" style="display:none;margin-top:4px"></td>
-    <td><select class="sb-color" onchange="var i=this.nextElementSibling;i.style.display=this.value==='Other'?'block':'none';if(this.value==='Other')i.focus()"><option value="">— Colour —</option>${['Black', 'Space Black', 'Swan Black', 'Velvet Black', 'Midnight Black', 'Voyage Black', 'White', 'Pearl White', 'Ice White', 'Moonlight White', 'Blue', 'Light Blue', 'Sapphire Blue', 'Stellar Blue', 'Haze Blue', 'Midnight Blue', 'Kingfisher Blue', 'Deepblue Tides', 'Green', 'Peacock Green', 'Light Violet', 'Lavender', 'Purple', 'Parrot Purple', 'Stardust Purple', 'Silver', 'Stellar Silver', 'Grey', 'Velvet Grey', 'Gold', 'Aurora Gold', 'Aurellia Gold', 'Golden Coast', 'Sunrise Gold', 'Pink', 'Coral Pink', 'Sakura Pink', 'Red', 'Rosewood Red', 'Brown', 'Cappuccino Brown', 'Reddish Brown', 'Titanium', 'Lunar Titanium', 'Platinum', 'Summit Platinum', 'Cyan', 'Sky Cyan', 'Ocean Cyan', 'Olive', 'Other'].map(c => `<option>${c}</option>`).join('')}</select><input class="sb-color-other" placeholder="Type colour name" style="display:none;margin-top:4px"></td>
+    <td><select class="sb-color" onchange="var i=this.nextElementSibling;i.style.display=this.value==='Other'?'block':'none';if(this.value==='Other')i.focus()"><option value="">— Colour —</option>${[...colourListFor(SELL_BULK_COLORS), 'Other'].map(c => `<option>${esc(c)}</option>`).join('')}</select><input class="sb-color-other" placeholder="Type colour name" style="display:none;margin-top:4px"></td>
     <td><input class="sb-imei" placeholder="IMEI"></td>
     <td><input class="sb-purchase" type="number" min="0" step="0.01" placeholder="Purchase ৳"></td>
     <td><input class="sb-sale" type="number" min="0" step="0.01" placeholder="Sale ৳"></td>

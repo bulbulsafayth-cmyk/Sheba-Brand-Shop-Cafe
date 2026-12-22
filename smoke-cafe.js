@@ -262,7 +262,7 @@ function check(name, ok, extra) {
   check('voice notice uses cafe table + bucket + 3min cap', /cafe_voice_notices/.test(html) && /cafe-voice-notices/.test(html) && /MAX_SEC=180/.test(html));
   check('voice badge auto-refresh 60s + block check', /setInterval\(\(\)=>\{if\(currentUser&&!isAdmin\(\)\)\{refreshVoiceBadge\(\);checkVoiceBlock\(\)\}\},60000\)/.test(html));
   check('blocking voice modal exists, hidden, OK disabled', !!document.getElementById('vnBlockModal') && document.getElementById('vnBlockModal').classList.contains('hidden') && document.getElementById('vnBlockOk').disabled && /OK — I Have Listened/.test(document.getElementById('vnBlockOk').textContent) && !!document.getElementById('vnBlockPlay') && !!document.getElementById('vnBlockAudio') && !document.getElementById('vnBlockAudio').hasAttribute('controls'));
-  check('voice block: manager-only, login + full-play + OK marks read', /async function checkVoiceBlock\(\)\{\s*if\(!currentUser\|\|isAdmin\(\)/.test(html) && /checkVoiceBlock\(\);/.test(html) && /a\.addEventListener\('ended',vnBlockFinish\)/.test(html) && /if\(!_vnBlockDone\)return;\s*vnMarkRead\(n\.id\)/.test(html) && /seeking/.test(html) && /ratechange/.test(html));
+  check('voice block: manager-only, login + full-play + OK marks read', /async function checkVoiceBlock\(\)\{\s*if\(!currentUser\|\|isAdmin\(\)/.test(html) && /checkVoiceBlock\(\);/.test(html) && /a\.addEventListener\('ended',vnBlockFinish\)/.test(html) && /if\(!_vnBlockDone\)return;[\s\S]{0,120}await vnMarkRead\(n\.id\)/.test(html) && /seeking/.test(html) && /ratechange/.test(html));
   check('voice list marks read on ended, not on play', !/addEventListener\('play',\(\)=>\{\s*if\(btn\)btn\.textContent='⏸';\s*if\(!admin\)\{vnMarkRead/.test(html));
 
   check('stock report brand chips with logos + counts', /sr-chips no-print/.test(html) && /sr-logo lg-/.test(html) && /\.lg-nokia\{/.test(html) && /\.lg-oppo\{/.test(html) && /\.lg-samsung\{/.test(html) && /\.lg-vivo\{/.test(html) && /\.lg-zte\{/.test(html) && /brandCounts/.test(html));
@@ -482,7 +482,7 @@ function check(name, ok, extra) {
     return charge === 12.9 && nagad === 12.9 && Math.round((4299 - charge) * 100) / 100 === 4286.1;
   })());
 
-  check('All Showroom Promo/Discount separate columns and totals', (() => {
+  check('All Showroom Sales Amount MRP, Promo/Discount separate columns and totals', (() => {
     const htmlOut = window.eval(`branchRows = [{id:'sam',name:'Sheba Bs Cafe Samsung'},{id:'viv',name:'Sheba Bs Cafe Vivo'}];
       allShowroomRows = [
         {branch_id:'sam',product_name:'Galaxy A08',quantity:1,unit_price:27899,discount:3900,discount_type:'Promo',promo_amount:0},
@@ -491,8 +491,8 @@ function check(name, ok, extra) {
       ]; allShowroomHtml()`);
     return /<th>Promo<\/th><th>Discount<\/th>/.test(htmlOut)
       && !/Promo\/Discount/.test(htmlOut)
-      && /Galaxy A08<\/td><td>1<\/td><td>23999<\/td><td>3900<\/td><td><\/td>/.test(htmlOut)
-      && /vivo Y05<\/td><td>1<\/td><td>19000<\/td><td><\/td><td>499<\/td>/.test(htmlOut)
+      && /Galaxy A08<\/td><td>1<\/td><td>27899<\/td><td>3900<\/td><td><\/td>/.test(htmlOut)
+      && /vivo Y05<\/td><td>1<\/td><td>19499<\/td><td><\/td><td>499<\/td>/.test(htmlOut)
       && /<td>4900<\/td><td>499<\/td>/.test(htmlOut);
   })());
 
@@ -726,6 +726,80 @@ function check(name, ok, extra) {
       && !/managerReports = \[[^\]]*tally/.test(html);
     return balanced && samOk && vivoOk && oppoOk && xmlOk && xlsOk && zipOk && adminOnly;
   })(), 'tally fixture failed');
+
+  // v4.03: Tally Name Mapping — Samsung defaults, XML/Excel use Tally name
+  check('Tally name mapping defaults, editor, XML/Excel tally names', (() => {
+    const T = window.__tally;
+    if(!T || !T.tallyNameFor) return false;
+    const defaultsOk = T.TALLY_DEFAULT_MAPPINGS.length === 23
+      && T.tallyNameFor('Galaxy A17 5G 6/128GB') === 'Galaxy A17 6/128 Gb'
+      && T.tallyNameFor('Galaxy A17 5G 6/128') === 'Galaxy A17 6/128 Gb'
+      && T.tallyNameFor('Samsung A17 5G 6/128GB') === 'Galaxy A17 6/128 Gb'
+      && T.tallyNameFor('Galaxy Tab 11 WiFi 4/64GB') === 'Galaxy Tab A11 Wifi 4/64 Gb'
+      && T.tallyNameFor('Galaxy S26 12 /256GB') === 'Galaxy S26 12/256 Gb'
+      && T.tallyNameFor('vivo Y05 4/64GB') === 'vivo Y05 4/64GB';
+    const rows = [{ id:'m1', branch_id:'b-sam', product_id:'pm', product_name:'Galaxy A17 5G',
+      product_imei:'999', quantity:1, unit_price:38000, discount:0, discount_type:'',
+      promo_amount:0, promo_company:'', paid_amount:38000, payment_method:'Cash',
+      customer_name:'', invoice_id:'invm', memo_no:'', created_at:'2026-12-20T12:00:00+06:00' }];
+    const vs = T.tallyBuildVouchers(rows,
+      new Map([['pm',{name:'Galaxy A17 5G',variant:'6/128GB'}]]), new Map([['invm','2001']]));
+    const xml = T.tallyXml(vs, 'Sheba Bs Cafe Samsung', '2026-12-20', '2026-12-20');
+    const xls = T.tallyExcelHtml(vs, 'Sheba Bs Cafe Samsung', '2026-12-20', '2026-12-20');
+    const xmlOk = /<STOCKITEMNAME>Galaxy A17 6\/128 Gb<\/STOCKITEMNAME>/.test(xml)
+      && !/<STOCKITEMNAME>Galaxy A17 5G/.test(xml);
+    const xlsOk = /Model \(Tally Name\)/.test(xls) && /Galaxy A17 6\/128 Gb/.test(xls)
+      && /Galaxy A17 5G 6\/128GB/.test(xls); // app model kept for checking
+    const editor = T.tallyMappingEditorHtml([], new Map());
+    const editorOk = /Tally Name Mapping/.test(editor) && /Save mapping/.test(editor)
+      && /Galaxy A17 6\/128 Gb/.test(editor) && /Galaxy Tab A11 Wifi 4\/64 Gb/.test(editor)
+      && !/S26 Ultra/.test(editor);
+    return defaultsOk && xmlOk && xlsOk && editorOk
+      && /cafe_tally_name_mappings/.test(html) && /Version 4\.08/.test(html);
+  })(), 'tally mapping fixture failed');
+
+  // v4.04: Notice rename + Text Notice + server once-only receipt
+  check('Notice menu, text tab, I Understand, server receipt', /📣<\/span>Notice/.test(html)
+    && /data-ntab="voice"/.test(html) && /data-ntab="text"/.test(html)
+    && /Send Text Notice/.test(html) && /I Understand/.test(html)
+    && /cafe_notice_receipts/.test(html) && /notice_type:'text'/.test(html)
+    && /Version 4\.08/.test(html));
+
+  // v4.06: Dashboard sales MRP
+  check('Dashboard Today/Total sales MRP, profit unchanged', /saleMrpAmt\(s\).*MRP \(Afia/.test(html)
+    && /mrpSalesTotal/.test(html) && /Version 4\.08/.test(html));
+
+  // v4.07: Colour Other + type everywhere
+  check('Colour Other type in add/edit/manual/sell/bulk/bulk-edit', (() => {
+    const vcOk = ['prodColor','manualColor','sellColor','editColor'].every(id => {
+      const input = document.getElementById(id);
+      const sel = input?.closest('.vc-wrap')?.querySelector('.vc-select');
+      const other = sel && [...sel.options].find(o => o.value === '__other');
+      return other && other.textContent === 'Other' && input.placeholder === 'Type colour name';
+    });
+    const brow = document.querySelector('#bulkBody tr');
+    const bulkOk = !!brow?.querySelector('.bcolor-sel')
+      && [...brow.querySelector('.bcolor-sel').options].some(o => o.value === '__other' && o.textContent === 'Other')
+      && brow.querySelector('[name=bcolor]')?.placeholder === 'Type colour name';
+    const sellOk = /sb-color-other" placeholder="Type colour name"/.test(html);
+    return vcOk && bulkOk && sellOk && /beColorSel/.test(html) && /colourOtherBlank/.test(html);
+  })());
+  // v4.08: typed Other colour joins the list everywhere, dedupe case-insensitive
+  check('Typed colour auto-adds to list, existing product colours included', (() => {
+    if(typeof window.registerColour !== 'function' && !/function registerColour/.test(html)) return false;
+    const reg = window.eval('registerColour');
+    reg('Sunset Orange');
+    reg('sunset orange');
+    const prodSel = document.getElementById('prodColor')?.closest('.vc-wrap')?.querySelector('.vc-select');
+    const inVc = [...prodSel.options].filter(o => o.textContent === 'Sunset Orange').length === 1;
+    const brow = document.querySelector('#bulkBody tr .bcolor-sel');
+    const inBulk = [...brow.options].filter(o => o.textContent === 'Sunset Orange').length === 1;
+    const sb = document.querySelector('.sb-color');
+    const inSell = [...sb.options].filter(o => o.textContent === 'Sunset Orange').length === 1;
+    const stored = JSON.parse(window.localStorage.getItem('cafeCustomColours') || '[]')
+      .filter(c => c.toLowerCase() === 'sunset orange').length === 1;
+    return inVc && inBulk && inSell && stored && /cafe_custom_colours/.test(html) && /productColours\(\)/.test(html);
+  })());
 
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
