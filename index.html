@@ -19,6 +19,8 @@ body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;color:#172033;min
    animated branch names removed. v1.95: blur removed — it made scrolling
    lag on her phone. */
 #bgArt,#bgNames{display:none!important}
+#rainBg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@media print{#rainBg{display:none!important}}
 #transferReqForm label{display:block;font-size:13px;font-weight:700;color:#475569}
 #transferReqForm select,#transferReqForm input{width:100%;padding:12px;margin-top:5px;border:1.5px solid #cbd5e1;border-radius:11px;font-size:15px;background:#fff;color:#1e293b}
 .panel,.card{background:#f8fbff;border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 22px rgba(8,28,79,.18)}
@@ -606,6 +608,7 @@ body{transition:background 3s ease}
  <path d="M1005,1388 L930,1449" stroke="#ff4050" stroke-width="3" fill="none" opacity=".6"/>
 </svg>
 <div id="bgNames" aria-hidden="true"></div>
+<canvas id="rainBg" aria-hidden="true"></canvas>
 <div id="toastBox"></div>
 <script>
 (function(){
@@ -624,12 +627,61 @@ body{transition:background 3s ease}
 })();
 </script>
 
+<script>
+/* Rain background (Afia, 2026-12-22): very slow real rain drops; sky
+   changes by time of day (Dhaka). Canvas only, behind everything. */
+(function(){
+  var cv=document.getElementById('rainBg'); if(!cv) return;
+  var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
+  if(!ctx) return;
+  function sky(){
+    var h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',hour12:false}).format(new Date()))%24;
+    var g = h>=5&&h<11 ? 'linear-gradient(180deg,#a8d8f8 0%,#d8eefc 55%,#fff3cf 100%)'      /* morning: bright */
+        : h>=11&&h<16 ? 'linear-gradient(180deg,#c0392b 0%,#e05a3a 55%,#f39c5a 100%)'      /* noon: sun-like red */
+        : h>=16&&h<19 ? 'linear-gradient(180deg,#5a5f7d 0%,#8a7f8f 55%,#c9a58a 100%)'      /* evening: light dim */
+        : 'linear-gradient(180deg,#05070d 0%,#0d1220 100%)';                               /* night: slightly black */
+    document.body.style.background=g;
+  }
+  sky(); setInterval(sky,60000);
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* pre-rendered droplet sprite — cheap drawImage, no per-frame gradients */
+  var spr=document.createElement('canvas'); spr.width=spr.height=24;
+  var sx=spr.getContext('2d');
+  var gr=sx.createRadialGradient(10,9,0,12,12,12);
+  gr.addColorStop(0,'rgba(255,255,255,.95)');
+  gr.addColorStop(.5,'rgba(180,220,255,.55)');
+  gr.addColorStop(1,'rgba(180,220,255,0)');
+  sx.fillStyle=gr; sx.beginPath(); sx.ellipse(12,12,5,9,0,0,7); sx.fill();
+  var W=0,H=0,drops=[];
+  function resize(){
+    W=cv.width=window.innerWidth; H=cv.height=window.innerHeight;
+    var n=Math.min(90,Math.max(40,Math.round(W/12)));
+    drops=Array.from({length:n},function(){return{x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()*1.1,s:.25+Math.random()*.55}});
+  }
+  resize(); window.addEventListener('resize',resize);
+  var running=true;
+  document.addEventListener('visibilitychange',function(){running=!document.hidden; if(running) requestAnimationFrame(frame);});
+  function frame(){
+    if(!running) return;
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<drops.length;i++){var d=drops[i];
+      var w=14*d.r,h=24*d.r;
+      ctx.drawImage(spr,d.x-w/2,d.y-h/2,w,h);
+      d.y+=d.s;
+      if(d.y>H+10){d.y=-10;d.x=Math.random()*W;}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
 <header>
  <div style="display:flex;align-items:center;gap:12px">
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.17</p>
+  <p>Mobile Showroom Management · Version 4.18</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1376,7 +1428,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.17 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.18 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -7912,23 +7964,6 @@ async function autoDailyBackup(){
   } catch(e){}
 }
 setInterval(autoDailyBackup, 30000); setTimeout(autoDailyBackup, 5000);
-(function(){
-  const brandColours = { Samsung: '#1428a0', Oppo: '#046a38', Vivo: '#415fff', Honor: '#db2777', Realme: '#facc15', Multi: '#2563eb' };
-  const order = ['Samsung', 'Oppo', 'Vivo', 'Honor', 'Realme', 'Multi'];
-  let i = 0;
-  function paint(){
-    const name = typeof branch === 'function' ? branch() : '';
-    if(typeof isAdmin === 'function' && isAdmin() && (!name || name === 'Sheba Warehouse')){
-      document.body.style.background = 'linear-gradient(135deg,' + brandColours[order[i % order.length]] + ',#0f2a6b)';
-      i++;
-    } else {
-      const brand = name.includes('Samsung') ? 'Samsung' : name.includes('Oppo') ? 'Oppo' : name.includes('Vivo') ? 'Vivo' : name.includes('Honor') ? 'Honor' : name.includes('Realme') ? 'Realme' : 'Multi';
-      document.body.style.background = 'linear-gradient(135deg,' + brandColours[brand] + ',#0f2a6b)';
-    }
-  }
-  setInterval(paint, 20000);
-  setTimeout(paint, 3000);
-})();
 document.getElementById('exportBtn').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
