@@ -40,7 +40,6 @@ function check(name, ok, extra) {
   const { document } = window;
   await new Promise(r => window.addEventListener('load', r, { once: true }));
   await new Promise(r => setTimeout(r, 8000)); // let CDN + init settle
-
   console.log('Smoke test:', file);
   const pageErrors = (window.__errors || []).filter(m => !/scrollTo/.test(m));
   check('zero JS errors on load', pageErrors.length === 0 && errors.length === 0,
@@ -755,7 +754,7 @@ function check(name, ok, extra) {
       && /Galaxy A17 6\/128 Gb/.test(editor) && /Galaxy Tab A11 Wifi 4\/64 Gb/.test(editor)
       && !/S26 Ultra/.test(editor);
     return defaultsOk && xmlOk && xlsOk && editorOk
-      && /cafe_tally_name_mappings/.test(html) && /Version 4\.08/.test(html);
+      && /cafe_tally_name_mappings/.test(html) && /Version 4\.17/.test(html);
   })(), 'tally mapping fixture failed');
 
   // v4.04: Notice rename + Text Notice + server once-only receipt
@@ -763,11 +762,11 @@ function check(name, ok, extra) {
     && /data-ntab="voice"/.test(html) && /data-ntab="text"/.test(html)
     && /Send Text Notice/.test(html) && /I Understand/.test(html)
     && /cafe_notice_receipts/.test(html) && /notice_type:'text'/.test(html)
-    && /Version 4\.08/.test(html));
+    && /Version 4\.17/.test(html));
 
   // v4.06: Dashboard sales MRP
   check('Dashboard Today/Total sales MRP, profit unchanged', /saleMrpAmt\(s\).*MRP \(Afia/.test(html)
-    && /mrpSalesTotal/.test(html) && /Version 4\.08/.test(html));
+    && /mrpSalesTotal/.test(html) && /Version 4\.17/.test(html));
 
   // v4.07: Colour Other + type everywhere
   check('Colour Other type in add/edit/manual/sell/bulk/bulk-edit', (() => {
@@ -799,6 +798,261 @@ function check(name, ok, extra) {
     const stored = JSON.parse(window.localStorage.getItem('cafeCustomColours') || '[]')
       .filter(c => c.toLowerCase() === 'sunset orange').length === 1;
     return inVc && inBulk && inSell && stored && /cafe_custom_colours/.test(html) && /productColours\(\)/.test(html);
+  })());
+
+  // v4.09: manager mobile sale without IMEI blocked, accessory exempt
+  check('Manager IMEI required: mobile blocked, accessory/Admin exempt', (() => {
+    try {
+      const block = window.eval('imeiRequiredBlock');
+      window.eval("currentUser = { role: 'manager' }");
+      const mgrMobile = block({ category:'Mobile', imei:'' }) === true;
+      const mgrAcc = block({ category:'Accessory', imei:'' }) === false;
+      const mgrAcc2 = block({ category:'Accessories', imei:'' }) === false;
+      const mgrWithImei = block({ category:'Mobile', imei:'123456789012345' }) === false;
+      window.eval("currentUser = { role: 'admin' }");
+      const adminMobile = block({ category:'Mobile', imei:'' }) === false;
+      window.eval("currentUser = null");
+      const dBlock = window.eval('deliveryImeiBlock');
+      const delMobile = dBlock({ category:'Mobile', imei:'' }) === true;
+      const delAcc = dBlock({ category:'Accessory', imei:'' }) === false;
+      const delWithImei = dBlock({ category:'Mobile', imei:'123456789012345' }) === false;
+      return mgrMobile && mgrAcc && mgrAcc2 && mgrWithImei && adminMobile && delMobile && delAcc && delWithImei
+        && /Mobile cannot be sent to showroom without IMEI/.test(html)
+        && /Please enter IMEI first\. Sale cannot be saved without IMEI\./.test(html)
+        && /Version 4\.17/.test(html);
+    } catch(e) { return false; }
+  })());
+
+
+  // v4.10: Samsung price list auto RP/MRP in Sell to Showroom
+  check('Samsung price list 24 rows auto RP/MRP bulk+single, override editable', (() => {
+    try {
+      const list = window.eval('SAMSUNG_PRICE_LIST');
+      if(!Array.isArray(list) || list.length !== 24) return false;
+      const priceFor = window.eval('samsungPriceFor');
+      const a08 = priceFor('Samsung A08', '4/64GB');
+      const a57 = priceFor('Samsung A57 5G', '8/256GB');
+      const s25 = priceFor('Samsung S25 FE', '8/256GB');
+      const a26 = priceFor('Galaxy A26', '8/128');
+      const none = priceFor('Samsung A08', '8/256GB');
+      const vivo = priceFor('vivo Y05', '4/64GB');
+      if(!(a08.rp === 26320 && a08.mrp === 27899)) return false;
+      if(!(a57.rp === 75848 && a57.mrp === 80399)) return false;
+      if(!(s25.rp === 94339 && s25.mrp === 99999)) return false;
+      if(!(a26.rp === 37358 && a26.mrp === 39599)) return false;
+      if(none !== null || !(vivo.rp===18490 && vivo.mrp===19499)) return false;
+      // bulk row: model+variant select fills prices, still editable
+      const row = document.querySelector('.sell-bulk-row');
+      const nameSel = row.querySelector('.sb-name');
+      if(![...nameSel.options].some(o => o.value === 'Samsung A08')) {
+        // options are filled by fillModelSelects interval; add via sellName list check
+        if(![...document.getElementById('sellName').options].some(o => o.value === 'Samsung S25 FE')) return false;
+        nameSel.add(new window.Option('Samsung A08', 'Samsung A08'));
+      }
+      nameSel.value = 'Samsung A08';
+      row.querySelector('.sb-variant').value = '4/64GB';
+      window.applySellBulkPrice(nameSel);
+      const bulkOk = row.querySelector('.sb-purchase').value === '26320'
+        && row.querySelector('.sb-sale').value === '27899'
+        && !row.querySelector('.sb-purchase').readOnly
+        && !row.querySelector('.sb-sale').readOnly;
+      // single form
+      document.getElementById('sellName').value = 'Samsung A57 5G';
+      document.getElementById('sellVariant').value = '12/256GB';
+      window.eval('applySellSinglePrice()');
+      const singleOk = document.getElementById('sellPurchasePrice').value === '83584'
+        && document.getElementById('sellPrice').value === '88599';
+      return bulkOk && singleOk && /Version 4\.17/.test(html);
+    } catch(e) { return false; }
+  })());
+
+  check('Oppo/vivo/ZTE price lists 15+21+11 rows auto RP/MRP', (() => {
+    try {
+      if(window.eval('OPPO_PRICE_LIST').length !== 18) return false;
+      if(window.eval('VIVO_PRICE_LIST').length !== 21) return false;
+      if(window.eval('ZTE_PRICE_LIST').length !== 11) return false;
+      const f = window.eval('brandPriceFor');
+      const cases = [
+        ['OPPO A6 C','4/64GB',18900,19999],['OPPO A6','8/128GB',32550,34999],
+        ['OPPO A6s pro','8/256GB',46500,49999],['OPPO Reno14 F','8/256GB',37190,39990],
+        ['OPPO Reno15 F','8/256GB',55800,59999],
+        ['vivo Y05e','4/64GB',17100,17999],['vivo Y31d','8/256GB',34780,36999],
+        ['VIVO V70 FE','12/256GB',59850,62999],['VIVO V80','8/256GB',85500,89999],
+        ['ZTE Blade A35e','2/64GB',11250,11999],['ZTE Nubia A57','4/128GB',17850,18999],
+        ['ZTE Nubia V 80 Max','6/128GB',19750,20999],['ZTE Nubia NEO3 5G','8/256GB',24200,25999],
+        ['ZTE Nubia Neo 5 GT','12/256GB',55500,59999]
+      ];
+      for(const [n,v,rp,mrp] of cases){ const r=f(n,v); if(!r || r.rp!==rp || r.mrp!==mrp) return false; }
+      if(f('OPPO A6','4/64GB') !== null) return false;
+      const opts=[...document.getElementById('sellName').options].map(o=>o.value);
+      for(const m of ['OPPO A6s pro','vivo Y500','ZTE Blade A35e']) if(!opts.includes(m)) return false;
+      const row=document.querySelector('.sell-bulk-row');
+      const sel=row.querySelector('.sb-name');
+      if(![...sel.options].some(o=>o.value==='OPPO A6')) sel.add(new window.Option('OPPO A6','OPPO A6'));
+      sel.value='OPPO A6'; row.querySelector('.sb-variant').value='8/128GB';
+      window.applySellBulkPrice(sel);
+      return row.querySelector('.sb-purchase').value==='32550' && row.querySelector('.sb-sale').value==='34999'
+        && !row.querySelector('.sb-purchase').readOnly;
+    } catch(e){ return false; }
+  })());
+
+  check('Oppo accessories/pad midpoint DP-MRP RP nearest 10 auto price bulk+single', (() => {
+    try {
+      const acc = window.eval('OPPO_ACCESSORY_PRICE_LIST');
+      if(!Array.isArray(acc) || acc.length !== 8) return false;
+      const f = window.eval('brandPriceFor');
+      const cases = [
+        ['OPPO Screen Protection (12M)','',1150,1299],['Extended Warranty (12M)','',720,799],
+        ['Accidental & Liquid Damage Protection (12M)','',2420,2599],
+        ['Olike Wireless Earphones T114 Lite','',1080,1199],['Olike Wireless Earphones T302','',1800,1999],
+        ['Olike Smart Watch FW3','',3870,4299],['Olike Smart Watch FM03','',4500,4999],
+        ['OPPO Enco Buds3 Pro','',3380,3499],
+        ['OPPO Pad SE','4/128GB',33860,34999],['OPPO Pad SE','6/128GB',36760,37999],
+        ['OPPO Pad 3','8/256GB',58050,59999]
+      ];
+      for(const [n,v,rp,mrp] of cases){ const r=f(n,v); if(!r || r.rp!==rp || r.mrp!==mrp) return false; }
+      const opts=[...document.getElementById('sellName').options].map(o=>o.value);
+      if(!opts.includes('OPPO Pad SE') || !opts.includes('OPPO Pad 3')) return false;
+      // bulk accessories row: Accessories -> Enco Buds3 Pro fills RP/MRP, editable
+      const row=document.querySelector('.sell-bulk-row');
+      const sel=row.querySelector('.sb-name');
+      if(![...sel.options].some(o=>o.value==='Accessories')) sel.add(new window.Option('Accessories','Accessories'));
+      sel.value='Accessories';
+      const accSel=row.querySelector('.sb-acc-type');
+      if(![...accSel.options].some(o=>o.value==='OPPO Enco Buds3 Pro')) return false;
+      accSel.value='OPPO Enco Buds3 Pro';
+      window.applySellBulkPrice(accSel);
+      const bulkOk=row.querySelector('.sb-purchase').value==='3380'
+        && row.querySelector('.sb-sale').value==='3499'
+        && !row.querySelector('.sb-purchase').readOnly;
+      // single form pad
+      document.getElementById('sellName').value='OPPO Pad SE';
+      document.getElementById('sellVariant').value='6/128GB';
+      window.eval('applySellSinglePrice()');
+      const singleOk=document.getElementById('sellPurchasePrice').value==='36760'
+        && document.getElementById('sellPrice').value==='37999';
+      return bulkOk && singleOk && /Version 4\.17/.test(html);
+    } catch(e){ return false; }
+  })());
+
+
+  check('Salextra Nokia/XTRA/HMD/HTC 23 rows auto RP/MRP bulk+single', (() => {
+    try {
+      if(window.eval('SALEXTRA_ACCESSORY_PRICE_LIST').length !== 6) return false;
+      if(window.eval('SALEXTRA_PRICE_LIST').length !== 17) return false;
+      const f = window.eval('brandPriceFor');
+      const cases = [
+        ['XTRA DA20 Adapter','',530,599],['XTRA DA30 Adapter','',710,799],
+        ['XTRA Buds T10','',1085,1699],['XTRA Buds T15','',1575,1999],
+        ['XTRA Active S5 Pro+','',1712,2200],['XTRA Active S6 Pro','',1925,2499],
+        ['XTRA X40','',1450,1550],['XTRA X30','',1550,1699],['XTRA X20','',1700,1899],
+        ['XTRA X1','',1940,2099],['XTRA X10','',1960,2299],['XTRA R24','',2275,2499],
+        ['HMD 101','',1890,1999],['Nokia 105 DS 2026 New','',2250,2400],
+        ['Nokia 108 DS 2025 New','',2360,2500],['Nokia 110 power 2026 New','',2775,2949],
+        ['Nokia 130 Music','',3770,3999],['Nokia 130 DS 2023','',3730,3969],
+        ['Nokia 150 DS 2023 New','',4240,4500],['Nokia 225 New','',5660,6000],
+        ['Nokia 3210 New','',6570,6999],['HTC Wildfire E7 Life','',19630,20999],
+        ['HTC Wildfire E5 Elite','',19600,20999]
+      ];
+      for(const [n,v,rp,mrp] of cases){ const r=f(n,v); if(!r || r.rp!==rp || r.mrp!==mrp) return false; }
+      const opts=[...document.getElementById('sellName').options].map(o=>o.value);
+      for(const m of ['XTRA R24','Nokia 130 Music','HTC Wildfire E5 Elite']) if(!opts.includes(m)) return false;
+      const row=document.querySelector('.sell-bulk-row');
+      const sel=row.querySelector('.sb-name');
+      if(![...sel.options].some(o=>o.value==='Accessories')) sel.add(new window.Option('Accessories','Accessories'));
+      sel.value='Accessories';
+      const accSel=row.querySelector('.sb-acc-type');
+      if(![...accSel.options].some(o=>o.value==='XTRA Buds T10')) return false;
+      accSel.value='XTRA Buds T10'; window.applySellBulkPrice(accSel);
+      const bulkOk=row.querySelector('.sb-purchase').value==='1085' && row.querySelector('.sb-sale').value==='1699' && !row.querySelector('.sb-purchase').readOnly;
+      document.getElementById('sellName').value='Nokia 3210 New';
+      document.getElementById('sellVariant').value='';
+      window.eval('applySellSinglePrice()');
+      const singleOk=document.getElementById('sellPurchasePrice').value==='6570' && document.getElementById('sellPrice').value==='6999';
+      return bulkOk && singleOk && /Version 4\.17/.test(html);
+    } catch(e){ return false; }
+  })());
+
+
+
+  check('Honor 24 rows auto RP/MRP bulk+single', (() => {
+    try {
+      if(window.eval('HONOR_PRICE_LIST').length !== 24) return false;
+      const f = window.eval('brandPriceFor');
+      const cases = [
+        ['Honor T10','4/64GB',14847,15599],['Honor X5c','4/64GB',17140,17999],
+        ['Honor X5c','4/128GB',19525,20499],['Honor X6e','4/128GB',22860,23999],
+        ['Honor X6c','6/128GB',21450,24999],['Honor X6d (5g)','4/128GB',18950,19999],
+        ['Honor X7d','8/128GB',24760,25999],['Honor X7d','8/256GB',26665,27999],
+        ['Honor X7e','6/128GB',26665,27999],['Honor 600 Lite','8/256GB',47150,49999],
+        ['Honor 600','8/256GB',61300,64999],['Honor 600','12/256GB',66050,69999],
+        ['Honor 600 Pro','12/256GB',94350,99999],['Honor X8d','8/256GB',36020,37999],
+        ['Honor 600s','8/256GB',43805,45999],['Honor X9d','12/256GB',44750,46999],
+        ['Honor 400','12/512GB',56603,59999],['Honor 400 Pro','12/512GB',75471,79999],
+        ['Honor Pad X7 Wifi','4/64GB',13080,13999],['Honor Pad X7 Wifi','4/128GB',15990,16999],
+        ['Honor Pad X7 LTE','4/128GB',21500,22999],['Honor Pad X8a Wifi','4/128GB',20560,21999],
+        ['Honor Pad X8a LTE','4/128GB',25350,26999],['Honor Pad X9 LTE','4/128GB',27777,29999]
+      ];
+      for(const [n,v,rp,mrp] of cases){ const r=f(n,v); if(!r || r.rp!==rp || r.mrp!==mrp) return false; }
+      const opts=[...document.getElementById('sellName').options].map(o=>o.value);
+      for(const m of ['Honor T10','Honor 600 Pro','Honor Pad X9 LTE']) if(!opts.includes(m)) return false;
+      const row=document.querySelector('.sell-bulk-row');
+      const sel=row.querySelector('.sb-name');
+      if(![...sel.options].some(o=>o.value==='Honor X7d')) sel.add(new window.Option('Honor X7d','Honor X7d'));
+      sel.value='Honor X7d';
+      row.querySelector('.sb-variant').value='8/256GB';
+      window.applySellBulkPrice(sel);
+      const bulkOk=row.querySelector('.sb-purchase').value==='26665' && row.querySelector('.sb-sale').value==='27999' && !row.querySelector('.sb-purchase').readOnly;
+      document.getElementById('sellName').value='Honor 600 Pro';
+      document.getElementById('sellVariant').value='12/256GB';
+      window.eval('applySellSinglePrice()');
+      const singleOk=document.getElementById('sellPurchasePrice').value==='94350' && document.getElementById('sellPrice').value==='99999';
+      return bulkOk && singleOk && /Version 4\.17/.test(html);
+    } catch(e){ return false; }
+  })());
+
+
+
+  check('Realme 26 rows + variant auto/manual bulk+single', (() => {
+    try {
+      if(window.eval('REALME_PRICE_LIST').length !== 26) return false;
+      const f = window.eval('brandPriceFor');
+      const cases = [
+        ['Realme Note 60x','',15100,15999],['Realme Note 80','',17060,17999],
+        ['Realme Note 70','4/64GB',16050,16999],['Realme Note 70','4/128GB',17000,17999],
+        ['realme C100i','4/64GB',18900,19999],['realme C100i','4/128GB',20780,21999],
+        ['Realme C100','6/128GB',28250,29999],['Realme C100','8/128GB',31060,32999],
+        ['Realme C71','4GB',17950,18899],['Realme C71','6GB',19800,20999],
+        ['Realme C100x','4/128GB',23600,24999],['Realme C100x','6/128GB',26400,27999],
+        ['Realme C85','6/128GB',20700,21999],['Realme C85','8/128GB',22600,23999],
+        ['Realme C85pro','6/128GB',28000,29999],['Realme C85pro','8/128GB',31000,32999],
+        ['Realme C85pro','8/256GB',28200,29999],['Realme C75x','6/128GB',16830,17999],
+        ['Realme C75','8/128GB',18850,19999],['Realme C75','8/256GB',21650,22999],
+        ['Realme 12','8/256GB',23500,24999],['Realme 14 T','',29860,31999],
+        ['Realme 14','',38600,41999],['Realme 15T','',30800,32999],
+        ['Realme 15','',41800,44999],['Realme 15pro','',55400,59999]
+      ];
+      for(const [n,v,rp,mrp] of cases){ const r=f(n,v); if(!r || r.rp!==rp || r.mrp!==mrp) return false; }
+      const opts=[...document.getElementById('sellName').options].map(o=>o.value);
+      for(const m of ['Realme C71','Realme C75','Realme 12']) if(!opts.includes(m)) return false;
+      const row=document.querySelector('.sell-bulk-row');
+      const sel=row.querySelector('.sb-name');
+      if(![...sel.options].some(o=>o.value==='Realme C85pro')) sel.add(new window.Option('Realme C85pro','Realme C85pro'));
+      sel.value='Realme C85pro'; sel.dispatchEvent(new window.Event('change',{bubbles:true}));
+      const vsel=row.querySelector('.sb-variant');
+      const multiOk = vsel.value==='' && [...vsel.options].map(o=>o.value).join(',')===',6/128GB,8/128GB,8/256GB,Other' && row.querySelector('.sb-purchase').value==='';
+      vsel.value='8/256GB'; vsel.dispatchEvent(new window.Event('change',{bubbles:true}));
+      const pickOk=row.querySelector('.sb-purchase').value==='28200' && row.querySelector('.sb-sale').value==='29999';
+      if(![...sel.options].some(o=>o.value==='Realme 12')) sel.add(new window.Option('Realme 12','Realme 12'));
+      sel.value='Realme 12'; sel.dispatchEvent(new window.Event('change',{bubbles:true}));
+      const singleVarOk=vsel.value==='8/256GB' && row.querySelector('.sb-purchase').value==='23500';
+      const sn=document.getElementById('sellName'); sn.value='Honor X7d';
+      sn.dispatchEvent(new window.Event('change',{bubbles:true}));
+      const ssel=document.querySelector('.vc-select[data-target="sellVariant"]');
+      const singleMultiOk=ssel.value==='' && document.getElementById('sellVariant').value==='' && [...ssel.options].map(o=>o.value).join(',')===',8/128GB,8/256GB,__other';
+      ssel.value='8/128GB'; ssel.dispatchEvent(new window.Event('change',{bubbles:true}));
+      return multiOk && pickOk && singleVarOk && singleMultiOk && /Version 4\.17/.test(html);
+    } catch(e){ console.log(e); return false; }
   })());
 
   console.log(`\n${passed} passed, ${failed} failed`);
