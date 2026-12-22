@@ -629,7 +629,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.15</p>
+  <p>Mobile Showroom Management · Version 4.16</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1376,7 +1376,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.15 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.16 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -5092,8 +5092,20 @@ const SALEXTRA_PRICE_LIST = [
   ['Nokia 225 New',5660,6000],['Nokia 3210 New',6570,6999],
   ['HTC Wildfire E7 Life',19630,20999],['HTC Wildfire E5 Elite',19600,20999]
 ];
+const HONOR_PRICE_LIST = [
+  ['T10','4/64',14847,15599],
+  ['X5c','4/64',17140,17999],['X5c','4/128',19525,20499],
+  ['X6e','4/128',22860,23999],['X6c','6/128',21450,24999],['X6d','4/128',18950,19999],
+  ['X7d','8/128',24760,25999],['X7d','8/256',26665,27999],['X7e','6/128',26665,27999],
+  ['600 Lite','8/256',47150,49999],['600','8/256',61300,64999],['600','12/256',66050,69999],
+  ['600 Pro','12/256',94350,99999],['X8d','8/256',36020,37999],['600s','8/256',43805,45999],
+  ['X9d','12/256',44750,46999],['400','12/512',56603,59999],['400 Pro','12/512',75471,79999],
+  ['Pad X7 Wifi','4/64',13080,13999],['Pad X7 Wifi','4/128',15990,16999],
+  ['Pad X7 LTE','4/128',21500,22999],['Pad X8a Wifi','4/128',20560,21999],
+  ['Pad X8a LTE','4/128',25350,26999],['Pad X9 LTE','4/128',27777,29999]
+];
 function priceListKey(name, variant){
-  const m = String(name || '').toLowerCase().replace(/samsung|galaxy|oppo|vivo|zte|nubia/g, '').replace(/5g/g, '').replace(/[^a-z0-9]/g, '');
+  const m = String(name || '').toLowerCase().replace(/samsung|galaxy|oppo|vivo|zte|nubia|honor/g, '').replace(/5g/g, '').replace(/[^a-z0-9]/g, '');
   const v = String(variant || '').toLowerCase().replace(/gb/g, '').replace(/[^0-9/]/g, '');
   return m + '|' + v;
 }
@@ -5106,6 +5118,7 @@ function brandPriceFor(name, variant){
   else if(/oppo/i.test(n)) list = OPPO_PRICE_LIST;
   else if(/vivo/i.test(n)) list = VIVO_PRICE_LIST;
   else if(/zte|nubia/i.test(n)) list = ZTE_PRICE_LIST;
+  else if(/honor/i.test(n)) list = HONOR_PRICE_LIST;
   else if(/xtra|hmd|nokia|htc/i.test(n)){
     const k = n.toLowerCase().replace(/[^a-z0-9]/g, '');
     const r = SALEXTRA_PRICE_LIST.find(x => x[0].toLowerCase().replace(/[^a-z0-9]/g, '') === k);
