@@ -564,6 +564,22 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 .phone-screen{border:1px solid #cbd5e1;border-radius:16px;padding:14px;background:#fff;color:#0f172a;max-width:340px}
 @media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
 #reports td,#reports th{border:1px solid #94a3b8;padding:8px}#reports table{border-collapse:collapse}
+/* Report middle alignment (Afia, 2026-12-23): every report in the
+   Reporting section is centred — headings, cards and table cells,
+   screen, print and share/save picture. Amounts stay tabular so
+   numbers remain easy to read. The Daily Sales Sheet keeps its
+   paper-format alignment (amount right, memo/qty centre). */
+#reports h2,#reports h3,#reports h4{text-align:center}
+#reports .rep-card{text-align:center!important}
+#reports .rangebar{justify-content:center}
+#reports table{margin-left:auto;margin-right:auto}
+#reports th,#reports td{text-align:center!important;vertical-align:middle!important;font-variant-numeric:tabular-nums}
+#reports .sheet-paper th,#reports .sheet-paper td{text-align:left!important}
+#reports .sheet-paper th.num,#reports .sheet-paper td.num{text-align:right!important}
+#reports .sheet-paper th.ctr,#reports .sheet-paper td.ctr{text-align:center!important}
+#reports .sheet-paper h4,#reports .sheet-head{text-align:center!important}
+#reports .sheet-date{text-align:right!important}
+#reports .sr-ghead,#reports .sr-grand{justify-content:center;text-align:center}
 body{transition:background 3s ease}
 /* Dark mode bright/clear (Afia, 2026-12-23): high contrast text, numbers, buttons, inputs, tables */
 @media screen{
@@ -711,7 +727,7 @@ body.dark #rainBg{opacity:.75}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.21</p>
+  <p>Mobile Showroom Management · Version 4.22</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1458,7 +1474,7 @@ body.dark #rainBg{opacity:.75}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.21 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.22 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -6790,11 +6806,40 @@ async function loadAllShowroom(date, force){
     const endD = new Date(date + 'T00:00:00+06:00'); endD.setDate(endD.getDate() + 1);
     const end = endD.toISOString();
     let rows = [];
-    try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_name,quantity,unit_price,discount,discount_type,promo_amount,promo_company,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); }
-    catch(e){ try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_name,quantity,unit_price,discount,discount_type,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } catch(e2){ rows = await fetchAll(() => sb.from('sales').select('branch_id,product_name,quantity,unit_price,discount,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } }
-    allShowroomRows = rows || [];
+    try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_id,product_imei,product_name,quantity,unit_price,discount,discount_type,promo_amount,promo_company,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); }
+    catch(e){ try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_id,product_imei,product_name,quantity,unit_price,discount,discount_type,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } catch(e2){ rows = await fetchAll(() => sb.from('sales').select('branch_id,product_id,product_imei,product_name,quantity,unit_price,discount,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } }
+    rows = rows || [];
+    // Model name must carry its variant (Afia, 2026-12-23): the sale
+    // row keeps only the model name, so join the product's variant
+    // by product id (IMEI as fallback) for every showroom.
+    try {
+      const ids = [...new Set(rows.map(r => r.product_id).filter(Boolean))];
+      const imeis = [...new Set(rows.map(r => r.product_imei).filter(Boolean))];
+      const byId = new Map(), byImei = new Map();
+      if(ids.length){
+        const ps = await fetchAll(() => sb.from('products').select('id,variant,imei').in('id', ids));
+        (ps || []).forEach(p => { byId.set(p.id, p); if(p.imei) byImei.set(p.imei, p); });
+      }
+      const missingImeis = imeis.filter(x => !byImei.has(x));
+      if(missingImeis.length){
+        const ps = await fetchAll(() => sb.from('products').select('id,variant,imei').in('imei', missingImeis));
+        (ps || []).forEach(p => { if(p.imei) byImei.set(p.imei, p); });
+      }
+      rows.forEach(r => {
+        const p = byId.get(r.product_id) || byImei.get(r.product_imei);
+        r.variant = p ? (p.variant || '') : '';
+      });
+    } catch(e){ /* variant join is best-effort; model name still shows */ }
+    allShowroomRows = rows;
   } catch(err){ allShowroomRows = []; }
   renderReport();
+}
+function allShowroomModel(r){
+  const name = String((r && r.product_name) || '').trim();
+  const variant = String((r && r.variant) || '').trim();
+  if(!variant) return name;
+  const norm = s => s.toLowerCase().replace(/gb/g, '').replace(/[^a-z0-9/]/g, '');
+  return norm(name).includes(norm(variant)) ? name : (name + ' ' + variant).trim();
 }
 function allShowroomHtml(){
   const date = repDateVal();
@@ -6822,7 +6867,7 @@ function allShowroomHtml(){
       const amt = r ? r2(qty * Number(r.unit_price || 0)) : 0; // Sales Amount = MRP (Afia, 2026-12-21)
       totQty += qty; totAmt += amt; totPromo += promo; totDiscount += discount;
       body += '<tr>' + (i === 0 ? '<td rowspan="' + lines.length + '" style="background:' + bg + ';color:' + fg + ';font-weight:800;text-align:center;vertical-align:middle;border:1px solid #94a3b8">' + label + '</td>' : '') +
-        '<td>' + (r ? esc(r.product_name || '') : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td>' + (discount || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (Number(r.promo_amount || 0) > 0 ? 'Promo' + (r.promo_company ? ' (' + esc(r.promo_company) + ')' : '') + (/^reference/i.test(r.discount_type || '') ? ' / ' + esc(r.discount_type) : '') : (/^promo\b/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (Number(r.discount || 0) > 0 ? 'Discount' : 'MRP')))) : '') + '</td></tr>';
+        '<td>' + (r ? esc(allShowroomModel(r)) : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td>' + (discount || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (Number(r.promo_amount || 0) > 0 ? 'Promo' + (r.promo_company ? ' (' + esc(r.promo_company) + ')' : '') + (/^reference/i.test(r.discount_type || '') ? ' / ' + esc(r.discount_type) : '') : (/^promo\b/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (Number(r.discount || 0) > 0 ? 'Discount' : 'MRP')))) : '') + '</td></tr>';
     });
   });
   return '<div style="overflow:auto"><div style="background:#ffc000;text-align:center;font-weight:800;padding:10px;border:1px solid #94a3b8;min-width:720px">' + esc(title) + '</div>' +
@@ -7924,7 +7969,7 @@ function currentReportWrap(){
 document.getElementById('excelBtn').addEventListener('click', () => {
   const wrap = reportTab === 'target' ? document.getElementById('targetReportCard') : currentReportWrap();
   if(!wrap) return;
-  const html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse}td,th{border:1px solid #94a3b8;padding:6px}</style></head><body>' + wrap.innerHTML + '</body></html>';
+  const html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse}td,th{border:1px solid #94a3b8;padding:6px;text-align:center;vertical-align:middle}.sheet-paper td,.sheet-paper th{text-align:left}.sheet-paper td.num,.sheet-paper th.num{text-align:right}.sheet-paper td.ctr,.sheet-paper th.ctr{text-align:center}</style></head><body>' + wrap.innerHTML + '</body></html>';
   const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
