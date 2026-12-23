@@ -565,6 +565,39 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 @media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
 #reports td,#reports th{border:1px solid #94a3b8;padding:8px}#reports table{border-collapse:collapse}
 body{transition:background 3s ease}
+/* Dark mode bright/clear (Afia, 2026-12-23): high contrast text, numbers, buttons, inputs, tables */
+@media screen{
+body.dark{--muted:#dbe7ff;--red:#fca5a5;--green:#4ade80;--orange:#fdba74;color:#f8fafc}
+body.dark .card,body.dark .panel,body.dark .sidebar,body.dark .toolbar,body.dark .modal,body.dark .pos-card,body.dark .login-card{background:#101c33!important;color:#f8fafc;border-color:#3d5a8f;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+body.dark h1,body.dark h2,body.dark h3,body.dark h4,body.dark .card .value,body.dark .bs-brand,body.dark .bs-model,body.dark .lsa-model{color:#ffffff}
+body.dark .card .label,body.dark .card .split,body.dark .small,body.dark .empty,body.dark .lbl,body.dark label,body.dark .sidebar .side-title,body.dark .bs-sub,body.dark .bs-price,body.dark .bs-cols{color:#dbe7ff!important}
+body.dark .card .value{color:#7dd3fc;text-shadow:0 1px 8px rgba(56,189,248,.35)}
+body.dark table{color:#f1f5f9}
+body.dark table th{background:#1d3461!important;color:#ffffff;border-color:#46639c}
+body.dark th,body.dark td{border-color:#3d5a8f;color:#f1f5f9}
+body.dark table tbody tr{background:#101c33}
+body.dark table tbody tr:nth-child(even){background:#16264a}
+body.dark table tbody tr:hover{background:#1e3a6e}
+body.dark tr.cat-head td{background:#1e3a6e;color:#fff}
+body.dark tr.cat-sub td{background:#16264a;color:#fff}
+body.dark select,body.dark input,body.dark textarea{background:#0b1529!important;color:#ffffff!important;border:1.5px solid #5b7dbd}
+body.dark select:focus,body.dark input:focus,body.dark textarea:focus{outline:2px solid #38bdf8;outline-offset:1px;border-color:#38bdf8}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#b9cdf2;opacity:1}
+body.dark button.secondary,body.dark .chips button,body.dark .stepper button,body.dark .qty-stepper button{background:#1b2f57;color:#ffffff;border-color:#5b7dbd}
+body.dark button:not(.secondary):not(.cat-chip):not(.vn-tab){filter:brightness(1.15) saturate(1.1)}
+body.dark .tabs button{color:#eaf2ff}
+body.dark .tabs button:hover{background:#1e3a6e;color:#fff}
+body.dark .tabs button.active{background:#2563eb;color:#fff;border-color:#60a5fa;box-shadow:0 2px 12px rgba(37,99,235,.6)}
+body.dark .cat-chip{background:#1e3a6e;color:#e0f2fe;border-color:#60a5fa}
+body.dark .vn-tab{background:#16264a;color:#bfdbfe;border-color:#5b7dbd}
+body.dark .vn-tab.active{background:#2563eb;color:#fff}
+body.dark .vn-block-body,body.dark .preview,body.dark .prod-info,body.dark #salePreview,body.dark #splitBox{background:#16264a;color:#f8fafc;border-color:#46639c}
+body.dark .pill{background:#14532d;color:#bbf7d0}body.dark .pill.admin{background:#1e3a8a;color:#bfdbfe}body.dark .pill.branch{background:#713f12;color:#fde68a}body.dark .pill.void{background:#7f1d1d;color:#fecaca}
+body.dark a{color:#7dd3fc}
+body.dark .low,body.dark .due,body.dark .bs-stock.low{color:#fca5a5}
+body.dark footer{color:#e2e8f0}
+body.dark #rainBg{opacity:.75}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -678,7 +711,7 @@ body{transition:background 3s ease}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.20</p>
+  <p>Mobile Showroom Management · Version 4.21</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1425,7 +1458,7 @@ body{transition:background 3s ease}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.20 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.21 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
