@@ -807,7 +807,7 @@ body.dark #rainBg{opacity:.75}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.25</p>
+  <p>Mobile Showroom Management · Version 4.26</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1557,7 +1557,7 @@ body.dark #rainBg{opacity:.75}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.25 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.26 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -6503,6 +6503,24 @@ function installmentRemarks(payments){
   });
   return out.join(', ');
 }
+// Daily Sales Sheet Remarks (Afia, 2026-12-23): the sheet's Remarks
+// box under Daily Expend Status auto-lists that day's Installment
+// sales as "Model Variant — Installment (provider)", from saved
+// payment text so old sales show too. Same line once only. The
+// sheet HTML is what Print / Share / Save picture / Excel export
+// use, so Remarks travels with them.
+function sheetInstallmentRemarks(sales){
+  const seen = new Set(); const out = [];
+  (sales || []).forEach(s => {
+    const r = installmentRemarks(s.payment);
+    if(!r) return;
+    const model = s.name + (s.variant ? ' ' + s.variant : '');
+    const line = model + ' — ' + r;
+    const key = line.toLowerCase();
+    if(!seen.has(key)){ seen.add(key); out.push(line); }
+  });
+  return out;
+}
 // Daily Sales Report — one row per invoice for the shown day: invoice +
 // memo, customer, items, qty, amount, paid, due, payment method,
 // remarks. The sheet groups the same sales by model; this lists
@@ -6825,7 +6843,7 @@ function renderReport(){
         <table><colgroup><col style="width:12%"><col style="width:48%"><col style="width:28%"><col style="width:12%"></colgroup><thead><tr><th class="ctr">SL No.</th><th>Particular</th><th class="num">Amount</th><th class="no-print"></th></tr></thead>
         <tbody>${expRows.join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b">No expense this day.</td></tr>'}
         <tr class="sheet-total"><td></td><td>Total Expend Tk</td><td class="num">${money(expTotal)}</td><td class="no-print"></td></tr></tbody></table>
-        <div class="sheet-remarks">Remarks</div>
+        <div class="sheet-remarks">Remarks${sheetInstallmentRemarks(sales).map(r => `<div style="color:#0f172a;font-weight:700;margin-top:3px">${esc(r)}</div>`).join('')}</div>
       </div>
     </div>
     <div class="sheet-cash">
