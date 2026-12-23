@@ -677,45 +677,125 @@ body.dark #rainBg{opacity:.75}
 </script>
 
 <script>
-/* Rain background (Afia, 2026-12-22): thin small light rain streaks,
-   slow (round drops looked like snowfall); sky changes by time of
-   day (Dhaka). Canvas only, behind everything. */
+/* Weather theme (Afia, 2026-12-23): live Cox's Bazar weather
+   (Open-Meteo, free, no key) drives the background — rain gives
+   thin light rain streaks, cold/snow gives snowfall, fog/cloud
+   drift slowly; sky colour follows time of day (Dhaka): morning
+   bright, noon sun-like red, evening light dim, night slightly
+   black. If the weather fetch fails, the time-of-day sky with
+   light rain stays (previous behaviour). Canvas behind all. */
 (function(){
   var cv=document.getElementById('rainBg'); if(!cv) return;
   var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
-  if(!ctx) return;
+  var kind='rain', temp=null;
+  function themeFor(code,t){
+    code=Number(code);
+    if([71,73,75,77,85,86].indexOf(code)>=0) return {kind:'snow',label:'Snow',icon:'❄️'};
+    if([95,96,99].indexOf(code)>=0) return {kind:'thunder',label:'Thunderstorm',icon:'⛈️'};
+    if([51,53,55,56,57,61,63,65,66,67,80,81,82].indexOf(code)>=0)
+      return (t!=null&&t<=2)?{kind:'snow',label:'Snow',icon:'❄️'}:{kind:'rain',label:'Rain',icon:'🌧️'};
+    if(code===45||code===48) return {kind:'fog',label:'Fog',icon:'🌫️'};
+    if(t!=null&&t<=15) return {kind:'snow',label:'Cold',icon:'❄️'};
+    if(code===0) return {kind:'clear',label:'Clear',icon:'☀️'};
+    if(code===1||code===2) return {kind:'cloudy',label:'Partly cloudy',icon:'⛅'};
+    if(code===3) return {kind:'cloudy',label:'Cloudy',icon:'☁️'};
+    return {kind:'cloudy',label:'Cloudy',icon:'☁️'};
+  }
+  window.__weatherTheme=themeFor;
+  function dhakaHour(){return Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',hour12:false}).format(new Date()))%24;}
   function sky(){
-    var h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',hour12:false}).format(new Date()))%24;
-    var g = h>=5&&h<11 ? 'linear-gradient(180deg,#a8d8f8 0%,#d8eefc 55%,#fff3cf 100%)'      /* morning: bright */
+    var h=dhakaHour(), night=(h<5||h>=19);
+    var g;
+    if(kind==='rain'||kind==='thunder')
+      g=night?'linear-gradient(180deg,#060a14 0%,#14213a 100%)':'linear-gradient(180deg,#3d5878 0%,#6d8cae 55%,#a9bfd4 100%)';
+    else if(kind==='snow')
+      g=night?'linear-gradient(180deg,#0a1224 0%,#24365c 100%)':'linear-gradient(180deg,#bcd9f2 0%,#e6f2fc 55%,#ffffff 100%)';
+    else if(kind==='fog')
+      g=night?'linear-gradient(180deg,#0b0f16 0%,#232a36 100%)':'linear-gradient(180deg,#9fb0bd 0%,#c3cfd8 55%,#e2e8ec 100%)';
+    else if(kind==='cloudy'&&(h>=11&&h<16))
+      g='linear-gradient(180deg,#b8552f 0%,#d97b4a 55%,#eda06a 100%)';
+    else
+      g = h>=5&&h<11 ? 'linear-gradient(180deg,#a8d8f8 0%,#d8eefc 55%,#fff3cf 100%)'      /* morning: bright */
         : h>=11&&h<16 ? 'linear-gradient(180deg,#c0392b 0%,#e05a3a 55%,#f39c5a 100%)'      /* noon: sun-like red */
         : h>=16&&h<19 ? 'linear-gradient(180deg,#5a5f7d 0%,#8a7f8f 55%,#c9a58a 100%)'      /* evening: light dim */
         : 'linear-gradient(180deg,#05070d 0%,#0d1220 100%)';                               /* night: slightly black */
     document.body.style.background=g;
   }
-  sky(); setInterval(sky,60000);
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var W=0,H=0,drops=[];
-  function resize(){
-    W=cv.width=window.innerWidth; H=cv.height=window.innerHeight;
-    var n=Math.min(110,Math.max(55,Math.round(W/10)));
-    drops=Array.from({length:n},function(){return{x:Math.random()*W,y:Math.random()*H,l:8+Math.random()*9,s:.7+Math.random()*1.1}});
+  function applyWeather(code,t){
+    var th=themeFor(code,t); kind=th.kind; temp=t; sky(); build();
+    var pill=document.getElementById('weatherPill');
+    if(pill&&t!=null){pill.textContent=th.icon+' '+Math.round(t)+'°C '+th.label; pill.classList.remove('hidden');}
   }
-  resize(); window.addEventListener('resize',resize);
-  var running=true;
+  function fetchWeather(){
+    try{
+      var c=JSON.parse(localStorage.getItem('shebaWeather')||'null');
+      if(c&&Date.now()-c.at<30*60*1000){applyWeather(c.code,c.temp); return;}
+    }catch(e){}
+    if(!window.fetch) return;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=21.43&longitude=92.01&current=temperature_2m,weather_code&timezone=Asia%2FDhaka')
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(!j||!j.current) return;
+        var code=j.current.weather_code, t=j.current.temperature_2m;
+        try{localStorage.setItem('shebaWeather',JSON.stringify({at:Date.now(),code:code,temp:t}));}catch(e){}
+        applyWeather(code,t);
+      }).catch(function(){});
+  }
+  sky(); fetchWeather();
+  setInterval(function(){sky(); fetchWeather();},30*60*1000);
+  if(!ctx) return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var W=0,H=0,parts=[];
+  function build(){
+    W=cv.width=window.innerWidth; H=cv.height=window.innerHeight;
+    var n, i;
+    if(kind==='rain'||kind==='thunder'){n=Math.min(110,Math.max(55,Math.round(W/10)));}
+    else if(kind==='snow'){n=Math.min(90,Math.max(45,Math.round(W/12)));}
+    else if(kind==='cloudy'||kind==='fog'){n=14;}
+    else n=0;
+    parts=[];
+    for(i=0;i<n;i++) parts.push({
+      x:Math.random()*(W+120)-60, y:Math.random()*H,
+      l:8+Math.random()*9, s:.7+Math.random()*1.1,
+      r:1.2+Math.random()*2.4, ph:Math.random()*6.28, w:120+Math.random()*220
+    });
+  }
+  build(); window.addEventListener('resize',build);
+  var running=true, tick=0;
   document.addEventListener('visibilitychange',function(){running=!document.hidden; if(running) requestAnimationFrame(frame);});
   function frame(){
     if(!running) return;
+    tick++;
     ctx.clearRect(0,0,W,H);
-    ctx.strokeStyle='rgba(190,220,255,.45)';
-    ctx.lineWidth=.7;
-    ctx.beginPath();
-    for(var i=0;i<drops.length;i++){var d=drops[i];
-      ctx.moveTo(d.x,d.y);
-      ctx.lineTo(d.x-1,d.y+d.l);
-      d.y+=d.s; d.x-=.06;
-      if(d.y>H+14){d.y=-14;d.x=Math.random()*(W+20);}
+    var i,p;
+    if(kind==='rain'||kind==='thunder'){
+      ctx.strokeStyle='rgba(190,220,255,.45)';
+      ctx.lineWidth=.7;
+      ctx.beginPath();
+      for(i=0;i<parts.length;i++){p=parts[i];
+        ctx.moveTo(p.x,p.y);
+        ctx.lineTo(p.x-1,p.y+p.l);
+        p.y+=p.s*(kind==='thunder'?1.7:1); p.x-=.06;
+        if(p.y>H+14){p.y=-14;p.x=Math.random()*(W+20);}
+      }
+      ctx.stroke();
+      if(kind==='thunder'&&Math.random()<.004){ctx.fillStyle='rgba(255,255,230,.14)';ctx.fillRect(0,0,W,H);}
+    }else if(kind==='snow'){
+      ctx.fillStyle='rgba(255,255,255,.85)';
+      for(i=0;i<parts.length;i++){p=parts[i];
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.29); ctx.fill();
+        p.y+=.35+p.s*.45; p.x+=Math.sin(tick/50+p.ph)*.35;
+        if(p.y>H+6){p.y=-6;p.x=Math.random()*W;}
+      }
+    }else if(kind==='cloudy'||kind==='fog'){
+      ctx.fillStyle=kind==='fog'?'rgba(235,242,248,.16)':'rgba(255,255,255,.20)';
+      for(i=0;i<parts.length;i++){p=parts[i];
+        var yy=kind==='fog'?p.y:(p.y%(H*.55));
+        ctx.beginPath(); ctx.ellipse(p.x,yy,p.w,kind==='fog'?16:26,0,0,6.29); ctx.fill();
+        p.x+=.12+p.s*.12;
+        if(p.x-p.w>W){p.x=-p.w;p.y=Math.random()*H;}
+      }
     }
-    ctx.stroke();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -727,11 +807,12 @@ body.dark #rainBg{opacity:.75}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.23</p>
+  <p>Mobile Showroom Management · Version 4.24</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
   <button type="button" id="darkBtn" class="secondary sm" title="Dark / Light">🌙</button>
+  <span id="weatherPill" class="pill hidden" title="Cox's Bazar weather"></span>
   <span id="userBadge" class="pill hidden"></span>
   <span class="pill">Supabase Auth</span>
   <button id="logoutBtn" class="secondary hidden">Logout</button>
@@ -1476,7 +1557,7 @@ body.dark #rainBg{opacity:.75}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.23 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.24 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
