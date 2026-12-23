@@ -807,7 +807,7 @@ body.dark #rainBg{opacity:.75}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.24</p>
+  <p>Mobile Showroom Management · Version 4.25</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1557,7 +1557,7 @@ body.dark #rainBg{opacity:.75}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.24 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.25 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -6482,9 +6482,31 @@ window.saveCardTransit = async () => {
     alert('Transit saved for ' + br.name + ' (' + repDateVal() + ').');
   } catch(err){ alert('Transit could not be saved: ' + friendlyError(err) + ' — check whether the v1.47 card_transit SQL has been run.'); }
 };
+// Installment Remarks (Afia, 2026-12-23): when a sale's payment
+// includes Installment, the Daily Sales Report Remarks column shows
+// "Installment (provider)" automatically — from the saved payment
+// text, so old installment sales show it too. Each provider once,
+// never duplicated across the invoice's lines. Exports (Excel /
+// Print / Share / Save picture) come from this same report HTML, so
+// Remarks travels with them.
+function installmentRemarks(payments){
+  const seen = new Set(); const out = [];
+  (Array.isArray(payments) ? payments : [payments]).forEach(p => {
+    String(p || '').split('+').forEach(part => {
+      const m = part.match(/installment\s*(?:\(([^)]*)\))?/i);
+      if(!m) return;
+      const provider = (m[1] || '').trim();
+      const label = provider ? 'Installment (' + provider + ')' : 'Installment';
+      const key = label.toLowerCase();
+      if(!seen.has(key)){ seen.add(key); out.push(label); }
+    });
+  });
+  return out.join(', ');
+}
 // Daily Sales Report — one row per invoice for the shown day: invoice +
-// memo, customer, items, qty, amount, paid, due, payment method. The
-// sheet groups the same sales by model; this lists them by bill.
+// memo, customer, items, qty, amount, paid, due, payment method,
+// remarks. The sheet groups the same sales by model; this lists
+// them by bill.
 function dailyReportHtml(sales){
   const byInv = new Map();
   for(const s of sales){
@@ -6504,7 +6526,8 @@ function dailyReportHtml(sales){
     const items = g.lines.map(l => nm(l.name + (l.variant ? ' ' + l.variant : '')) + ' ×' + l.qty).join(', ');
     const time = g.createdAt ? `<div class="small">${esc(timeStr(g.createdAt))}</div>` : '';
     const pvKey = g.invoiceId || ('line-' + g.lines[0].id);
-    return `<tr><td>${inv}${time}<div style="margin-top:5px"><button type="button" class="secondary sm no-print" data-preview="${esc(pvKey)}">👁 Preview</button></div></td><td>${esc(memo)}</td><td>${nm(g.customer || 'Walk-in')}</td><td>${items}</td><td>${g.qty}</td><td>${money(g.total)}</td><td>${money(g.paid)}</td><td>${money(g.due)}</td><td>${nm(g.payment || '—')}</td></tr>`;
+    const remarks = installmentRemarks([g.payment, ...g.lines.map(l => l.payment)]);
+    return `<tr><td>${inv}${time}<div style="margin-top:5px"><button type="button" class="secondary sm no-print" data-preview="${esc(pvKey)}">👁 Preview</button></div></td><td>${esc(memo)}</td><td>${nm(g.customer || 'Walk-in')}</td><td>${items}</td><td>${g.qty}</td><td>${money(g.total)}</td><td>${money(g.paid)}</td><td>${money(g.due)}</td><td>${nm(g.payment || '—')}</td><td>${esc(remarks)}</td></tr>`;
   });
   const totalQty = groups.reduce((a, g) => a + g.qty, 0);
   const totalAmt = r2(groups.reduce((a, g) => a + g.total, 0));
@@ -6513,7 +6536,7 @@ function dailyReportHtml(sales){
   return `
     <h3>Daily Sales Report</h3>
     <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(repDateVal())} &nbsp; <strong>Invoices:</strong> ${groups.length}</p>
-    ${table(rows, ['Invoice', 'Memo No.', 'Customer', 'Items', 'Qty', 'Amount', 'Paid', 'Due', 'Payment'])}
+    ${table(rows, ['Invoice', 'Memo No.', 'Customer', 'Items', 'Qty', 'Amount', 'Paid', 'Due', 'Payment', 'Remarks'])}
     <p><strong>Total:</strong> ${money(totalAmt)} &nbsp; (${totalQty} pcs) &nbsp; <strong>Paid:</strong> ${money(totalPaid)} &nbsp; <strong>Due:</strong> ${money(totalDue)}</p>
     <p class="small">Voided sales are not counted. One row per invoice — the Daily Sales Sheet groups the same sales by model.</p>`;
 }
