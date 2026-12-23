@@ -727,7 +727,7 @@ body.dark #rainBg{opacity:.75}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.22</p>
+  <p>Mobile Showroom Management · Version 4.23</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1404,9 +1404,11 @@ body.dark #rainBg{opacity:.75}
     </div>
     <p class="small" id="esPromoNote" style="margin:8px 0 0">Promo will be deducted from customer payable.</p>
     <h3 style="margin-top:16px">Step 3 — Collection</h3>
-    <div class="formgrid">
-      <input id="esPayment" placeholder="Payment method">
-      <input id="esTotal" disabled>
+    <div class="lbl">Enter the amount received through each method</div>
+    <div id="esPayBox"></div>
+    <div id="esPayInfo" class="sp-info"></div>
+    <div class="formgrid" style="margin-top:10px">
+      <label class="lbl">Payable total<input id="esTotal" disabled></label>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
       <button type="button" class="ghost" onclick="document.getElementById('editSaleModal').classList.add('hidden')" style="padding:13px;font-weight:800">Cancel</button>
@@ -1474,7 +1476,7 @@ body.dark #rainBg{opacity:.75}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.22 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.23 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3911,7 +3913,102 @@ window.syncEditSaleTotal = () => {
   const discount = parseNum(document.getElementById('esDiscount').value);
   const promo = parseNum(document.getElementById('esPromoAmount').value);
   document.getElementById('esTotal').value = money(r2(s.qty * (Number.isFinite(price) ? price : 0) - (Number.isFinite(discount) ? discount : 0) - (Number.isFinite(promo) ? promo : 0)));
+  if(typeof esPayInfoUpdate === 'function') esPayInfoUpdate();
 };
+// Edit Sale payment: separate amount field per method (Afia, 2026-12-23),
+// same methods/dropdowns and stored format as New sale split payment,
+// e.g. "Bkash (to One Bank) ৳17999" — Card Sale reads it the same way.
+function esPayable(){
+  const s = state.sales.find(x => x.id === editSaleId);
+  if(!s) return 0;
+  const price = parseNum(document.getElementById('esPrice').value);
+  const discount = parseNum(document.getElementById('esDiscount').value);
+  const promo = parseNum(document.getElementById('esPromoAmount').value);
+  return r2(s.qty * (Number.isFinite(price) ? price : 0) - (Number.isFinite(discount) ? discount : 0) - (Number.isFinite(promo) ? promo : 0));
+}
+function esReadPay(){
+  const parts = [];
+  document.querySelectorAll('#esPayBox .sp-row').forEach(r => {
+    const a = r2(parseNum(r.querySelector('input').value) || 0);
+    if(a > 0){
+      let m = r.dataset.m;
+      const sel = r.querySelector('select');
+      if(sel && m === 'Installment') m += ' (' + installmentName(sel, r.querySelector('.sp-other')) + ')';
+      else if(sel) m += ' (' + sel.value + ')';
+      parts.push({ m, a });
+    }
+  });
+  return parts;
+}
+function esPayInfoUpdate(){
+  const box = document.getElementById('esPayInfo'); if(!box) return;
+  const sum = r2(esReadPay().reduce((a, x) => a + x.a, 0));
+  const total = esPayable();
+  const rest = r2(total - sum);
+  box.className = 'sp-info ' + (rest < 0 ? 'bad' : rest === 0 ? 'ok' : '');
+  box.textContent = rest < 0 ? 'Entered ' + money(sum) + ' — ' + money(-rest) + ' more than payable!' :
+    rest === 0 ? 'Entered ' + money(sum) + ' — fully paid ✓' :
+    'Entered ' + money(sum) + ' of ' + money(total) + ' — enter the remaining ' + money(rest);
+}
+function esParsePayment(payment, total){
+  // Stored split: "Cash ৳5000 + Bkash (to One Bank) ৳3000";
+  // single: "Cash" / "Card (MTB Pos)" (amount = payable).
+  const out = [];
+  for(const c of String(payment || 'Cash').split('+')){
+    const part = c.trim(); if(!part) continue;
+    const m = part.match(/^(.*?)\s*৳\s*([\d,]+(?:\.\d+)?)$/);
+    const name = (m ? m[1] : part).trim();
+    const amt = m ? r2(parseFloat(m[2].replace(/,/g, '')) || 0) : total;
+    const pm = name.match(/^(.+?)\s*\((.+)\)$/);
+    out.push({ method: pm ? pm[1].trim() : name, acct: pm ? pm[2].trim() : '', amount: amt });
+  }
+  if(!out.length) out.push({ method: 'Cash', acct: '', amount: total });
+  // Multi-line invoice: stored amounts are invoice-level; scale to this line.
+  const sum = r2(out.reduce((a, x) => a + x.amount, 0));
+  if(sum > 0 && Math.abs(sum - total) > 0.005){
+    let acc = 0;
+    out.forEach((x, i) => {
+      if(i === out.length - 1) x.amount = r2(total - acc);
+      else { x.amount = r2(x.amount * total / sum); acc = r2(acc + x.amount); }
+    });
+  }
+  return out.filter(x => x.amount > 0);
+}
+function esBuildPay(payment, total){
+  const existing = esParsePayment(payment, total);
+  const known = PAY_METHODS.map(x => x[0]);
+  const extra = existing.filter(x => !known.some(k => k.toLowerCase() === x.method.toLowerCase()));
+  const rows = PAY_METHODS.concat(extra.map(x => [x.method, '💰']));
+  const box = document.getElementById('esPayBox');
+  box.innerHTML = rows.map(([m, ic]) =>
+    '<div class="sp-row" data-m="' + esc(m) + '"><span class="sn">' + ic + ' ' + esc(m) + '</span><input type="number" min="0" step="0.01" placeholder="0"><button type="button" class="secondary sm">Reset</button>' +
+    (m === 'Bkash' || m === 'Nagad' ? '<select>' + BKASH_NUMBERS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
+    (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
+    (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
+    (m === 'Card' ? '<select>' + CARD_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
+    (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name">' : '') + '</div>').join('');
+  box.querySelectorAll('.sp-row').forEach(r => {
+    const hit = existing.find(x => x.method.toLowerCase() === r.dataset.m.toLowerCase());
+    const inp = r.querySelector('input'), sel = r.querySelector('select'), other = r.querySelector('.sp-other');
+    if(hit){
+      inp.value = hit.amount;
+      if(sel && hit.acct){
+        if([...sel.options].some(o => o.value === hit.acct)) sel.value = hit.acct;
+        else if(r.dataset.m === 'Installment'){ sel.value = '__other'; other.value = hit.acct; other.classList.remove('hidden'); }
+        else { const o = document.createElement('option'); o.textContent = hit.acct; sel.appendChild(o); sel.value = hit.acct; }
+      }
+    }
+    inp.addEventListener('input', esPayInfoUpdate);
+    if(sel && other) sel.addEventListener('change', () => { other.classList.toggle('hidden', sel.value !== '__other'); if(sel.value === '__other') other.focus(); });
+    r.querySelector('button').onclick = () => {
+      inp.value = '';
+      const others = r2(esReadPay().reduce((a, x) => a + x.a, 0));
+      inp.value = Math.max(0, r2(esPayable() - others)) || '';
+      esPayInfoUpdate();
+    };
+  });
+  esPayInfoUpdate();
+}
 window.editSale = id => {
   const s = state.sales.find(x => x.id === id);
   if(!s || s.voided) return;
@@ -3933,7 +4030,7 @@ window.editSale = id => {
   document.getElementById('esPromoNote').textContent = legacyPromo
     ? 'Old Promo discount moved to Promo below — discount is now 0, Promo will be deducted from payable. Check the company name, then Save changes.'
     : 'Promo will be deducted from customer payable.';
-  set('esPayment', s.payment || 'Cash'); syncEditSaleTotal();
+  syncEditSaleTotal(); esBuildPay(s.payment || 'Cash', esPayable());
   document.getElementById('editSaleModal').classList.remove('hidden');
 };
 document.getElementById('esSaveBtn').addEventListener('click', async () => {
@@ -3950,7 +4047,17 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   if(discount > 0 && !get('esReferenceName')){ alert('Type the reference name — whose reference is this discount?'); return; }
   if(r2(discount + promo) > r2(s.qty * price)){ alert('Discount + Promo cannot be more than ' + money(r2(s.qty * price)) + '.'); return; }
   const total = r2(s.qty * price - discount - promo);
-  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount, promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: get('esPayment'), paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
+  const payParts = esReadPay();
+  const paySum = r2(payParts.reduce((a, x) => a + x.a, 0));
+  if(Math.abs(paySum - total) > 0.005){
+    alert(paySum < total
+      ? 'Collected amount is short by ' + money(r2(total - paySum)) + '. Enter the remaining amount in Step 3 — due sales are not allowed.'
+      : 'Collected amount is ' + money(r2(paySum - total)) + ' more than payable ' + money(total) + '. Fix Step 3 amounts.');
+    return;
+  }
+  if(payParts.some(x => /^installment \(\s*\)$/i.test(x.m))){ alert('Type the installment name.'); return; }
+  const paymentMethod = payParts.length ? payParts.map(x => x.m + ' ৳' + x.a).join(' + ') : 'Cash';
+  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount, promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: paymentMethod, paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
   try {
     const { error } = await sb.from('sales').update(upd).eq('id', editSaleId);
     if(error) throw error;
