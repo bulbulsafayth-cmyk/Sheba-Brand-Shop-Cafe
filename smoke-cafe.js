@@ -46,6 +46,7 @@ function check(name, ok, extra) {
     [...pageErrors, ...errors].slice(0, 3).join(' | '));
   if (resourceErrors.length) console.log('  NOTE resource load failures (CDN):', resourceErrors.length);
 
+  check('storage guard admin tab + meter + locked archive (v4.28)', !!document.querySelector('[data-tab="storageguard"].adminOnly') && !!document.getElementById('sgMeter') && document.getElementById('sgArchiveBtn').disabled === true && !!window.__sg);
   check('login has Admin / Showroom Manager toggle tabs', !!document.getElementById('loginTabAdmin') && !!document.getElementById('loginTabManager'));
   check('single login form with User ID + password + Show toggle', !!document.getElementById('loginForm') && !!document.getElementById('loginEmail') && !!document.getElementById('loginPass') && !!document.getElementById('loginPwEye'));
   check('login header shows the shop name', /Sheba Brand Shop Cafe/.test(document.getElementById('authPanel')?.textContent || ''));
@@ -229,6 +230,8 @@ function check(name, ok, extra) {
   check('report has two sub-tabs and two views', !!document.getElementById('repTabReport') && !!document.getElementById('repTabSheet') && !!document.getElementById('dailyReportWrap') && !!document.getElementById('dailySheetWrap'));
   check('report defaults to the Daily Sales Report tab', document.getElementById('printBtn')?.textContent === 'Print daily report' && document.getElementById('dailySheetWrap').classList.contains('hidden'));
   check('daily sales report builder exists in source', /function dailyReportHtml/.test(html) && /function setReportTab/.test(html));
+  // v4.25: Daily Sales Report Remarks auto-shows Installment (provider)
+  check('daily report installment remarks', /function installmentRemarks/.test(html) && /'Payment', 'Remarks'/.test(html) && /installmentRemarks\(\[g\.payment/.test(html));
   // v1.39: Stock + Purchase report tabs (for the selected branch)
   check('report has Stock tab with its view, Purchase tab removed', !!document.getElementById('repTabStock') && !document.getElementById('repTabPurchase') && !!document.getElementById('dailyStockWrap'));
   check('Stock tab is for everyone', !document.getElementById('repTabStock').classList.contains('managerOnly'));
@@ -317,6 +320,31 @@ function check(name, ok, extra) {
     await new Promise(r => setTimeout(r, 100));
     const u = window.__updates[0] || {};
     return u.discount === 0 && u.promo_amount === 3900 && u.promo_company === 'Samsung' && u.paid_amount === 23999 && window.__updates[1] && window.__updates[1].discount_type === null;
+  })());
+  check('edit sale separate payment fields: Cash 17999 prefilled, move to Bkash, save writes Bkash split', await (async () => {
+    window.__updates = []; window.__alerts = [];
+    window.eval("sb = { from: () => ({ update: (u) => ({ eq: async () => { window.__updates.push(u); return { error: null }; } }) }) }; loadProductsOnline = async () => {}; alert = m => window.__alerts.push(m);");
+    window.eval("state.sales = [{ id:'vivo1', customer:'Mahul Alam', phone:'01870565957', date:'2026-12-22', name:'vivo Y05e', variant:'4/64GB', brand:'Vivo', imei:'867010088117396', qty:1, unitPrice:17999, discount:0, discountType:'', promoAmount:0, promoCompany:'', payment:'Cash \u09f317999', total:17999, voided:false }]");
+    window.editSale('vivo1');
+    const rows = [...document.querySelectorAll('#esPayBox .sp-row')];
+    const byM = m => rows.find(r => r.dataset.m === m);
+    const prefill = rows.length === 7 && byM('Cash').querySelector('input').value === '17999' && !document.getElementById('esPayment');
+    // short amount must block save
+    byM('Cash').querySelector('input').value = '10000';
+    byM('Cash').querySelector('input').dispatchEvent(new window.Event('input'));
+    document.getElementById('esSaveBtn').click();
+    await new Promise(r => setTimeout(r, 50));
+    const blocked = window.__updates.length === 0 && /short by/.test(window.__alerts.join(' '));
+    // move full amount Cash -> Bkash (to One Bank)
+    byM('Cash').querySelector('input').value = '';
+    byM('Bkash').querySelector('input').value = '17999';
+    byM('Bkash').querySelector('select').value = 'to One Bank';
+    byM('Bkash').querySelector('input').dispatchEvent(new window.Event('input'));
+    const infoOk = /fully paid/.test(document.getElementById('esPayInfo').textContent);
+    document.getElementById('esSaveBtn').click();
+    await new Promise(r => setTimeout(r, 100));
+    const u = window.__updates[0] || {};
+    return prefill && blocked && infoOk && u.payment_method === 'Bkash (to One Bank) \u09f317999' && u.paid_amount === 17999;
   })());
   check('promo deducted: cart total + RPC discount includes promo + no promo expense option', /total: r2\(gross - disc - promo\)/.test(html) && /discount: r2\(c\.discount \+ \(c\.promo \|\| 0\)\)/.test(html) && !/<option>Promo<\/option>/.test(html));
   check('daily sales sheet has no promo expense row', !/Promo \(company will pay back\)/.test(html));
@@ -754,7 +782,7 @@ function check(name, ok, extra) {
       && /Galaxy A17 6\/128 Gb/.test(editor) && /Galaxy Tab A11 Wifi 4\/64 Gb/.test(editor)
       && !/S26 Ultra/.test(editor);
     return defaultsOk && xmlOk && xlsOk && editorOk
-      && /cafe_tally_name_mappings/.test(html) && /Version 4\.17/.test(html);
+      && /cafe_tally_name_mappings/.test(html) && /Version 4\.28/.test(html);
   })(), 'tally mapping fixture failed');
 
   // v4.04: Notice rename + Text Notice + server once-only receipt
@@ -762,11 +790,11 @@ function check(name, ok, extra) {
     && /data-ntab="voice"/.test(html) && /data-ntab="text"/.test(html)
     && /Send Text Notice/.test(html) && /I Understand/.test(html)
     && /cafe_notice_receipts/.test(html) && /notice_type:'text'/.test(html)
-    && /Version 4\.17/.test(html));
+    && /Version 4\.28/.test(html));
 
   // v4.06: Dashboard sales MRP
   check('Dashboard Today/Total sales MRP, profit unchanged', /saleMrpAmt\(s\).*MRP \(Afia/.test(html)
-    && /mrpSalesTotal/.test(html) && /Version 4\.17/.test(html));
+    && /mrpSalesTotal/.test(html) && /Version 4\.28/.test(html));
 
   // v4.07: Colour Other + type everywhere
   check('Colour Other type in add/edit/manual/sell/bulk/bulk-edit', (() => {
@@ -819,7 +847,7 @@ function check(name, ok, extra) {
       return mgrMobile && mgrAcc && mgrAcc2 && mgrWithImei && adminMobile && delMobile && delAcc && delWithImei
         && /Mobile cannot be sent to showroom without IMEI/.test(html)
         && /Please enter IMEI first\. Sale cannot be saved without IMEI\./.test(html)
-        && /Version 4\.17/.test(html);
+        && /Version 4\.28/.test(html);
     } catch(e) { return false; }
   })());
 
@@ -862,7 +890,7 @@ function check(name, ok, extra) {
       window.eval('applySellSinglePrice()');
       const singleOk = document.getElementById('sellPurchasePrice').value === '83584'
         && document.getElementById('sellPrice').value === '88599';
-      return bulkOk && singleOk && /Version 4\.17/.test(html);
+      return bulkOk && singleOk && /Version 4\.28/.test(html);
     } catch(e) { return false; }
   })());
 
@@ -931,7 +959,7 @@ function check(name, ok, extra) {
       window.eval('applySellSinglePrice()');
       const singleOk=document.getElementById('sellPurchasePrice').value==='36760'
         && document.getElementById('sellPrice').value==='37999';
-      return bulkOk && singleOk && /Version 4\.17/.test(html);
+      return bulkOk && singleOk && /Version 4\.28/.test(html);
     } catch(e){ return false; }
   })());
 
@@ -969,7 +997,7 @@ function check(name, ok, extra) {
       document.getElementById('sellVariant').value='';
       window.eval('applySellSinglePrice()');
       const singleOk=document.getElementById('sellPurchasePrice').value==='6570' && document.getElementById('sellPrice').value==='6999';
-      return bulkOk && singleOk && /Version 4\.17/.test(html);
+      return bulkOk && singleOk && /Version 4\.28/.test(html);
     } catch(e){ return false; }
   })());
 
@@ -1007,7 +1035,7 @@ function check(name, ok, extra) {
       document.getElementById('sellVariant').value='12/256GB';
       window.eval('applySellSinglePrice()');
       const singleOk=document.getElementById('sellPurchasePrice').value==='94350' && document.getElementById('sellPrice').value==='99999';
-      return bulkOk && singleOk && /Version 4\.17/.test(html);
+      return bulkOk && singleOk && /Version 4\.28/.test(html);
     } catch(e){ return false; }
   })());
 
@@ -1051,10 +1079,86 @@ function check(name, ok, extra) {
       const ssel=document.querySelector('.vc-select[data-target="sellVariant"]');
       const singleMultiOk=ssel.value==='' && document.getElementById('sellVariant').value==='' && [...ssel.options].map(o=>o.value).join(',')===',8/128GB,8/256GB,__other';
       ssel.value='8/128GB'; ssel.dispatchEvent(new window.Event('change',{bubbles:true}));
-      return multiOk && pickOk && singleVarOk && singleMultiOk && /Version 4\.17/.test(html);
+      return multiOk && pickOk && singleVarOk && singleMultiOk && /Version 4\.28/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
 
+  check('rain background canvas + time sky, no brand paint override', (() => {
+    const cv=document.getElementById('rainBg');
+    return !!cv && /rainBg/.test(html) && /Asia\/Dhaka/.test(html) && !/brandColours/.test(html) && /Version 4\.28/.test(html) && /lineWidth=\.7/.test(html) && /rgba\(190,220,255,\.45\)/.test(html) && !/createRadialGradient\(10,9/.test(html);
+  })());
+
+  check('opening tone 2 chords', /\[392,587\],\[523,784\],\[659,988\],\[784,1175\]/.test(html) && /Opening tone/.test(html));
+  check('dark mode bright clear contrast', /Dark mode bright\/clear/.test(html) && /body\.dark \.card \.value\{color:#7dd3fc/.test(html) && /body\.dark table th\{background:#1d3461!important;color:#ffffff/.test(html) && /body\.dark select,body\.dark input,body\.dark textarea\{background:#0b1529!important;color:#ffffff!important/.test(html) && /Version 4\.28/.test(html));
+  check('report middle alignment + all showroom model variant', (() => {
+    try {
+      const cssOk = /#reports th,#reports td\{text-align:center!important;vertical-align:middle!important/.test(html)
+        && /#reports \.sheet-paper td\.num\{text-align:right!important\}/.test(html)
+        && /td,th\{border:1px solid #94a3b8;padding:6px;text-align:center;vertical-align:middle\}/.test(html);
+      const f = window.eval('allShowroomModel');
+      const modelOk = f({product_name:'Galaxy A08',variant:'4/64GB'})==='Galaxy A08 4/64GB'
+        && f({product_name:'Oppo A6 8/128',variant:'8/128GB'})==='Oppo A6 8/128'
+        && f({product_name:'Nokia 105',variant:''})==='Nokia 105';
+      const joinOk = /product_id,product_imei,product_name/.test(html) && /allShowroomModel\(r\)/.test(html);
+      // computed alignment in the rendered reports section
+      const wrap=document.getElementById('dailyAllShowroomWrap');
+      wrap.innerHTML='<table><tr><th>Model Name</th></tr><tr><td>Galaxy A08 4/64GB</td></tr></table>';
+      const td=wrap.querySelector('td');
+      const alignOk = window.getComputedStyle(td).textAlign==='center' && window.getComputedStyle(td).verticalAlign==='middle';
+      return cssOk && modelOk && joinOk && alignOk && /Version 4\.28/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
+  check('weather theme mapping + pill + open-meteo', (() => {
+    try {
+      const f=window.__weatherTheme; if(!f) return false;
+      const ok = f(61,25).kind==='rain' && f(95,25).kind==='thunder' && f(71,-1).kind==='snow'
+        && f(45,20).kind==='fog' && f(0,30).kind==='clear' && f(3,28).kind==='cloudy'
+        && f(2,12).kind==='snow' && f(2,26).kind==='cloudy';
+      return ok && !!document.getElementById('weatherPill')
+        && /api\.open-meteo\.com/.test(html) && /shebaWeather/.test(html)
+        && /lineWidth=\.7/.test(html) && /Version 4\.28/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
+  check('sheet installment remarks + report remarks kept', (() => {
+    try {
+      const f=window.eval('sheetInstallmentRemarks');
+      const sales=[
+        {name:'Realme C100i',variant:'4/128GB',payment:'Installment (Top Pay) ৳21999'},
+        {name:'Realme C100i',variant:'4/128GB',payment:'Installment (Top Pay) ৳21999'},
+        {name:'Galaxy A08',variant:'4/64GB',payment:'Cash ৳10000 + Installment (Sohoj Kisti) ৳17999'},
+        {name:'Nokia 105',variant:'',payment:'Cash ৳1999'},
+        {name:'Oppo A6',variant:'8/128GB',payment:'Bkash (01991-193948) ৳29999'}
+      ];
+      const out=f(sales);
+      const ok=out.length===2 && out[0]==='Realme C100i 4/128GB — Installment (Top Pay)' && out[1]==='Galaxy A08 4/64GB — Installment (Sohoj Kisti)';
+      const htmlOk=/sheet-remarks">Remarks\$\{sheetInstallmentRemarks\(sales\)/.test(html);
+      const reportOk=/installmentRemarks\(\[g\.payment/.test(html) && /'Remarks'\]\)\}/.test(html);
+      return ok && htmlOk && reportOk && /Version 4\.28/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
+  check('receiving same model+color qty grouped, total same', (() => {
+    try {
+      const f=window.eval('groupReceivingRows');
+      const rem='Received from Sheba Warehouse';
+      const rows=[
+        {brand:'vivo',model:'vivo Y05e 4/64GB',color:'Black',qty:1,remarks:rem},
+        {brand:'vivo',model:'vivo Y500 6/256GB',color:'Blue',qty:1,remarks:rem},
+        {brand:'vivo',model:'vivo Y05e 4/64GB',color:'Black',qty:1,remarks:rem},
+        {brand:'vivo',model:'vivo Y500 6/128GB',color:'White',qty:1,remarks:rem},
+        {brand:'vivo',model:'vivo Y05e 4/64GB',color:'Black',qty:1,remarks:rem},
+        {brand:'vivo',model:'vivo Y05e 4/64',color:' black ',qty:1,remarks:rem},
+        {brand:'vivo',model:'vivo Y05e 4/64GB',color:'Black',qty:1,remarks:rem},
+        {brand:'vivo',model:'vivo Y05e 4/64GB',color:'Blue',qty:2,remarks:rem},
+        {brand:'vivo',model:'vivo Y05e 4/64GB',color:'Black',qty:3,remarks:'Received from Sheba Bs Cafe Samsung'}
+      ];
+      const out=f(rows);
+      const ok=out.length===5 && out[0].qty===5 && out[1].qty===1 && out[2].qty===1
+        && out[3].color==='Blue' && out[3].qty===2 && out[4].qty===3
+        && out.reduce((a,r)=>a+r.qty,0)===rows.reduce((a,r)=>a+r.qty,0);
+      const wired=/const recList = groupReceivingRows\(/.test(html);
+      return ok && wired && /Version 4\.28/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('SMOKE CRASH:', e); process.exit(1); });

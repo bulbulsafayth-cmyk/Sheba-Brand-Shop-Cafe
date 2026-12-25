@@ -807,7 +807,7 @@ body.dark #rainBg{opacity:.75}
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.27</p>
+  <p>Mobile Showroom Management · Version 4.28</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -860,6 +860,7 @@ body.dark #rainBg{opacity:.75}
    <button data-tab="transferreq" class="managerOnly"><span class="ico">📨</span>Transfer Request</button>
    <button data-tab="reports"><span class="ico">📊</span>Report</button>
    <button data-tab="voice"><span class="ico">📣</span>Notice <span id="voiceNavBadge" class="vn-badge hidden"></span></button>
+   <button data-tab="storageguard" class="adminOnly"><span class="ico">🗄️</span>Storage Guard</button>
   </nav>
   <div style="margin-top:26px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px">
    <label for="branch" style="color:#0f2a6b;font-weight:800;display:block;margin-bottom:8px">Showroom</label>
@@ -883,6 +884,11 @@ body.dark #rainBg{opacity:.75}
 
  <!-- DASHBOARD -->
  <section id="dashboard" class="tabcontent">
+  <div id="sgDashBanner" class="hidden" style="margin-bottom:14px;border:2px solid #d97706;background:#fef3c7;color:#92400e;border-radius:14px;padding:14px 16px">
+   <strong id="sgDashTitle">⚠ Storage Warning</strong>
+   <div id="sgDashText" style="margin:4px 0 10px"></div>
+   <button type="button" class="royal" id="sgDashBtn">Open Storage Guard</button>
+  </div>
   <div class="panel hidden" style="margin-bottom:14px">
    <h2>IMEI Search</h2>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1344,6 +1350,73 @@ body.dark #rainBg{opacity:.75}
   </div>
  </section>
 
+ <!-- STORAGE GUARD (Admin only) -->
+ <section id="storageguard" class="tabcontent hidden">
+  <div class="panel">
+   <h2>🗄️ Storage Guard</h2>
+   <p class="small">Current year stays in Supabase. Previous years move to a backup file you save in Google Drive — only after the backup is downloaded and verified, and only when you confirm. Nothing is deleted automatically.</p>
+   <div id="sgWarn" class="hidden" style="border:2px solid #d97706;background:#fef3c7;color:#92400e;border-radius:12px;padding:12px 14px;margin:12px 0">
+    <strong id="sgWarnTitle">⚠ Storage Warning</strong>
+    <div id="sgWarnText"></div>
+   </div>
+   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:10px">
+    <strong>Supabase Database Size</strong>
+    <strong id="sgSizeText">Not checked yet</strong>
+   </div>
+   <div style="position:relative;height:22px;background:#e2e8f0;border-radius:11px;margin:8px 0 4px">
+    <div id="sgMeter" style="height:100%;width:0%;background:#16a34a;border-radius:11px;transition:width .4s"></div>
+    <div style="position:absolute;top:-3px;bottom:-3px;left:80%;width:3px;background:#92400e"></div>
+   </div>
+   <div class="small" style="text-align:right">400 MB action limit · 500 MB free limit</div>
+   <p class="small" id="sgVoiceText"></p>
+   <button type="button" class="royal" id="sgCheckBtn">Check size now</button>
+   <div id="sgSetup" class="hidden" style="border:1.5px solid #93c5fd;background:#eff6ff;border-radius:12px;padding:12px 14px;margin-top:12px">
+    <strong>One-time setup needed</strong>
+    <div class="small">The size meter needs one small SQL function. In Supabase Dashboard → SQL Editor, run the file <strong>supabase-storage-guard-v428.sql</strong> once, then press “Check size now” again. Backup and archive below work without it.</div>
+   </div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px">
+    <div style="border:1.5px solid #bbf7d0;border-radius:12px;padding:12px 14px">
+     <strong style="color:#15803d">Stays in Supabase ✓</strong>
+     <ul class="small" style="margin:8px 0 0;padding-left:18px">
+      <li>Current year data (<span class="sgCurYear"></span>) — never archived</li>
+      <li>Live stock, showrooms, prices and settings</li>
+      <li>Manager entry as usual</li>
+     </ul>
+    </div>
+    <div style="border:1.5px solid #bfdbfe;border-radius:12px;padding:12px 14px">
+     <strong style="color:#1d4ed8">Moves to Google Drive</strong>
+     <ul class="small" style="margin:8px 0 0;padding-left:18px">
+      <li>Previous years only, one year at a time</li>
+      <li>Full backup file (ZIP: JSON + summary)</li>
+      <li>Restore anytime from the same file</li>
+     </ul>
+    </div>
+   </div>
+   <h3 style="margin-top:20px">Year backup &amp; archive</h3>
+   <p class="small">Step 1: Download the year backup and save it in Google Drive. Step 2: the file is verified (row counts + checksum). Step 3: only then archive unlocks — type the confirmation and press Archive. Current year can never be selected.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+    <label><strong>Year</strong> <select id="sgYear" style="padding:10px;border-radius:10px"></select></label>
+    <button type="button" class="royal" id="sgBackupBtn">1 · Download year backup (ZIP)</button>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+    <label class="small"><strong>Verify a backup file:</strong> <input type="file" id="sgVerifyFile" accept=".json,application/json"></label>
+   </div>
+   <div id="sgCounts" class="small"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
+    <input id="sgConfirm" placeholder="Type ARCHIVE + year" style="padding:11px;border:1.5px solid #cbd5e1;border-radius:10px;min-width:200px">
+    <button type="button" id="sgArchiveBtn" disabled style="background:#dc2626;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:800;opacity:.45">2 · Archive this year</button>
+   </div>
+   <h3 style="margin-top:20px">Restore an archived year</h3>
+   <p class="small">Choose the backup JSON from inside the ZIP. Rows already in the app are skipped, so restoring twice does not duplicate.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+    <input type="file" id="sgRestoreFile" accept=".json,application/json">
+    <button type="button" class="secondary" id="sgRestoreBtn">Restore from backup file</button>
+   </div>
+   <div id="sgStatus" class="small" style="margin-top:12px;white-space:pre-line"></div>
+  </div>
+ </section>
+
+
 <div id="editModal" class="modal-overlay hidden">
  <div class="modal">
   <h3>Edit product</h3>
@@ -1557,7 +1630,7 @@ body.dark #rainBg{opacity:.75}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.27 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.28 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -8264,6 +8337,267 @@ document.getElementById('shareReportBtn').addEventListener('click', async () => 
 });
 document.getElementById('repToday').addEventListener('click', () => { const el = repDateEl(); if(el){ el.value = today(); renderReport(); } });
 repDateEl().addEventListener('change', () => renderReport());
+
+
+// ========== STORAGE GUARD (Admin only, v4.28) ==========
+// 350MB warning, 400MB action. Current year always stays; a previous
+// year is archived only after its backup file is downloaded + verified
+// (counts + checksum) and Admin types the confirmation. Restore from
+// the same backup file makes archiving reversible.
+const SG_LIMIT_MB = 500, SG_WARN_MB = 350, SG_ACTION_MB = 400;
+// Archive-eligible tables, child-first delete order. Live stock,
+// showrooms, prices and settings are never archived.
+const SG_TABLES = [
+  { name: 'sale_payments', date: 'created_at', ts: true },
+  { name: 'sales', date: 'created_at', ts: true },
+  { name: 'invoices', date: 'created_at', ts: true },
+  { name: 'showroom_receipts', date: 'created_at', ts: true },
+  { name: 'purchases', date: 'created_at', ts: true },
+  { name: 'stock_transfers', date: 'created_at', ts: true },
+  { name: 'transfer_requests', date: 'created_at', ts: true },
+  { name: 'expenses', date: 'expense_date', ts: false },
+  { name: 'daily_cash', date: 'cash_date', ts: false },
+  { name: 'daily_targets', date: 'target_date', ts: false },
+  { name: 'card_transit', date: 'transit_date', ts: false },
+  { name: 'cafe_price_changes', date: 'created_at', ts: true },
+  { name: 'cafe_voice_notices', date: 'created_at', ts: true }
+];
+const SG_MASTER = ['products', 'branches', 'charge_rates', 'cafe_tally_name_mappings', 'cafe_custom_colours'];
+let sgVerified = null; // { year, checksum, counts } after backup verify
+let sgSizeChecked = false;
+function sgCurrentYear(){ return new Date().getFullYear(); }
+function sgBounds(year, ts){
+  return ts
+    ? [year + '-01-01T00:00:00+06:00', (year + 1) + '-01-01T00:00:00+06:00']
+    : [year + '-01-01', (year + 1) + '-01-01'];
+}
+function sgHash(str){
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for(let i = 0; i < str.length; i++){
+    h1 = Math.imul(h1 ^ str.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = (Math.imul(h2, 31) + str.charCodeAt(i)) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+function sgStatus(msg){ const el = document.getElementById('sgStatus'); if(el) el.textContent = msg; }
+function sgSelectedYear(){ const el = document.getElementById('sgYear'); return el ? parseInt(el.value, 10) : sgCurrentYear() - 1; }
+function sgArchiveAllowed(year){
+  return isAdmin() && Number.isFinite(year) && year < sgCurrentYear()
+    && !!sgVerified && sgVerified.year === year;
+}
+function sgRefreshArchiveBtn(){
+  const btn = document.getElementById('sgArchiveBtn');
+  const inp = document.getElementById('sgConfirm');
+  if(!btn || !inp) return;
+  const year = sgSelectedYear();
+  const ok = sgArchiveAllowed(year) && inp.value.trim() === 'ARCHIVE ' + year;
+  btn.disabled = !ok;
+  btn.style.opacity = ok ? '1' : '.45';
+}
+function sgCountsHtml(counts){
+  const rows = SG_TABLES.map(t => '<tr><td style="padding:3px 10px 3px 0">' + t.name + '</td><td><strong>' + (counts[t.name] || 0) + '</strong></td></tr>').join('');
+  const total = SG_TABLES.reduce((a, t) => a + (counts[t.name] || 0), 0);
+  return '<table>' + rows + '<tr><td style="padding:3px 10px 3px 0"><strong>Total rows</strong></td><td><strong>' + total + '</strong></td></tr></table>';
+}
+function sgVerifyBackupData(data){
+  if(!data || data.kind !== 'storage-guard-year-backup') return { ok: false, why: 'This is not a Storage Guard year backup file.' };
+  const year = parseInt(data.year, 10);
+  if(!Number.isFinite(year) || year >= sgCurrentYear()) return { ok: false, why: 'Backup year must be a previous year. Current year is never archived.' };
+  if(!data.tables || typeof data.tables !== 'object') return { ok: false, why: 'Backup file has no data tables.' };
+  for(const t of SG_TABLES){
+    const rows = data.tables[t.name];
+    if(!Array.isArray(rows)) return { ok: false, why: 'Backup is missing table: ' + t.name };
+    if((data.counts || {})[t.name] !== rows.length) return { ok: false, why: 'Row count mismatch in table: ' + t.name };
+  }
+  if(sgHash(JSON.stringify(data.tables)) !== data.checksum) return { ok: false, why: 'Checksum mismatch — the backup file is damaged or changed. Download it again.' };
+  return { ok: true, year, checksum: data.checksum, counts: data.counts };
+}
+async function sgCheckSize(){
+  if(!isAdmin() || !sb) return;
+  const sizeEl = document.getElementById('sgSizeText');
+  try {
+    const { data, error } = await sb.rpc('cafe_storage_size');
+    if(error) throw error;
+    const dbMb = (Number(data && data.db_bytes) || 0) / 1048576;
+    const voiceMb = (Number(data && data.voice_bytes) || 0) / 1048576;
+    sgSizeChecked = true;
+    document.getElementById('sgSetup').classList.add('hidden');
+    if(sizeEl) sizeEl.textContent = dbMb.toFixed(1) + ' MB / ' + SG_LIMIT_MB + ' MB';
+    const meter = document.getElementById('sgMeter');
+    if(meter){
+      meter.style.width = Math.min(100, dbMb / SG_LIMIT_MB * 100) + '%';
+      meter.style.background = dbMb >= SG_ACTION_MB ? '#dc2626' : dbMb >= SG_WARN_MB ? '#d97706' : '#16a34a';
+    }
+    const vt = document.getElementById('sgVoiceText');
+    if(vt) vt.textContent = 'Voice notice audio (separate storage): ' + voiceMb.toFixed(1) + ' MB';
+    const warn = document.getElementById('sgWarn');
+    const dash = document.getElementById('sgDashBanner');
+    if(dbMb >= SG_WARN_MB){
+      const action = dbMb >= SG_ACTION_MB;
+      const title = action ? '⚠ Storage Action Needed' : '⚠ Storage Warning';
+      const text = 'Database size is ' + dbMb.toFixed(1) + ' MB. '
+        + (action
+          ? 'It crossed the 400 MB action limit. Download a previous-year backup below, save it in Google Drive, verify it, then archive that year. Current year (' + sgCurrentYear() + ') stays.'
+          : 'Warning level is 350 MB, action level is 400 MB. No action needed yet — previous years can be backed up to Google Drive when it crosses 400 MB.');
+      if(warn){ warn.classList.remove('hidden'); document.getElementById('sgWarnTitle').textContent = title; document.getElementById('sgWarnText').textContent = text; }
+      if(dash){ dash.classList.remove('hidden'); document.getElementById('sgDashTitle').textContent = title; document.getElementById('sgDashText').textContent = text; }
+    } else {
+      if(warn) warn.classList.add('hidden');
+      if(dash) dash.classList.add('hidden');
+    }
+  } catch(e){
+    document.getElementById('sgSetup').classList.remove('hidden');
+    if(sizeEl) sizeEl.textContent = 'Size check not set up yet';
+  }
+}
+async function sgDownloadBackup(){
+  if(!isAdmin() || !sb) return;
+  const year = sgSelectedYear();
+  if(!(year < sgCurrentYear())){ sgStatus('Current year (' + sgCurrentYear() + ') always stays in Supabase. Choose a previous year.'); return; }
+  sgStatus('Preparing ' + year + ' backup… please wait.');
+  try {
+    const tables = {}, counts = {};
+    for(const t of SG_TABLES){
+      const [from, to] = sgBounds(year, t.ts);
+      tables[t.name] = await fetchAll(() => sb.from(t.name).select('*').gte(t.date, from).lt(t.date, to).order('id', { ascending: true }));
+      counts[t.name] = tables[t.name].length;
+    }
+    const master = {};
+    for(const m of SG_MASTER){
+      try { master[m] = await fetchAll(() => sb.from(m).select('*')); } catch(e){ master[m] = null; }
+    }
+    const salesTotal = (tables.sales || []).filter(r => !r.voided)
+      .reduce((a, r) => a + (Number(r.quantity) || 0) * (Number(r.unit_price) || 0), 0);
+    const data = {
+      app: 'Sheba Brand Shop Cafe', kind: 'storage-guard-year-backup', version: 1,
+      year, exported_at: new Date().toISOString(), counts,
+      sales_total: Math.round(salesTotal * 100) / 100,
+      checksum: sgHash(JSON.stringify(tables)), tables, master
+    };
+    const json = JSON.stringify(data, null, 2);
+    const check = sgVerifyBackupData(JSON.parse(json));
+    if(!check.ok){ sgStatus('Backup verification failed: ' + check.why); return; }
+    const summary = 'Sheba Brand Shop Cafe — Storage Guard year backup\n'
+      + 'Year: ' + year + '\nExported: ' + data.exported_at + '\n'
+      + 'Sales total (not voided): ' + data.sales_total + '\nChecksum: ' + data.checksum + '\n\n'
+      + SG_TABLES.map(t => t.name + ': ' + counts[t.name] + ' rows').join('\n')
+      + '\n\nSave this ZIP in Google Drive. Archive in the app unlocks only after this backup is verified.\n'
+      + 'Restore: Storage Guard -> Restore, choose the JSON file inside this ZIP.\n';
+    const blob = tallyZipBlob([
+      { name: 'sheba-cafe-backup-' + year + '.json', content: json },
+      { name: 'summary-' + year + '.txt', content: summary }
+    ]);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sheba-cafe-storage-backup-' + year + '.zip';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    sgVerified = { year, checksum: data.checksum, counts };
+    document.getElementById('sgCounts').innerHTML = '<strong>' + year + ' backup verified ✓</strong> — save the ZIP in Google Drive now.' + sgCountsHtml(counts);
+    sgStatus('Backup downloaded and verified for ' + year + '.\nSave the ZIP in Google Drive. Then type ARCHIVE ' + year + ' to unlock archiving. Nothing is removed until you press Archive.');
+    sgRefreshArchiveBtn();
+  } catch(e){
+    sgStatus('Backup failed: ' + (e && e.message ? e.message : e) + '\nNothing was removed.');
+  }
+}
+function sgReadBackupFile(input){
+  return new Promise((resolve, reject) => {
+    const f = input && input.files && input.files[0];
+    if(!f) return reject(new Error('Choose the backup JSON file first.'));
+    const r = new FileReader();
+    r.onload = () => { try { resolve(JSON.parse(String(r.result || ''))); } catch(e){ reject(new Error('This file is not valid JSON. Choose the JSON inside the backup ZIP.')); } };
+    r.onerror = () => reject(new Error('Could not read the file.'));
+    r.readAsText(f);
+  });
+}
+async function sgArchiveYear(){
+  if(!isAdmin() || !sb) return;
+  const year = sgSelectedYear();
+  if(!sgArchiveAllowed(year)){ sgStatus('Archive is locked. Download and verify the ' + year + ' backup first. Current year can never be archived.'); return; }
+  if(document.getElementById('sgConfirm').value.trim() !== 'ARCHIVE ' + year){ sgStatus('Type ARCHIVE ' + year + ' to confirm.'); return; }
+  const total = SG_TABLES.reduce((a, t) => a + ((sgVerified.counts || {})[t.name] || 0), 0);
+  if(!confirm('Archive ' + year + '?\n\n' + total + ' rows from ' + year + ' will be removed from Supabase.\nCurrent year (' + sgCurrentYear() + '), live stock and settings stay.\nYour verified backup file can restore this year anytime.\n\nPress OK only if the backup ZIP is saved in Google Drive.')) return;
+  sgStatus('Archiving ' + year + '… please wait, do not close the app.');
+  const done = [];
+  try {
+    for(const t of SG_TABLES){
+      const [from, to] = sgBounds(year, t.ts);
+      const { error, count } = await sb.from(t.name).delete({ count: 'exact' }).gte(t.date, from).lt(t.date, to);
+      if(error) throw new Error(t.name + ': ' + error.message);
+      done.push(t.name + ': ' + (count == null ? '?' : count) + ' removed');
+    }
+    sgVerified = null;
+    document.getElementById('sgConfirm').value = '';
+    sgRefreshArchiveBtn();
+    sgStatus(year + ' archived ✓\n' + done.join('\n') + '\nCurrent year data is untouched. Restore anytime from your backup file.');
+    sgCheckSize();
+  } catch(e){
+    sgStatus('Archive stopped: ' + (e && e.message ? e.message : e)
+      + '\nRemoved so far:\n' + (done.join('\n') || 'nothing')
+      + '\nYour verified backup file can restore everything. Nothing from the current year was touched.');
+  }
+}
+async function sgRestore(){
+  if(!isAdmin() || !sb) return;
+  try {
+    const data = await sgReadBackupFile(document.getElementById('sgRestoreFile'));
+    const check = sgVerifyBackupData(data);
+    if(!check.ok){ sgStatus('Restore blocked: ' + check.why); return; }
+    const total = SG_TABLES.reduce((a, t) => a + (check.counts[t.name] || 0), 0);
+    if(!confirm('Restore ' + check.year + ' from backup?\n\n' + total + ' rows will be added back. Rows already in the app are skipped.')) return;
+    sgStatus('Restoring ' + check.year + '… please wait.');
+    const done = [];
+    for(const t of [...SG_TABLES].reverse()){
+      const rows = data.tables[t.name] || [];
+      for(let i = 0; i < rows.length; i += 500){
+        const { error } = await sb.from(t.name).upsert(rows.slice(i, i + 500), { onConflict: 'id', ignoreDuplicates: true });
+        if(error) throw new Error(t.name + ': ' + error.message);
+      }
+      done.push(t.name + ': ' + rows.length + ' rows');
+    }
+    sgStatus(check.year + ' restored ✓\n' + done.join('\n'));
+    sgCheckSize();
+  } catch(e){
+    sgStatus('Restore stopped: ' + (e && e.message ? e.message : e));
+  }
+}
+(function sgInit(){
+  const sel = document.getElementById('sgYear');
+  if(!sel) return;
+  const cur = sgCurrentYear();
+  document.querySelectorAll('.sgCurYear').forEach(el => el.textContent = cur);
+  for(let y = cur - 1; y >= cur - 6; y--){
+    const o = document.createElement('option');
+    o.value = y; o.textContent = y;
+    sel.appendChild(o);
+  }
+  sel.addEventListener('change', () => { sgRefreshArchiveBtn(); });
+  document.getElementById('sgConfirm').addEventListener('input', sgRefreshArchiveBtn);
+  document.getElementById('sgCheckBtn').addEventListener('click', sgCheckSize);
+  document.getElementById('sgBackupBtn').addEventListener('click', sgDownloadBackup);
+  document.getElementById('sgArchiveBtn').addEventListener('click', sgArchiveYear);
+  document.getElementById('sgRestoreBtn').addEventListener('click', sgRestore);
+  document.getElementById('sgDashBtn').addEventListener('click', () => {
+    const btn = document.querySelector('[data-tab="storageguard"]');
+    if(btn) btn.click();
+  });
+  document.getElementById('sgVerifyFile').addEventListener('change', async ev => {
+    try {
+      const data = await sgReadBackupFile(ev.target);
+      const check = sgVerifyBackupData(data);
+      if(!check.ok){ sgStatus('Backup verification failed: ' + check.why); return; }
+      sgVerified = { year: check.year, checksum: check.checksum, counts: check.counts };
+      sel.value = String(check.year);
+      document.getElementById('sgCounts').innerHTML = '<strong>' + check.year + ' backup verified ✓</strong>' + sgCountsHtml(check.counts);
+      sgStatus('Backup file verified for ' + check.year + '. Type ARCHIVE ' + check.year + ' to unlock archiving.');
+      sgRefreshArchiveBtn();
+    } catch(e){ sgStatus('Backup verification failed: ' + (e && e.message ? e.message : e)); }
+  });
+  // Admin size check once after login (warning banner at 350MB+).
+  setInterval(() => { if(isAdmin() && sb && !sgSizeChecked) sgCheckSize(); }, 15000);
+  setTimeout(() => { if(isAdmin() && sb && !sgSizeChecked) sgCheckSize(); }, 6000);
+})();
+window.__sg = { SG_TABLES, SG_WARN_MB, SG_ACTION_MB, sgBounds, sgHash, sgVerifyBackupData, sgArchiveAllowed, sgCurrentYear };
 
 // ========== EXPORT / PRINT ==========
 async function autoDailyBackup(){
