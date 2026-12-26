@@ -614,6 +614,29 @@ body.dark .low,body.dark .due,body.dark .bs-stock.low{color:#fca5a5}
 body.dark footer{color:#e2e8f0}
 body.dark #rainBg{opacity:.75}
 }
+
+/* Winter theme (Afia demo v1 approved, 2026-12-26): snowfall background,
+   snow caps on header/sidebar/cards/panels/login, Winter toggle,
+   snow burst on tab click. No human figure. Print stays clean. */
+#snowBurst{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none}
+body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .login-card-new::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:12px;pointer-events:none;z-index:3;border-radius:inherit;
+  background:
+   radial-gradient(circle at 8% 0,#ffffff 0 14px,rgba(255,255,255,0) 15px),
+   radial-gradient(circle at 24% 0,#ffffff 0 10px,rgba(255,255,255,0) 11px),
+   radial-gradient(circle at 42% 0,#f4faff 0 16px,rgba(244,250,255,0) 17px),
+   radial-gradient(circle at 61% 0,#ffffff 0 11px,rgba(255,255,255,0) 12px),
+   radial-gradient(circle at 79% 0,#f4faff 0 15px,rgba(244,250,255,0) 16px),
+   radial-gradient(circle at 94% 0,#ffffff 0 10px,rgba(255,255,255,0) 11px),
+   linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,0));
+}
+body.winter .login-card-new{position:relative}
+body.winter .panel{position:relative}
+body.winter .panel::before{content:"";position:absolute;top:0;left:0;right:0;height:9px;pointer-events:none;z-index:3;border-radius:inherit;
+  background:radial-gradient(circle at 12% 0,#fff 0 11px,rgba(255,255,255,0) 12px),radial-gradient(circle at 48% 0,#f4faff 0 13px,rgba(244,250,255,0) 14px),radial-gradient(circle at 85% 0,#fff 0 10px,rgba(255,255,255,0) 11px),linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));}
+body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba(79,70,229,.35)}
+#winterBtn[aria-pressed="true"]{background:#e0f2fe;border-color:#7dd3fc;color:#075985;font-weight:800}
+@media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -658,6 +681,7 @@ body.dark #rainBg{opacity:.75}
 </svg>
 <div id="bgNames" aria-hidden="true"></div>
 <canvas id="rainBg" aria-hidden="true"></canvas>
+<canvas id="snowBurst" aria-hidden="true"></canvas>
 <div id="toastBox"></div>
 <script>
 (function(){
@@ -688,6 +712,15 @@ body.dark #rainBg{opacity:.75}
   var cv=document.getElementById('rainBg'); if(!cv) return;
   var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
   var kind='rain', temp=null;
+  var winter=true; try{winter=localStorage.getItem('shebaWinter')!=='0';}catch(e){}
+  var reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function effKind(){return winter?'snow':kind;}
+  function syncWinter(){
+    document.body.classList.toggle('winter',winter);
+    var b=document.getElementById('winterBtn');
+    if(b){b.setAttribute('aria-pressed',winter?'true':'false'); b.textContent=winter?'❄️ Winter':'❄️ Winter Off';}
+  }
+  window.__winterState=function(){return {winter:winter,kind:kind,effective:effKind()};};
   function themeFor(code,t){
     code=Number(code);
     if([71,73,75,77,85,86].indexOf(code)>=0) return {kind:'snow',label:'Snow',icon:'❄️'};
@@ -706,6 +739,10 @@ body.dark #rainBg{opacity:.75}
   function sky(){
     var h=dhakaHour(), night=(h<5||h>=19);
     var g;
+    if(winter){g=night?'linear-gradient(180deg,#071224 0%,#16305c 55%,#2b4a7a 100%)'
+      :h>=16&&h<19?'linear-gradient(180deg,#7d94b8 0%,#b9cbe4 55%,#f2e4d8 100%)'
+      :'linear-gradient(180deg,#a9cdec 0%,#d9ecfc 55%,#ffffff 100%)';
+      document.body.style.background=g; return;}
     if(kind==='rain'||kind==='thunder')
       g=night?'linear-gradient(180deg,#060a14 0%,#14213a 100%)':'linear-gradient(180deg,#3d5878 0%,#6d8cae 55%,#a9bfd4 100%)';
     else if(kind==='snow')
@@ -741,7 +778,16 @@ body.dark #rainBg{opacity:.75}
         applyWeather(code,t);
       }).catch(function(){});
   }
-  sky(); fetchWeather();
+  syncWinter(); sky(); fetchWeather();
+  document.addEventListener('DOMContentLoaded',function(){
+    syncWinter();
+    var b=document.getElementById('winterBtn');
+    if(b) b.addEventListener('click',function(){
+      winter=!winter;
+      try{localStorage.setItem('shebaWinter',winter?'1':'0');}catch(e){}
+      syncWinter(); sky(); if(window.__winterBuild) window.__winterBuild();
+    });
+  });
   setInterval(function(){sky(); fetchWeather();},30*60*1000);
   if(!ctx) return;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -749,9 +795,10 @@ body.dark #rainBg{opacity:.75}
   function build(){
     W=cv.width=window.innerWidth; H=cv.height=window.innerHeight;
     var n, i;
-    if(kind==='rain'||kind==='thunder'){n=Math.min(110,Math.max(55,Math.round(W/10)));}
-    else if(kind==='snow'){n=Math.min(90,Math.max(45,Math.round(W/12)));}
-    else if(kind==='cloudy'||kind==='fog'){n=14;}
+    var ek=effKind();
+    if(ek==='rain'||ek==='thunder'){n=Math.min(110,Math.max(55,Math.round(W/10)));}
+    else if(ek==='snow'){n=Math.min(90,Math.max(45,Math.round(W/12)));}
+    else if(ek==='cloudy'||ek==='fog'){n=14;}
     else n=0;
     parts=[];
     for(i=0;i<n;i++) parts.push({
@@ -760,38 +807,38 @@ body.dark #rainBg{opacity:.75}
       r:1.2+Math.random()*2.4, ph:Math.random()*6.28, w:120+Math.random()*220
     });
   }
-  build(); window.addEventListener('resize',build);
+  build(); window.__winterBuild=build; window.addEventListener('resize',build);
   var running=true, tick=0;
   document.addEventListener('visibilitychange',function(){running=!document.hidden; if(running) requestAnimationFrame(frame);});
   function frame(){
     if(!running) return;
     tick++;
     ctx.clearRect(0,0,W,H);
-    var i,p;
-    if(kind==='rain'||kind==='thunder'){
+    var i,p,ek=effKind();
+    if(ek==='rain'||ek==='thunder'){
       ctx.strokeStyle='rgba(190,220,255,.45)';
       ctx.lineWidth=.7;
       ctx.beginPath();
       for(i=0;i<parts.length;i++){p=parts[i];
         ctx.moveTo(p.x,p.y);
         ctx.lineTo(p.x-1,p.y+p.l);
-        p.y+=p.s*(kind==='thunder'?1.7:1); p.x-=.06;
+        p.y+=p.s*(ek==='thunder'?1.7:1); p.x-=.06;
         if(p.y>H+14){p.y=-14;p.x=Math.random()*(W+20);}
       }
       ctx.stroke();
-      if(kind==='thunder'&&Math.random()<.004){ctx.fillStyle='rgba(255,255,230,.14)';ctx.fillRect(0,0,W,H);}
-    }else if(kind==='snow'){
+      if(ek==='thunder'&&Math.random()<.004){ctx.fillStyle='rgba(255,255,230,.14)';ctx.fillRect(0,0,W,H);}
+    }else if(ek==='snow'){
       ctx.fillStyle='rgba(255,255,255,.85)';
       for(i=0;i<parts.length;i++){p=parts[i];
         ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.29); ctx.fill();
         p.y+=.35+p.s*.45; p.x+=Math.sin(tick/50+p.ph)*.35;
         if(p.y>H+6){p.y=-6;p.x=Math.random()*W;}
       }
-    }else if(kind==='cloudy'||kind==='fog'){
-      ctx.fillStyle=kind==='fog'?'rgba(235,242,248,.16)':'rgba(255,255,255,.20)';
+    }else if(ek==='cloudy'||ek==='fog'){
+      ctx.fillStyle=ek==='fog'?'rgba(235,242,248,.16)':'rgba(255,255,255,.20)';
       for(i=0;i<parts.length;i++){p=parts[i];
-        var yy=kind==='fog'?p.y:(p.y%(H*.55));
-        ctx.beginPath(); ctx.ellipse(p.x,yy,p.w,kind==='fog'?16:26,0,0,6.29); ctx.fill();
+        var yy=ek==='fog'?p.y:(p.y%(H*.55));
+        ctx.beginPath(); ctx.ellipse(p.x,yy,p.w,ek==='fog'?16:26,0,0,6.29); ctx.fill();
         p.x+=.12+p.s*.12;
         if(p.x-p.w>W){p.x=-p.w;p.y=Math.random()*H;}
       }
@@ -801,16 +848,64 @@ body.dark #rainBg{opacity:.75}
   requestAnimationFrame(frame);
 })();
 </script>
+<script>
+/* Winter snow burst on tab click (2026-12-26): small foreground flurry
+   from the clicked tab; capped particles, pauses when tab hidden,
+   off with reduced motion or Winter off. */
+(function(){
+  var cv=document.getElementById('snowBurst'); if(!cv) return;
+  var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
+  var parts=[], raf=0;
+  if(!ctx||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    window.__snowBurst=function(){return 0;}; return;
+  }
+  function size(){cv.width=window.innerWidth; cv.height=window.innerHeight;}
+  size(); window.addEventListener('resize',size);
+  function frame(){
+    raf=0;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts=parts.filter(function(p){return p.life>0;});
+    for(var i=0;i<parts.length;i++){var p=parts[i];
+      ctx.globalAlpha=Math.max(0,Math.min(.95,p.life/45));
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.29); ctx.fill();
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.045; p.vx*=.985; p.life--;
+    }
+    ctx.globalAlpha=1;
+    if(parts.length&&!document.hidden) raf=requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  window.__snowBurst=function(x,y){
+    var st=window.__winterState?window.__winterState():{winter:false};
+    if(!st.winter) return 0;
+    var n=Math.min(28,120-parts.length);
+    for(var i=0;i<n;i++){var a=Math.random()*6.28, sp=.6+Math.random()*2.4;
+      parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.1,r:1.4+Math.random()*2.6,life:38+Math.random()*30});}
+    if(!raf&&!document.hidden) raf=requestAnimationFrame(frame);
+    return n;
+  };
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('.tabs button,.login-toggle button'):null;
+    if(!t) return;
+    var r=t.getBoundingClientRect();
+    window.__snowBurst(e.clientX||(r.left+r.width/2), e.clientY||(r.top+r.height/2));
+  },true);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){if(raf)cancelAnimationFrame(raf); raf=0; parts=[]; ctx.clearRect(0,0,cv.width,cv.height);}
+  });
+})();
+</script>
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.28</p>
+  <p>Mobile Showroom Management · Version 4.29</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+  <button type="button" id="winterBtn" class="secondary sm" title="Winter theme on / off" aria-pressed="true">❄️ Winter</button>
   <button type="button" id="darkBtn" class="secondary sm" title="Dark / Light">🌙</button>
   <span id="weatherPill" class="pill hidden" title="Cox's Bazar weather"></span>
   <span id="userBadge" class="pill hidden"></span>
@@ -1630,7 +1725,7 @@ body.dark #rainBg{opacity:.75}
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.28 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.29 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
