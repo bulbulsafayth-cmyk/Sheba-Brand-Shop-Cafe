@@ -901,7 +901,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.29</p>
+  <p>Mobile Showroom Management · Version 4.30</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1166,8 +1166,11 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
        </div>
        <div id="installmentRow" class="hidden" style="margin-top:8px">
         <label class="lbl">Installment — which one?</label>
-        <select id="installmentSel" style="width:100%"><option>Top Pay</option><option>Plam Pay</option><option>Sohoj Kisti</option><option>Hire Purchase</option><option>E-Rin</option><option value="__other">Other</option></select>
+        <select id="installmentSel" style="width:100%"><option>Top Pay</option><option>Plam Pay</option><option>Sohoj Kisti</option><option>Hire Purchase</option><option>E-Rin</option><option>City Bank Plc</option><option>Brac Bank</option><option>Eastern Bank</option><option>Dutch Bangla Bank</option><option value="__other">Other</option></select>
         <input id="installmentOther" class="hidden" placeholder="Type installment name" style="width:100%;margin-top:8px">
+        <label class="lbl" style="margin-top:8px">EMI % on MRP (type manually, optional)</label>
+        <input id="installmentEmiPct" type="number" min="0" max="100" step="0.01" placeholder="EMI % — e.g. 5" style="width:100%">
+        <div class="small">EMI % is added on the MRP: Payable = MRP + EMI %. Leave blank for no EMI charge.</div>
        </div>
        <div id="cardRow" class="hidden" style="margin-top:8px">
         <label class="lbl">Card — received in which account?</label>
@@ -1725,7 +1728,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.29 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.30 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2290,8 +2293,11 @@ async function loadTransactionsOnline(br, seq){
   state.sales = sData.map(x => {
     const p = byId.get(x.product_id) || {};
     const qty = Number(x.quantity), price = Number(x.unit_price), cost = Number(x.unit_cost);
-    const discount = Number(x.discount || 0);
-    const total = r2(qty * price - discount - Number((promoMap.get(x.id) || {}).promo_amount || 0));
+    const emiPct = emiPctFromPayment(x.payment_method);
+    const emiAmount = emiAmountFor(qty * price, emiPct);
+    const legacyPromoType = /^promo\b/i.test(discountTypes.get(x.id) || '');
+    const discount = r2(Number(x.discount || 0) + (legacyPromoType ? 0 : emiAmount));
+    const total = r2(qty * price - discount - Number((promoMap.get(x.id) || {}).promo_amount || 0) + emiAmount);
     const paidInitial = (x.paid_amount === null || x.paid_amount === undefined) ? total : Number(x.paid_amount);
     const due = Math.max(0, r2(total - paidInitial - (paySum.get(x.id) || 0)));
     return {
@@ -2302,8 +2308,9 @@ async function loadTransactionsOnline(br, seq){
       qty, unitPrice: price, discount, total, paidInitial, due,
       discountType: discountTypes.get(x.id) || '',
       promoAmount: Number((promoMap.get(x.id) || {}).promo_amount || 0),
+      emiPct, emiAmount,
       promoCompany: (promoMap.get(x.id) || {}).promo_company || '',
-      profit: r2(total - qty * cost + (/^promo\b/i.test(discountTypes.get(x.id) || '') ? discount : 0) + Number((promoMap.get(x.id) || {}).promo_amount || 0)),
+      profit: r2(total - emiAmount - qty * cost + (/^promo\b/i.test(discountTypes.get(x.id) || '') ? discount : 0) + Number((promoMap.get(x.id) || {}).promo_amount || 0)),
       payment: (x.payment_method || '').replace(/\bbkash\b/gi, 'Bkash'), customer: x.customer_name || '', phone: x.customer_phone || '',
       date: dateOf(x.created_at), createdAt: x.created_at,
       voided: !!x.voided, voidReason: x.void_reason || '',
@@ -3478,10 +3485,11 @@ function syncSaleQty(){
 }
 
 function cartTotals(){
-  let gross = 0, disc = 0, promo = 0;
-  cart.forEach(c => { const p = productById(c.productId); if(p){ gross += p.price * c.qty; disc += c.discount; promo += c.promo || 0; } });
-  gross = r2(gross); disc = r2(disc); promo = r2(promo);
-  return { gross, disc, promo, total: r2(gross - disc - promo) };
+  let gross = 0, disc = 0, promo = 0, emi = 0;
+  const emiPct = currentEmiPct();
+  cart.forEach(c => { const p = productById(c.productId); if(p){ gross += p.price * c.qty; disc += c.discount; promo += c.promo || 0; emi += emiAmountFor(p.price * c.qty, emiPct); } });
+  gross = r2(gross); disc = r2(disc); promo = r2(promo); emi = r2(emi);
+  return { gross, disc, promo, emi, emiPct, total: r2(gross - disc - promo + emi) };
 }
 
 function renderCart(){
@@ -3570,6 +3578,7 @@ function updateSalePreview(){
   box.innerHTML = `<div class="sum"><span>Subtotal (${cart.reduce((a,c)=>a+c.qty,0)} items)</span><b>${money(t.gross)}</b></div>` +
     `<div class="sum"><span>Discount</span><b>− ${money(t.disc)}</b></div>` +
     (t.promo > 0 ? `<div class="sum"><span>Promo</span><b>− ${money(t.promo)}</b></div>` : '') +
+    (t.emi > 0 ? `<div class="sum"><span>EMI ${t.emiPct}% on MRP</span><b>+ ${money(t.emi)}</b></div>` : '') +
     (memoNo ? `<div class="sum"><span>Memo No.</span><b>${esc(memoNo)}</b></div>` : '') +
     `<div class="sum big"><span>Payable</span><span>${money(t.total)}</span></div>` +
     (due > 0 ? `<div class="sum"><span>Received</span><b>${money(Number.isFinite(paid) ? paid : 0)}</b></div><div class="sum due"><span>Remaining</span><span>${money(due)}</span></div>` : '');
@@ -3595,7 +3604,35 @@ const QR_BANKS = ['One Bank', 'UCBL Sheba BS Cafe', 'DBBL Sheba BS Cafe', 'Brac 
 const BANK_ACCOUNTS = ['Dutch Bangla Bank', 'DBBL 1994', 'DBBL 5451', 'Dhaka Bank Telecom', 'City Bank Telecom', 'One Bank Distribution', 'Brac Bank'];
 const CARD_ACCOUNTS = ['MTB Pos', 'City Bank Pos', 'Dutch Bangla Bank Pos', 'Ucbl Sheba Bs Cafe Pos', 'Brac Bank Pos', 'EBL Pos'];
 const PAY_METHODS = [['Cash','💵'],['Bkash','📱'],['Nagad','📲'],['Bank','🏦'],['Card','💳'],['Bangla QR','🔳'],['Installment','🗓️']];
-const INSTALLMENT_OPTIONS = ['Top Pay','Plam Pay','Sohoj Kisti','Hire Purchase','E-Rin'];
+const INSTALLMENT_OPTIONS = ['Top Pay','Plam Pay','Sohoj Kisti','Hire Purchase','E-Rin','City Bank Plc','Brac Bank','Eastern Bank','Dutch Bangla Bank'];
+// EMI system (Afia, 2026-12-26): bank EMI providers join Installment,
+// and the EMI % is typed manually at sale time (never fixed). The %
+// sits on the MRP — Payable = MRP - Discount - Promo + EMI amount —
+// and travels inside the saved payment text, e.g.
+// "Installment (City Bank Plc EMI 5%) ৳29294", so Payment, Remarks,
+// Daily Sales Report/Sheet and exports all show bank + % with no new
+// column. The stored line discount carries the EMI amount as a
+// negative part (discount - EMI), so the server total/paid already
+// equal the payable; every read path parses the % back out, restores
+// the real discount, and keeps the EMI charge OUT of profit (it is
+// the bank's charge, not shop profit) and out of MRP sales value.
+function emiPctFromPayment(payment){
+  const m = String(payment || '').match(/installment\s*\([^)]*?\bEMI\s*([\d]+(?:\.\d+)?)\s*%/i);
+  const pct = m ? parseFloat(m[1]) : 0;
+  return Number.isFinite(pct) && pct > 0 ? pct : 0;
+}
+function emiAmountFor(mrp, pct){ return pct > 0 ? r2(Number(mrp || 0) * pct / 100) : 0; }
+function installmentLabel(name, pct){
+  const p = Number(pct) || 0;
+  return name + (p > 0 ? ' EMI ' + (Math.round(p * 100) / 100) + '%' : '');
+}
+function currentEmiPct(){
+  const split = document.querySelector('#splitBox .sp-row[data-m="Installment"] .sp-emi');
+  const single = document.getElementById('installmentEmiPct');
+  const el = (typeof splitOn !== 'undefined' && splitOn && split) ? split : single;
+  const pct = el ? parseNum(el.value) : 0;
+  return Number.isFinite(pct) && pct > 0 ? pct : 0;
+}
 function installmentName(sel, otherInput){
   return sel.value === '__other' ? (otherInput.value.trim() || 'Other') : sel.value;
 }
@@ -3614,6 +3651,7 @@ function syncPayChips(){
 }
 QR_BANKS.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.b = n; b.textContent = '🏦 ' + n; b.onclick = () => { qrBank = n; syncPayChips(); }; $id('qrBanks').appendChild(b); });
 document.querySelectorAll('#payChips button').forEach(b => b.onclick = () => { $id('salePayment').value = b.dataset.v; syncPayChips(); });
+$id('installmentEmiPct').addEventListener('input', updateSalePreview);
 $id('installmentSel').addEventListener('change', () => {
   const other = $id('installmentSel').value === '__other';
   $id('installmentOther').classList.toggle('hidden', !other);
@@ -3631,7 +3669,7 @@ function readSplit(){
       if(m === 'Bangla QR') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Bank') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Card') m += ' (' + r.querySelector('select').value + ')';
-      if(m === 'Installment') m += ' (' + installmentName(r.querySelector('select'), r.querySelector('.sp-other')) + ')';
+      if(m === 'Installment') m += ' (' + installmentLabel(installmentName(r.querySelector('select'), r.querySelector('.sp-other')), parseNum((r.querySelector('.sp-emi') || {}).value) || 0) + ')';
       parts.push({ m, a });
     }
   });
@@ -3647,7 +3685,7 @@ window.getSalePaymentMethod = () => {
   if(v === 'Bangla QR') return 'Bangla QR (' + qrBank + ')';
   if(v === 'Bank') return 'Bank (' + $id('bankAccountSel').value + ')';
   if(v === 'Card') return 'Card (' + $id('cardAccountSel').value + ')';
-  if(v === 'Installment') return 'Installment (' + installmentName($id('installmentSel'), $id('installmentOther')) + ')';
+  if(v === 'Installment') return 'Installment (' + installmentLabel(installmentName($id('installmentSel'), $id('installmentOther')), parseNum($id('installmentEmiPct').value) || 0) + ')';
   return v;
 };
 function splitUpdateInfo(){
@@ -3674,11 +3712,13 @@ function buildSplit(){
     (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Card' ? '<select>' + CARD_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
-    (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name">' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
+    (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name"><input class="sp-emi" type="number" min="0" max="100" step="0.01" placeholder="EMI % on MRP (manual)">' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
   box.querySelectorAll('.sp-row').forEach(r => {
     r.querySelector('input').addEventListener('input', splitSync);
     const spSel = r.querySelector('select'), spOther = r.querySelector('.sp-other');
     if(spSel && spOther) spSel.addEventListener('change', () => { spOther.classList.toggle('hidden', spSel.value !== '__other'); if(spSel.value === '__other') spOther.focus(); });
+    const spEmi = r.querySelector('.sp-emi');
+    if(spEmi) spEmi.addEventListener('input', splitSync);
     r.querySelector('button').onclick = () => {
       const inp = r.querySelector('input'); inp.value = '';
       const others = r2(readSplit().reduce((a, x) => a + x.a, 0));
@@ -3700,7 +3740,7 @@ function setSplit(on){
 }
 $id('splitToggle').onclick = () => setSplit(!splitOn);
 setSplit(true);
-document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; $id('cardAccountSel').selectedIndex = 0; $id('installmentSel').selectedIndex = 0; $id('installmentOther').value = ''; $id('installmentOther').classList.add('hidden'); setSplit(true); syncPayChips(); updateSalePreview(); }, 0));
+document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; $id('cardAccountSel').selectedIndex = 0; $id('installmentSel').selectedIndex = 0; $id('installmentOther').value = ''; $id('installmentEmiPct').value = ''; $id('installmentOther').classList.add('hidden'); setSplit(true); syncPayChips(); updateSalePreview(); }, 0));
 document.getElementById('payFull').onclick = () => { if(!cart.length) return; document.getElementById('salePaid').value = cartTotals().total; updateSalePreview(); };
 document.getElementById('saleDiscountType').addEventListener('change', () => {
   const type = document.getElementById('saleDiscountType').value;
@@ -3870,6 +3910,8 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   }
 
   const t = cartTotals();
+  if(t.emiPct > 100){ alert('EMI % must be between 0 and 100.'); return; }
+  if(t.emi > 0 && !/installment/i.test(getSalePaymentMethod())){ alert('EMI % is entered — enter the Installment amount in Step 3 as well.'); return; }
   const paidRaw = String(f.get('paid') || '').trim();
   const paid = paidRaw === '' ? t.total : parseNum(paidRaw);
   if(!Number.isFinite(paid) || paid < 0 || paid > t.total){ alert('Paid amount must be between 0 and ' + money(t.total) + '.'); return; }
@@ -3902,6 +3944,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
       <p><strong>Customer:</strong> ${nm(customer || 'Walk-in')}${String(f.get('phone') || '').trim() ? ' &nbsp; <strong>Phone:</strong> ' + esc(String(f.get('phone')).trim()) : ''}</p>
       ${itemRows}
       <p><strong>Payment:</strong> ${nm(getSalePaymentMethod())}</p>
+      ${t.emi > 0 ? `<p><strong>MRP:</strong> ${money(t.gross)} &nbsp; <strong>EMI ${t.emiPct}%:</strong> + ${money(t.emi)}</p>` : ''}
       <p><strong>Total:</strong> ${money(t.total)} &nbsp; <strong>Received:</strong> ${money(paid)} &nbsp; <strong>Due:</strong> ${money(r2(t.total - paid))}</p>`;
     document.getElementById('saleSavePreviewModal').classList.remove('hidden');
     return;
@@ -3913,7 +3956,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   try {
     const invId = await rpcData('record_cart_sale', {
       p_branch_id: br.id,
-      p_items: cart.map(c => ({ product_id: c.productId, quantity: c.qty, discount: r2(c.discount + (c.promo || 0)) })),
+      p_items: cart.map(c => { const p = productById(c.productId); return { product_id: c.productId, quantity: c.qty, discount: r2(c.discount + (c.promo || 0) - emiAmountFor(p ? p.price * c.qty : 0, t.emiPct)) }; }),
       p_paid_amount: paid,
       p_payment_method: getSalePaymentMethod(),
       p_customer_name: customer || null,
@@ -3934,7 +3977,8 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
     if(promoLines.length && invId){
       try {
         for(const c of promoLines){
-          const { error: promoErr } = await sb.from('sales').update({ discount: c.discount, promo_amount: c.promo, promo_company: c.promoCompany || null }).eq('invoice_id', invId).eq('product_id', c.productId);
+          const pp = productById(c.productId);
+          const { error: promoErr } = await sb.from('sales').update({ discount: r2(c.discount - emiAmountFor(pp ? pp.price * c.qty : 0, t.emiPct)), promo_amount: c.promo, promo_company: c.promoCompany || null }).eq('invoice_id', invId).eq('product_id', c.productId);
           if(promoErr) throw promoErr;
         }
       } catch(promoErr2){
@@ -4161,19 +4205,25 @@ window.syncEditSaleTotal = () => {
   const price = parseNum(document.getElementById('esPrice').value);
   const discount = parseNum(document.getElementById('esDiscount').value);
   const promo = parseNum(document.getElementById('esPromoAmount').value);
-  document.getElementById('esTotal').value = money(r2(s.qty * (Number.isFinite(price) ? price : 0) - (Number.isFinite(discount) ? discount : 0) - (Number.isFinite(promo) ? promo : 0)));
+  document.getElementById('esTotal').value = money(esPayable());
   if(typeof esPayInfoUpdate === 'function') esPayInfoUpdate();
 };
 // Edit Sale payment: separate amount field per method (Afia, 2026-12-23),
 // same methods/dropdowns and stored format as New sale split payment,
 // e.g. "Bkash (to One Bank) ৳17999" — Card Sale reads it the same way.
+function esEmiPct(){
+  const el = document.querySelector('#esPayBox .sp-row[data-m="Installment"] .sp-emi');
+  const pct = el ? parseNum(el.value) : 0;
+  return Number.isFinite(pct) && pct > 0 ? pct : 0;
+}
 function esPayable(){
   const s = state.sales.find(x => x.id === editSaleId);
   if(!s) return 0;
   const price = parseNum(document.getElementById('esPrice').value);
   const discount = parseNum(document.getElementById('esDiscount').value);
   const promo = parseNum(document.getElementById('esPromoAmount').value);
-  return r2(s.qty * (Number.isFinite(price) ? price : 0) - (Number.isFinite(discount) ? discount : 0) - (Number.isFinite(promo) ? promo : 0));
+  const mrp = s.qty * (Number.isFinite(price) ? price : 0);
+  return r2(mrp - (Number.isFinite(discount) ? discount : 0) - (Number.isFinite(promo) ? promo : 0) + emiAmountFor(mrp, esEmiPct()));
 }
 function esReadPay(){
   const parts = [];
@@ -4182,7 +4232,7 @@ function esReadPay(){
     if(a > 0){
       let m = r.dataset.m;
       const sel = r.querySelector('select');
-      if(sel && m === 'Installment') m += ' (' + installmentName(sel, r.querySelector('.sp-other')) + ')';
+      if(sel && m === 'Installment') m += ' (' + installmentLabel(installmentName(sel, r.querySelector('.sp-other')), parseNum((r.querySelector('.sp-emi') || {}).value) || 0) + ')';
       else if(sel) m += ' (' + sel.value + ')';
       parts.push({ m, a });
     }
@@ -4235,12 +4285,18 @@ function esBuildPay(payment, total){
     (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Card' ? '<select>' + CARD_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
-    (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name">' : '') + '</div>').join('');
+    (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name"><input class="sp-emi" type="number" min="0" max="100" step="0.01" placeholder="EMI % on MRP (manual)">' : '') + '</div>').join('');
   box.querySelectorAll('.sp-row').forEach(r => {
     const hit = existing.find(x => x.method.toLowerCase() === r.dataset.m.toLowerCase());
     const inp = r.querySelector('input'), sel = r.querySelector('select'), other = r.querySelector('.sp-other');
     if(hit){
       inp.value = hit.amount;
+      if(r.dataset.m === 'Installment' && hit.acct){
+        const emiEl = r.querySelector('.sp-emi');
+        const pct = emiPctFromPayment('Installment (' + hit.acct + ')');
+        if(emiEl && pct > 0) emiEl.value = pct;
+        hit.acct = hit.acct.replace(/\s*\bEMI\s*[\d]+(?:\.\d+)?\s*%\s*$/i, '').trim();
+      }
       if(sel && hit.acct){
         if([...sel.options].some(o => o.value === hit.acct)) sel.value = hit.acct;
         else if(r.dataset.m === 'Installment'){ sel.value = '__other'; other.value = hit.acct; other.classList.remove('hidden'); }
@@ -4248,6 +4304,8 @@ function esBuildPay(payment, total){
       }
     }
     inp.addEventListener('input', esPayInfoUpdate);
+    const esEmi = r.querySelector('.sp-emi');
+    if(esEmi) esEmi.addEventListener('input', syncEditSaleTotal);
     if(sel && other) sel.addEventListener('change', () => { other.classList.toggle('hidden', sel.value !== '__other'); if(sel.value === '__other') other.focus(); });
     r.querySelector('button').onclick = () => {
       inp.value = '';
@@ -4295,8 +4353,12 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   if(promo > 0 && !promoCompany){ alert('Type the promo company / brand name.'); return; }
   if(discount > 0 && !get('esReferenceName')){ alert('Type the reference name — whose reference is this discount?'); return; }
   if(r2(discount + promo) > r2(s.qty * price)){ alert('Discount + Promo cannot be more than ' + money(r2(s.qty * price)) + '.'); return; }
-  const total = r2(s.qty * price - discount - promo);
+  const emiPct = esEmiPct();
+  if(emiPct > 100){ alert('EMI % must be between 0 and 100.'); return; }
+  const emiAmount = emiAmountFor(s.qty * price, emiPct);
+  const total = r2(s.qty * price - discount - promo + emiAmount);
   const payParts = esReadPay();
+  if(emiAmount > 0 && !payParts.some(x => /^installment/i.test(x.m))){ alert('EMI % is entered — enter the Installment amount in Step 3 as well.'); return; }
   const paySum = r2(payParts.reduce((a, x) => a + x.a, 0));
   if(Math.abs(paySum - total) > 0.005){
     alert(paySum < total
@@ -4306,7 +4368,7 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   }
   if(payParts.some(x => /^installment \(\s*\)$/i.test(x.m))){ alert('Type the installment name.'); return; }
   const paymentMethod = payParts.length ? payParts.map(x => x.m + ' ৳' + x.a).join(' + ') : 'Cash';
-  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount, promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: paymentMethod, paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
+  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount: r2(discount - emiAmount), promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: paymentMethod, paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
   try {
     const { error } = await sb.from('sales').update(upd).eq('id', editSaleId);
     if(error) throw error;
@@ -4338,6 +4400,7 @@ function buildInvoiceHtml(id){
     .sort((a, b) => a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : (a.id < b.id ? -1 : 1));
   const live = lines.filter(x => !x.voided);
   const discount = r2(live.reduce((a, x) => a + x.discount, 0));
+  const emiTotal = r2(live.reduce((a, x) => a + Number(x.emiAmount || 0), 0));
   const total = r2(live.reduce((a, x) => a + x.total, 0));
   const due = r2(live.reduce((a, x) => a + x.due, 0));
   const paid = r2(total - due);
@@ -4359,6 +4422,7 @@ function buildInvoiceHtml(id){
     </table>
     <table>
       ${discount > 0 ? `<tr><td>Discount</td><td class="r">− ${money(discount)}</td></tr>` : ''}
+      ${emiTotal > 0 ? `<tr><td>EMI ${esc(String(s0.emiPct || ''))}% on MRP</td><td class="r">+ ${money(emiTotal)}</td></tr>` : ''}
       <tr><td><strong>Grand total</strong></td><td class="r"><strong>${money(total)}</strong></td></tr>
       <tr><td>Payment</td><td class="r">${esc(s0.payment)}</td></tr>
       ${due > 0 ? `<tr><td>Paid</td><td class="r">${money(paid)}</td></tr><tr><td><strong>Due</strong></td><td class="r"><strong>${money(due)}</strong></td></tr>` : ''}
@@ -6200,10 +6264,10 @@ async function loadSalesReport(date, force){
     const end = new Date(new Date(toDate + 'T00:00:00+06:00').getTime() + 24 * 60 * 60 * 1000);
     const [rows, expenseRows] = await Promise.all([
       fetchAll(() => sb.from('sales')
-        .select('branch_id,product_name,quantity,unit_price,unit_cost,discount,discount_type,promo_amount,promo_company,invoice_id,created_at')
+        .select('branch_id,product_name,quantity,unit_price,unit_cost,discount,discount_type,promo_amount,promo_company,payment_method,invoice_id,created_at')
         .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false))
         .catch(() => fetchAll(() => sb.from('sales')
-          .select('branch_id,product_name,quantity,unit_price,unit_cost,discount,discount_type,invoice_id,created_at')
+          .select('branch_id,product_name,quantity,unit_price,unit_cost,discount,discount_type,payment_method,invoice_id,created_at')
           .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false))),
       // The expenses table may not exist yet (v1.31 SQL not run) — that
       // must not block the sales part, so its failure is swallowed.
@@ -6213,8 +6277,9 @@ async function loadSalesReport(date, force){
     for(const r of rows || []){
       const g = byBranch.get(r.branch_id) || { invoices: new Set(), nullInv: 0, pcs: 0, amount: 0, discount: 0, promo: 0, profit: 0, details: [] }; g.details.push(r);
       if(r.invoice_id) g.invoices.add(r.invoice_id); else g.nullInv++;
-      const d = Number(r.discount || 0);
-      const promo = (/^promo\b/i.test(r.discount_type || '') ? d : 0) + Number(r.promo_amount || 0);
+      const emiAmt = emiAmountFor(Number(r.quantity || 0) * Number(r.unit_price || 0), emiPctFromPayment(r.payment_method));
+      const d = r2(Number(r.discount || 0) + (/^promo\b/i.test(r.discount_type || '') ? 0 : emiAmt));
+      const promo = (/^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0) + Number(r.promo_amount || 0);
       g.pcs += Number(r.quantity || 0);
       g.discount = r2(g.discount + (/^promo\b/i.test(r.discount_type || '') ? 0 : d));
       g.promo = r2(g.promo + promo);
@@ -6760,7 +6825,7 @@ function openSalePreview(key){
     return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px">
       <strong>${nm(l.name + (l.variant ? ' ' + l.variant : '') + color)}</strong>
       ${l.imei ? `<div class="small">IMEI: ${esc(l.imei)}</div>` : ''}
-      <div class="small">${money(l.unitPrice)} × ${l.qty}${l.discount ? ' − discount ' + money(l.discount) : ''} = <strong>${money(l.total)}</strong></div>
+      <div class="small">${money(l.unitPrice)} × ${l.qty}${l.discount ? ' − discount ' + money(l.discount) : ''}${l.emiAmount > 0 ? ' + EMI ' + l.emiPct + '% ' + money(l.emiAmount) : ''} = <strong>${money(l.total)}</strong></div>
     </div>`;
   }).join('');
   document.getElementById('salePreviewTitle').textContent = '👁 Sale preview — ' + inv;
@@ -7220,8 +7285,8 @@ async function loadAllShowroom(date, force){
     const endD = new Date(date + 'T00:00:00+06:00'); endD.setDate(endD.getDate() + 1);
     const end = endD.toISOString();
     let rows = [];
-    try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_id,product_imei,product_name,quantity,unit_price,discount,discount_type,promo_amount,promo_company,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); }
-    catch(e){ try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_id,product_imei,product_name,quantity,unit_price,discount,discount_type,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } catch(e2){ rows = await fetchAll(() => sb.from('sales').select('branch_id,product_id,product_imei,product_name,quantity,unit_price,discount,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } }
+    try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_id,product_imei,product_name,quantity,unit_price,discount,discount_type,promo_amount,promo_company,payment_method,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); }
+    catch(e){ try { rows = await fetchAll(() => sb.from('sales').select('branch_id,product_id,product_imei,product_name,quantity,unit_price,discount,discount_type,payment_method,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } catch(e2){ rows = await fetchAll(() => sb.from('sales').select('branch_id,product_id,product_imei,product_name,quantity,unit_price,discount,payment_method,created_at,voided').gte('created_at', start).lt('created_at', end).eq('voided', false)); } }
     rows = rows || [];
     // Model name must carry its variant (Afia, 2026-12-23): the sale
     // row keeps only the model name, so join the product's variant
@@ -7277,11 +7342,13 @@ function allShowroomHtml(){
       const qty = r ? Number(r.quantity || 0) : 0;
       const oldPromo = r && /^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0;
       const promo = r ? oldPromo + Number(r.promo_amount || 0) : 0;
-      const discount = r ? Number(r.discount || 0) - oldPromo : 0;
+      const emiAmt = r ? emiAmountFor(qty * Number(r.unit_price || 0), emiPctFromPayment(r.payment_method)) : 0;
+      const discount = r ? r2(Number(r.discount || 0) - oldPromo + (oldPromo > 0 ? 0 : emiAmt)) : 0;
+      const instRemake = r ? installmentRemarks(r.payment_method) : '';
       const amt = r ? r2(qty * Number(r.unit_price || 0)) : 0; // Sales Amount = MRP (Afia, 2026-12-21)
       totQty += qty; totAmt += amt; totPromo += promo; totDiscount += discount;
       body += '<tr>' + (i === 0 ? '<td rowspan="' + lines.length + '" style="background:' + bg + ';color:' + fg + ';font-weight:800;text-align:center;vertical-align:middle;border:1px solid #94a3b8">' + label + '</td>' : '') +
-        '<td>' + (r ? esc(allShowroomModel(r)) : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td>' + (discount || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (Number(r.promo_amount || 0) > 0 ? 'Promo' + (r.promo_company ? ' (' + esc(r.promo_company) + ')' : '') + (/^reference/i.test(r.discount_type || '') ? ' / ' + esc(r.discount_type) : '') : (/^promo\b/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (Number(r.discount || 0) > 0 ? 'Discount' : 'MRP')))) : '') + '</td></tr>';
+        '<td>' + (r ? esc(allShowroomModel(r)) : 'No sale') + '</td><td>' + (r ? qty : '') + '</td><td>' + (r ? amt : '') + '</td><td>' + (promo || '') + '</td><td>' + (discount || '') + '</td><td style="font-weight:700;text-align:center">' + (r ? (Number(r.promo_amount || 0) > 0 ? 'Promo' + (r.promo_company ? ' (' + esc(r.promo_company) + ')' : '') + (/^reference/i.test(r.discount_type || '') ? ' / ' + esc(r.discount_type) : '') : (/^promo\b/i.test(r.discount_type || '') ? 'Promo' : (/^reference/i.test(r.discount_type || '') ? esc(r.discount_type) : (discount > 0 ? 'Discount' : 'MRP')))) + (instRemake ? ' / ' + esc(instRemake) : '') : '') + '</td></tr>';
     });
   });
   return '<div style="overflow:auto"><div style="background:#ffc000;text-align:center;font-weight:800;padding:10px;border:1px solid #94a3b8;min-width:720px">' + esc(title) + '</div>' +
@@ -7664,11 +7731,11 @@ async function loadStaffRanking(){
   box.innerHTML = '<div class="empty">Loading…</div>';
   try {
     const month = repDateVal().slice(0, 7);
-    const sales = await fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,promo_amount,created_at,voided').gte('created_at', month + '-01T00:00:00+06:00').eq('voided', false));
+    const sales = await fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,promo_amount,payment_method,created_at,voided').gte('created_at', month + '-01T00:00:00+06:00').eq('voided', false));
     const branches = listableBranches().filter(b => b.name !== 'Sheba Warehouse');
     const rows = branches.map(b => {
       const ss = (sales || []).filter(s => s.branch_id === b.id);
-      return { name: b.name, pcs: ss.reduce((a, s) => a + Number(s.quantity || 0), 0), value: r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0), 0)) };
+      return { name: b.name, pcs: ss.reduce((a, s) => a + Number(s.quantity || 0), 0), value: r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0) - emiAmountFor(Number(s.quantity || 0) * Number(s.unit_price || 0), emiPctFromPayment(s.payment_method)), 0)) };
     }).sort((a, b) => b.value - a.value);
     const medals = ['🥇', '🥈', '🥉'];
     box.innerHTML = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)"><div style="background:linear-gradient(135deg,#92400e,#f59e0b);color:#fff;padding:18px;text-align:center"><b style="font-size:18px">🏆 Staff Ranking</b><br>' + esc(month) + '</div><table style="width:100%;border-collapse:collapse"><tr><th>Rank</th><th>Showroom</th><th>Qty</th><th>Sales Value</th></tr>'
@@ -7882,8 +7949,9 @@ function tallyBuildVouchers(rows, prodById, invNoById, mappings){
     if(!g.memoNo && r.memo_no) g.memoNo = r.memo_no;
     g.received = r2(g.received + Number(r.paid_amount || 0));
     const qty = Number(r.quantity || 0), rate = Number(r.unit_price || 0);
-    const d = Number(r.discount || 0);
-    const promo = r2((/^promo\b/i.test(r.discount_type || '') ? d : 0) + Number(r.promo_amount || 0));
+    const emi = emiAmountFor(qty * rate, emiPctFromPayment(r.payment_method));
+    const d = r2(Number(r.discount || 0) + (/^promo\b/i.test(r.discount_type || '') ? 0 : emi));
+    const promo = r2((/^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0) + Number(r.promo_amount || 0));
     const discount = r2(/^promo\b/i.test(r.discount_type || '') ? 0 : d);
     const prod = prodById.get(r.product_id) || {};
     let name = r.product_name || prod.name || 'Product';
@@ -7891,16 +7959,18 @@ function tallyBuildVouchers(rows, prodById, invNoById, mappings){
       name = name + ' ' + prod.variant;
     g.lines.push({ name: tallyNameFor(name, mappings), appName: name,
       imei: r.product_imei || '', qty, rate, amount: r2(qty * rate),
-      promo, promoCompany: r.promo_company || '', discount });
+      promo, promoCompany: r.promo_company || '', discount, emi });
     g.pcs += qty;
     g.mrp = r2(g.mrp + qty * rate);
     g.promo = r2(g.promo + promo);
     g.discount = r2(g.discount + discount);
+    g.emi = r2((g.emi || 0) + emi);
   }
   const vouchers = [...groups.values()].sort((a, b) =>
     a.date.localeCompare(b.date) || String(a.invoiceNo).localeCompare(String(b.invoiceNo)));
   for(const v of vouchers){
-    v.payable = r2(v.mrp - v.promo - v.discount);
+    v.emi = r2(v.emi || 0);
+    v.payable = r2(v.mrp - v.promo - v.discount + v.emi);
     v.parts = tallyPaymentParts(v.payment, v.received);
     v.due = r2(v.payable - v.received); // >0 customer due, <0 advance
     // Ledger entries: debit negative, credit positive (Tally XML style).
@@ -7921,6 +7991,7 @@ function tallyBuildVouchers(rows, prodById, invNoById, mappings){
     }
     if(v.due > 0) v.ledgers.push({ name: v.customer || 'Customer Due', amount: -v.due });
     if(v.due < 0) v.ledgers.push({ name: v.customer || 'Customer Advance', amount: -v.due });
+    if(v.emi > 0) v.ledgers.push({ name: 'EMI Charge', amount: v.emi });
     v.ledgers.push({ name: 'Sales', amount: v.mrp });
     v.party = (v.ledgers.find(l => l.amount < 0) || {}).name || 'Cash';
   }
@@ -7969,11 +8040,11 @@ function tallyXml(vouchers, showroomName, from, to){
     + '      <REQUESTDATA>\n' + body + '\n      </REQUESTDATA>\n    </IMPORTDATA>\n  </BODY>\n</ENVELOPE>\n';
 }
 function tallyTotals(vouchers){
-  const t = { vouchers: vouchers.length, pcs: 0, mrp: 0, promo: 0, discount: 0, payable: 0, received: 0 };
+  const t = { vouchers: vouchers.length, pcs: 0, mrp: 0, promo: 0, discount: 0, emi: 0, payable: 0, received: 0 };
   const ledgers = new Map();
   for(const v of vouchers){
     t.pcs += v.pcs; t.mrp = r2(t.mrp + v.mrp); t.promo = r2(t.promo + v.promo);
-    t.discount = r2(t.discount + v.discount); t.payable = r2(t.payable + v.payable);
+    t.discount = r2(t.discount + v.discount); t.emi = r2(t.emi + (v.emi || 0)); t.payable = r2(t.payable + v.payable);
     t.received = r2(t.received + v.received);
     for(const p of v.parts) ledgers.set(p.name, r2((ledgers.get(p.name) || 0) + p.amount));
   }
@@ -7988,7 +8059,7 @@ function tallyExcelHtml(vouchers, showroomName, from, to){
     v.lines.forEach((l, i) => {
       rows.push('<tr><td>' + esc(v.date) + '</td><td>' + esc(v.invoiceNo || '') + '</td><td>' + esc(v.memoNo || '')
         + '</td><td>' + esc(l.name) + '</td><td>' + esc(l.appName || l.name) + '</td><td>' + esc(l.imei) + '</td><td>' + l.qty + '</td><td>' + l.rate
-        + '</td><td>' + l.amount + '</td><td>' + (l.promo || '') + '</td><td>' + (l.discount || '')
+        + '</td><td>' + l.amount + '</td><td>' + (l.promo || '') + '</td><td>' + (l.discount || '') + '</td><td>' + (l.emi || '')
         + '</td><td>' + (i === 0 ? esc(v.payment || 'Cash') : '') + '</td><td>' + (i === 0 ? v.received : '')
         + '</td><td>' + (i === 0 ? esc(v.customer || '') : '') + '</td></tr>');
     });
@@ -8000,12 +8071,12 @@ function tallyExcelHtml(vouchers, showroomName, from, to){
     + '<p>' + esc(from) + ' to ' + esc(to) + ' · ' + t.vouchers + ' voucher(s) · ' + t.pcs + ' pcs</p>'
     + '<p><b>Warning:</b> Import the matching XML file into this showroom\'s Tally company ONCE only. '
     + 'Importing the same file again will duplicate entries.</p>'
-    + '<table><tr><th>MRP Total</th><th>Promo</th><th>Discount</th><th>Payable</th><th>Received</th></tr>'
-    + '<tr><td>' + t.mrp + '</td><td>' + t.promo + '</td><td>' + t.discount + '</td><td>' + t.payable
+    + '<table><tr><th>MRP Total</th><th>Promo</th><th>Discount</th><th>EMI Charge</th><th>Payable</th><th>Received</th></tr>'
+    + '<tr><td>' + t.mrp + '</td><td>' + t.promo + '</td><td>' + t.discount + '</td><td>' + t.emi + '</td><td>' + t.payable
     + '</td><td>' + t.received + '</td></tr></table><br>'
     + '<h3>Received by ledger</h3><table><tr><th>Ledger</th><th>Amount</th></tr>' + ledgerRows + '</table><br>'
     + '<h3>Sale lines</h3><table><tr><th>Date</th><th>Invoice</th><th>Memo</th><th>Model (Tally Name)</th><th>App Model</th><th>IMEI</th>'
-    + '<th>Qty</th><th>MRP Rate</th><th>MRP Amount</th><th>Promo</th><th>Discount</th><th>Payment</th>'
+    + '<th>Qty</th><th>MRP Rate</th><th>MRP Amount</th><th>Promo</th><th>Discount</th><th>EMI Charge</th><th>Payment</th>'
     + '<th>Received</th><th>Customer</th></tr>' + rows.join('') + '</table>'
     + '</body></html>';
 }
@@ -8284,8 +8355,9 @@ function expenseReportRows(expenses, sales){
   };
   (sales || []).forEach(r => {
     const g = groupFor(dateOf(r.created_at), r.branch_id);
-    const d = Number(r.discount || 0);
-    g.promo = r2(g.promo + (/^promo\b/i.test(r.discount_type || '') ? d : 0) + Number(r.promo_amount || 0));
+    const emiAmt = emiAmountFor(Number(r.quantity || 0) * Number(r.unit_price || 0), emiPctFromPayment(r.payment_method));
+    const d = r2(Number(r.discount || 0) + (/^promo\b/i.test(r.discount_type || '') ? 0 : emiAmt));
+    g.promo = r2(g.promo + (/^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0) + Number(r.promo_amount || 0));
     g.discount = r2(g.discount + (/^promo\b/i.test(r.discount_type || '') ? 0 : d));
   });
   (expenses || []).forEach(r => {
@@ -8316,9 +8388,9 @@ async function loadExpenseReport(){
     const end = new Date(new Date(toDate + 'T00:00:00+06:00').getTime() + 24 * 60 * 60 * 1000);
     const [expRows, saleRows] = await Promise.all([
       fetchAll(() => sb.from('expenses').select('branch_id,particular,amount,expense_date').gte('expense_date', fromDate).lte('expense_date', toDate)),
-      fetchAll(() => sb.from('sales').select('branch_id,discount,discount_type,promo_amount,created_at,voided').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false))
-        .catch(() => fetchAll(() => sb.from('sales').select('branch_id,discount,discount_type,created_at,voided').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false)))
-        .catch(() => fetchAll(() => sb.from('sales').select('branch_id,discount,created_at,voided').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false)))
+      fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,discount_type,promo_amount,payment_method,created_at,voided').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false))
+        .catch(() => fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,discount_type,payment_method,created_at,voided').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false)))
+        .catch(() => fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,payment_method,created_at,voided').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).eq('voided', false)))
     ]);
     // Admin: Warehouse selected = all showrooms compiled together
     // (Warehouse itself excluded); a specific showroom selected = that
