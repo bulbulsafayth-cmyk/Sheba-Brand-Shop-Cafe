@@ -901,7 +901,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.31</p>
+  <p>Mobile Showroom Management · Version 4.32</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1126,7 +1126,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
        <div class="pos-row">
         <div><label class="lbl">Quantity</label><div class="stepper"><button type="button" id="qMinus">−</button><input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1"><button type="button" id="qPlus">+</button></div></div>
-        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"><label class="lbl" style="margin-top:10px">Promo (৳, optional)</label><div style="display:flex;gap:6px"><input id="salePromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount" style="flex:1;min-width:0"><input id="salePromoCompany" placeholder="Company / brand" style="flex:1;min-width:0"></div><div class="small">Promo will be deducted from customer payable.</div><label class="lbl" style="margin-top:10px">EMI (optional)</label><div style="display:flex;gap:6px"><select id="saleEmiBank" style="flex:1;min-width:0"><option value="">No EMI</option><option>City Bank Plc</option><option>Brac Bank</option><option>Eastern Bank</option><option>Dutch Bangla Bank</option></select><input id="saleEmiPct" type="number" min="0" max="100" step="0.01" placeholder="EMI % — e.g. 5" disabled style="flex:1;min-width:0"></div><div class="small">Select the EMI bank, then type the % manually. EMI % is added on the MRP: Payable = MRP + EMI %.</div></div>
+        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"><label class="lbl" style="margin-top:10px">Promo (৳, optional)</label><div style="display:flex;gap:6px"><input id="salePromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount" style="flex:1;min-width:0"><input id="salePromoCompany" placeholder="Company / brand" style="flex:1;min-width:0"></div><div class="small">Promo will be deducted from customer payable.</div><label class="lbl" style="margin-top:10px">EMI (optional)</label><div style="display:flex;gap:6px"><select id="saleEmiBank" style="flex:1;min-width:0"><option value="">No EMI</option><option>City Bank Plc</option><option>Brac Bank</option><option>Eastern Bank</option><option>Dutch Bangla Bank</option></select><input id="saleEmiPct" type="number" min="0" max="100" step="0.01" placeholder="EMI % — e.g. 5" disabled style="flex:1;min-width:0"><input id="saleEmiMonths" type="number" min="1" max="60" step="1" placeholder="Months — e.g. 12" disabled style="flex:1;min-width:0"></div><div class="small">Select the EMI bank, then type the % and months manually. EMI % is added on the MRP: Payable = MRP + EMI %.</div></div>
        </div>
        <button type="button" class="royal wide" id="addCartBtn">+ Add to cart</button>
        <div id="manualAddBox" class="hidden" style="margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px">
@@ -1654,8 +1654,8 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
     </div>
     <p class="small" id="esPromoNote" style="margin:8px 0 0">Promo will be deducted from customer payable.</p>
     <label class="lbl" style="margin-top:10px">EMI (optional)</label>
-    <div style="display:flex;gap:6px"><select id="esEmiBank" style="flex:1;min-width:0" onchange="esEmiBankChanged()"><option value="">No EMI</option><option>City Bank Plc</option><option>Brac Bank</option><option>Eastern Bank</option><option>Dutch Bangla Bank</option></select><input id="esEmiPct" type="number" min="0" max="100" step="0.01" placeholder="EMI % — e.g. 5" disabled oninput="syncEditSaleTotal()" style="flex:1;min-width:0"></div>
-    <p class="small" style="margin:6px 0 0">Select the EMI bank, then type the % manually. EMI % is added on the MRP: Payable = MRP + EMI %.</p>
+    <div style="display:flex;gap:6px"><select id="esEmiBank" style="flex:1;min-width:0" onchange="esEmiBankChanged()"><option value="">No EMI</option><option>City Bank Plc</option><option>Brac Bank</option><option>Eastern Bank</option><option>Dutch Bangla Bank</option></select><input id="esEmiPct" type="number" min="0" max="100" step="0.01" placeholder="EMI % — e.g. 5" disabled oninput="esEmiPctChanged()" style="flex:1;min-width:0"><input id="esEmiMonths" type="number" min="1" max="60" step="1" placeholder="Months — e.g. 12" disabled style="flex:1;min-width:0"></div>
+    <p class="small" style="margin:6px 0 0">Select the EMI bank, then type the % and months manually. EMI % is added on the MRP: Payable = MRP + EMI %.</p>
     <h3 style="margin-top:16px">Step 3 — Collection</h3>
     <div class="lbl">Enter the amount received through each method</div>
     <div id="esPayBox"></div>
@@ -1729,7 +1729,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.31 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.32 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3567,6 +3567,7 @@ function addToCart(){
 }
 
 function updateSalePreview(){
+  try{ autoFillEmiAmount(); }catch(e){}
   const box = document.getElementById('salePreview');
   const sbtn = document.getElementById('saveSaleBtn');
   try{ refreshProdInfo(); splitUpdateInfo(); }catch(e){}
@@ -3623,9 +3624,17 @@ function emiPctFromPayment(payment){
   return Number.isFinite(pct) && pct > 0 ? pct : 0;
 }
 function emiAmountFor(mrp, pct){ return pct > 0 ? r2(Number(mrp || 0) * pct / 100) : 0; }
-function installmentLabel(name, pct){
-  const p = Number(pct) || 0;
-  return name + (p > 0 ? ' EMI ' + (Math.round(p * 100) / 100) + '%' : '');
+function installmentLabel(name, pct, months){
+  const p = Number(pct) || 0, mo = Math.round(Number(months) || 0);
+  return name + (p > 0 ? ' EMI ' + (Math.round(p * 100) / 100) + '%' + (mo > 0 ? ', ' + mo + ' months' : '') : '');
+}
+function emiMonthsFromPayment(payment){
+  const m = String(payment || '').match(/installment\s*\([^)]*?\bEMI\s*[\d]+(?:\.\d+)?\s*%\s*,\s*(\d+)\s*months?\s*\)/i);
+  const mo = m ? parseInt(m[1], 10) : 0;
+  return Number.isFinite(mo) && mo > 0 ? mo : 0;
+}
+function stripEmiSuffix(text){
+  return String(text || '').replace(/\s*\bEMI\s*[\d]+(?:\.\d+)?\s*%(?:\s*,\s*\d+\s*months?)?\s*$/i, '').trim();
 }
 // EMI field sits under Promo (Afia, 2026-12-26): select the bank from
 // the dropdown, then type the % manually; the % is added on the MRP
@@ -3639,11 +3648,60 @@ function currentEmiPct(){
   const pct = el ? parseNum(el.value) : 0;
   return Number.isFinite(pct) && pct > 0 ? pct : 0;
 }
+function currentEmiMonths(){
+  if(!currentEmiBank()) return 0;
+  const el = document.getElementById('saleEmiMonths');
+  const mo = el ? parseNum(el.value) : 0;
+  return Number.isFinite(mo) && mo > 0 ? Math.round(mo) : 0;
+}
+// EMI amount auto-fill (Afia, 2026-12-26): selecting the EMI bank +
+// typing the % under Promo fills the Step 3 Installment amount with
+// the payable remaining, so no second typing (and no warning) is
+// needed. It keeps following %/price/discount/promo/cart changes and
+// other split amounts until the Installment amount itself is typed
+// by hand — then the manual split stays as typed.
+let emiAutoAmount = false;
+function autoFillEmiAmount(force){
+  if(force) emiAutoAmount = true;
+  if(!emiAutoAmount || !currentEmiBank() || !(currentEmiPct() > 0)) return;
+  if(!cart.length) return;
+  const total = cartTotals().total;
+  if(splitOn){
+    const row = document.querySelector('#splitBox .sp-row[data-m="Installment"]');
+    if(!row) return;
+    let others = 0;
+    document.querySelectorAll('#splitBox .sp-row').forEach(r => {
+      if(r.dataset.m !== 'Installment') others += parseNum(r.querySelector('input').value) || 0;
+    });
+    if(r2(others) >= total && total > 0){
+      document.querySelectorAll('#splitBox .sp-row').forEach(r => { if(r.dataset.m !== 'Installment') r.querySelector('input').value = ''; });
+      others = 0;
+    }
+    const rest = Math.max(0, r2(total - r2(others)));
+    row.querySelector('input').value = rest > 0 ? String(rest) : '';
+    document.getElementById('salePaid').value = String(r2(readSplit().reduce((a, x) => a + x.a, 0)));
+  } else {
+    document.getElementById('salePayment').value = 'Installment';
+    syncPayChips();
+    document.getElementById('salePaid').value = String(total);
+  }
+}
 function syncEmiToPayment(){
   const bank = currentEmiBank();
   const pctEl = document.getElementById('saleEmiPct');
   if(pctEl){ pctEl.disabled = !bank; if(!bank) pctEl.value = ''; }
-  if(!bank) return;
+  const moEl = document.getElementById('saleEmiMonths');
+  if(moEl){ moEl.disabled = !bank; if(!bank) moEl.value = ''; }
+  if(!bank){
+    if(emiAutoAmount){
+      const row = document.querySelector('#splitBox .sp-row[data-m="Installment"]');
+      if(row) row.querySelector('input').value = '';
+      const paidEl = document.getElementById('salePaid');
+      if(paidEl && splitOn) paidEl.value = String(r2(readSplit().reduce((a, x) => a + x.a, 0)));
+    }
+    emiAutoAmount = false;
+    return;
+  }
   const single = document.getElementById('installmentSel');
   if(single) single.value = bank;
   const other = document.getElementById('installmentOther');
@@ -3661,6 +3719,7 @@ function syncEmiFromProvider(name){
   if(EMI_BANKS.includes(name)){ bankEl.value = name; }
   else { bankEl.value = ''; }
   syncEmiToPayment();
+  if(EMI_BANKS.includes(name)) emiAutoAmount = true;
 }
 function installmentName(sel, otherInput){
   return sel.value === '__other' ? (otherInput.value.trim() || 'Other') : sel.value;
@@ -3680,8 +3739,8 @@ function syncPayChips(){
 }
 QR_BANKS.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.b = n; b.textContent = '🏦 ' + n; b.onclick = () => { qrBank = n; syncPayChips(); }; $id('qrBanks').appendChild(b); });
 document.querySelectorAll('#payChips button').forEach(b => b.onclick = () => { $id('salePayment').value = b.dataset.v; syncPayChips(); });
-$id('saleEmiBank').addEventListener('change', () => { syncEmiToPayment(); updateSalePreview(); if(currentEmiBank()) $id('saleEmiPct').focus(); });
-$id('saleEmiPct').addEventListener('input', updateSalePreview);
+$id('saleEmiBank').addEventListener('change', () => { syncEmiToPayment(); if(currentEmiBank()) emiAutoAmount = true; updateSalePreview(); if(currentEmiBank()) $id('saleEmiPct').focus(); });
+$id('saleEmiPct').addEventListener('input', () => { emiAutoAmount = true; updateSalePreview(); });
 $id('installmentSel').addEventListener('change', () => {
   const other = $id('installmentSel').value === '__other';
   $id('installmentOther').classList.toggle('hidden', !other);
@@ -3701,7 +3760,7 @@ function readSplit(){
       if(m === 'Bangla QR') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Bank') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Card') m += ' (' + r.querySelector('select').value + ')';
-      if(m === 'Installment'){ const prov = installmentName(r.querySelector('select'), r.querySelector('.sp-other')); m += ' (' + installmentLabel(prov, prov === currentEmiBank() ? currentEmiPct() : 0) + ')'; }
+      if(m === 'Installment'){ const prov = installmentName(r.querySelector('select'), r.querySelector('.sp-other')); m += ' (' + installmentLabel(prov, prov === currentEmiBank() ? currentEmiPct() : 0, prov === currentEmiBank() ? currentEmiMonths() : 0) + ')'; }
       parts.push({ m, a });
     }
   });
@@ -3717,7 +3776,7 @@ window.getSalePaymentMethod = () => {
   if(v === 'Bangla QR') return 'Bangla QR (' + qrBank + ')';
   if(v === 'Bank') return 'Bank (' + $id('bankAccountSel').value + ')';
   if(v === 'Card') return 'Card (' + $id('cardAccountSel').value + ')';
-  if(v === 'Installment'){ const prov = installmentName($id('installmentSel'), $id('installmentOther')); return 'Installment (' + installmentLabel(prov, prov === currentEmiBank() ? currentEmiPct() : 0) + ')'; }
+  if(v === 'Installment'){ const prov = installmentName($id('installmentSel'), $id('installmentOther')); return 'Installment (' + installmentLabel(prov, prov === currentEmiBank() ? currentEmiPct() : 0, prov === currentEmiBank() ? currentEmiMonths() : 0) + ')'; }
   return v;
 };
 function splitUpdateInfo(){
@@ -3746,17 +3805,19 @@ function buildSplit(){
     (m === 'Card' ? '<select>' + CARD_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name">' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
   box.querySelectorAll('.sp-row').forEach(r => {
-    r.querySelector('input').addEventListener('input', splitSync);
+    r.querySelector('input').addEventListener('input', () => { if(r.dataset.m === 'Installment') emiAutoAmount = false; splitSync(); });
     const spSel = r.querySelector('select'), spOther = r.querySelector('.sp-other');
     if(spSel && spOther) spSel.addEventListener('change', () => { spOther.classList.toggle('hidden', spSel.value !== '__other'); if(spSel.value === '__other') spOther.focus(); if(r.dataset.m === 'Installment'){ syncEmiFromProvider(spSel.value); updateSalePreview(); } });
     r.querySelector('button').onclick = () => {
       const inp = r.querySelector('input'); inp.value = '';
       const others = r2(readSplit().reduce((a, x) => a + x.a, 0));
       inp.value = Math.max(0, r2((cart.length ? cartTotals().total : 0) - others)) || '';
+      if(r.dataset.m === 'Installment' && currentEmiBank()) emiAutoAmount = true;
       splitSync();
     };
   });
   syncEmiToPayment();
+  if(currentEmiBank() && currentEmiPct() > 0) emiAutoAmount = true;
 }
 function setSplit(on){
   splitOn = on;
@@ -3771,7 +3832,7 @@ function setSplit(on){
 }
 $id('splitToggle').onclick = () => setSplit(!splitOn);
 setSplit(true);
-document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; $id('cardAccountSel').selectedIndex = 0; $id('installmentSel').selectedIndex = 0; $id('installmentOther').value = ''; $id('saleEmiBank').value = ''; $id('saleEmiPct').value = ''; $id('saleEmiPct').disabled = true; $id('installmentOther').classList.add('hidden'); setSplit(true); syncPayChips(); updateSalePreview(); }, 0));
+document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; $id('cardAccountSel').selectedIndex = 0; $id('installmentSel').selectedIndex = 0; $id('installmentOther').value = ''; $id('saleEmiBank').value = ''; $id('saleEmiPct').value = ''; $id('saleEmiPct').disabled = true; $id('saleEmiMonths').value = ''; $id('saleEmiMonths').disabled = true; $id('installmentOther').classList.add('hidden'); setSplit(true); syncPayChips(); updateSalePreview(); }, 0));
 document.getElementById('payFull').onclick = () => { if(!cart.length) return; document.getElementById('salePaid').value = cartTotals().total; updateSalePreview(); };
 document.getElementById('saleDiscountType').addEventListener('change', () => {
   const type = document.getElementById('saleDiscountType').value;
@@ -3943,6 +4004,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   const t = cartTotals();
   if(currentEmiBank() && !(t.emiPct > 0)){ alert('EMI bank is selected — type the EMI % manually under Promo.'); return; }
   if(t.emiPct > 100){ alert('EMI % must be between 0 and 100.'); return; }
+  if(currentEmiBank() && currentEmiMonths() > 60){ alert('EMI months must be between 1 and 60.'); return; }
   if(t.emi > 0 && !/installment/i.test(getSalePaymentMethod())){ alert('EMI % is entered — enter the Installment amount in Step 3 as well.'); return; }
   const paidRaw = String(f.get('paid') || '').trim();
   const paid = paidRaw === '' ? t.total : parseNum(paidRaw);
@@ -4234,6 +4296,7 @@ let editSaleId = null;
 window.syncEditSaleTotal = () => {
   const s = state.sales.find(x => x.id === editSaleId);
   if(!s) return;
+  try{ esAutoFillEmiAmount(); }catch(e){}
   const price = parseNum(document.getElementById('esPrice').value);
   const discount = parseNum(document.getElementById('esDiscount').value);
   const promo = parseNum(document.getElementById('esPromoAmount').value);
@@ -4250,10 +4313,40 @@ function esEmiPct(){
   const pct = el ? parseNum(el.value) : 0;
   return Number.isFinite(pct) && pct > 0 ? pct : 0;
 }
+function esEmiMonths(){
+  if(!esEmiBank()) return 0;
+  const el = document.getElementById('esEmiMonths');
+  const mo = el ? parseNum(el.value) : 0;
+  return Number.isFinite(mo) && mo > 0 ? Math.round(mo) : 0;
+}
+let esEmiAutoAmount = false, esEmiFullNext = false;
+function esAutoFillEmiAmount(force){
+  if(force) esEmiAutoAmount = true;
+  if(!esEmiAutoAmount || !esEmiBank() || !(esEmiPct() > 0)) return;
+  const row = document.querySelector('#esPayBox .sp-row[data-m="Installment"]');
+  if(!row) return;
+  let others = 0;
+  document.querySelectorAll('#esPayBox .sp-row').forEach(r => {
+    if(r.dataset.m !== 'Installment') others += parseNum(r.querySelector('input').value) || 0;
+  });
+  // Converting a Cash/Card sale to EMI: the prefilled old method is
+  // not a deliberate split, so EMI takes the full payable; typing a
+  // Cash part afterwards reduces the Installment amount again.
+  if(esEmiFullNext){
+    esEmiFullNext = false;
+    document.querySelectorAll('#esPayBox .sp-row').forEach(r => { if(r.dataset.m !== 'Installment') r.querySelector('input').value = ''; });
+    others = 0;
+  }
+  const rest = Math.max(0, r2(esPayable() - r2(others)));
+  row.querySelector('input').value = rest > 0 ? String(rest) : '';
+}
+window.esEmiPctChanged = () => { esEmiAutoAmount = true; syncEditSaleTotal(); };
 window.esEmiBankChanged = () => {
   const bank = esEmiBank();
   const pctEl = document.getElementById('esEmiPct');
   if(pctEl){ pctEl.disabled = !bank; if(!bank) pctEl.value = ''; }
+  const moEl = document.getElementById('esEmiMonths');
+  if(moEl){ moEl.disabled = !bank; if(!bank) moEl.value = ''; }
   if(bank){
     const sel = document.querySelector('#esPayBox .sp-row[data-m="Installment"] select');
     if(sel) sel.value = bank;
@@ -4261,6 +4354,9 @@ window.esEmiBankChanged = () => {
     if(other) other.classList.add('hidden');
     if(pctEl) pctEl.focus();
   }
+  esEmiAutoAmount = !!bank;
+  const instInp = document.querySelector('#esPayBox .sp-row[data-m="Installment"] input');
+  esEmiFullNext = !!bank && !(parseNum(instInp && instInp.value) > 0);
   syncEditSaleTotal();
 };
 function esSyncEmiFromProvider(name){
@@ -4269,6 +4365,11 @@ function esSyncEmiFromProvider(name){
   bankEl.value = EMI_BANKS.includes(name) ? name : '';
   const pctEl = document.getElementById('esEmiPct');
   if(pctEl){ pctEl.disabled = !bankEl.value; if(!bankEl.value) pctEl.value = ''; }
+  const moEl = document.getElementById('esEmiMonths');
+  if(moEl){ moEl.disabled = !bankEl.value; if(!bankEl.value) moEl.value = ''; }
+  esEmiAutoAmount = !!bankEl.value;
+  const instInp = document.querySelector('#esPayBox .sp-row[data-m="Installment"] input');
+  esEmiFullNext = !!bankEl.value && !(parseNum(instInp && instInp.value) > 0);
 }
 function esPayable(){
   const s = state.sales.find(x => x.id === editSaleId);
@@ -4286,7 +4387,7 @@ function esReadPay(){
     if(a > 0){
       let m = r.dataset.m;
       const sel = r.querySelector('select');
-      if(sel && m === 'Installment'){ const prov = installmentName(sel, r.querySelector('.sp-other')); m += ' (' + installmentLabel(prov, prov === esEmiBank() ? esEmiPct() : 0) + ')'; }
+      if(sel && m === 'Installment'){ const prov = installmentName(sel, r.querySelector('.sp-other')); m += ' (' + installmentLabel(prov, prov === esEmiBank() ? esEmiPct() : 0, prov === esEmiBank() ? esEmiMonths() : 0) + ')'; }
       else if(sel) m += ' (' + sel.value + ')';
       parts.push({ m, a });
     }
@@ -4346,7 +4447,7 @@ function esBuildPay(payment, total){
     if(hit){
       inp.value = hit.amount;
       if(r.dataset.m === 'Installment' && hit.acct){
-        hit.acct = hit.acct.replace(/\s*\bEMI\s*[\d]+(?:\.\d+)?\s*%\s*$/i, '').trim();
+        hit.acct = stripEmiSuffix(hit.acct);
       }
       if(sel && hit.acct){
         if([...sel.options].some(o => o.value === hit.acct)) sel.value = hit.acct;
@@ -4354,12 +4455,13 @@ function esBuildPay(payment, total){
         else { const o = document.createElement('option'); o.textContent = hit.acct; sel.appendChild(o); sel.value = hit.acct; }
       }
     }
-    inp.addEventListener('input', esPayInfoUpdate);
+    inp.addEventListener('input', () => { if(r.dataset.m === 'Installment') esEmiAutoAmount = false; else { try{ esAutoFillEmiAmount(); }catch(e){} } esPayInfoUpdate(); });
     if(sel && other) sel.addEventListener('change', () => { other.classList.toggle('hidden', sel.value !== '__other'); if(sel.value === '__other') other.focus(); if(r.dataset.m === 'Installment'){ esSyncEmiFromProvider(sel.value); syncEditSaleTotal(); } });
     r.querySelector('button').onclick = () => {
       inp.value = '';
       const others = r2(esReadPay().reduce((a, x) => a + x.a, 0));
       inp.value = Math.max(0, r2(esPayable() - others)) || '';
+      if(r.dataset.m === 'Installment' && esEmiBank()) esEmiAutoAmount = true;
       esPayInfoUpdate();
     };
   });
@@ -4389,17 +4491,21 @@ window.editSale = id => {
   { // EMI under Promo prefill from saved payment (bank + manual %)
     const m = String(s.payment || '').match(/installment\s*\(([^)]*)\)/i);
     const pct = emiPctFromPayment(s.payment || '');
-    const prov = m ? m[1].replace(/\s*\bEMI\s*[\d]+(?:\.\d+)?\s*%\s*$/i, '').trim() : '';
+    const prov = m ? stripEmiSuffix(m[1]) : '';
     const bankEl = document.getElementById('esEmiBank');
     const pctEl = document.getElementById('esEmiPct');
+    const moEl = document.getElementById('esEmiMonths');
+    const months = emiMonthsFromPayment(s.payment || '');
     if(bankEl && pctEl){
       if(prov && (EMI_BANKS.includes(prov) || pct > 0)){
         if(![...bankEl.options].some(o => o.value === prov)){ const o = document.createElement('option'); o.textContent = prov; bankEl.appendChild(o); }
         bankEl.value = prov; pctEl.disabled = false; pctEl.value = pct > 0 ? pct : '';
-      } else { bankEl.value = ''; pctEl.value = ''; pctEl.disabled = true; }
+        if(moEl){ moEl.disabled = false; moEl.value = months > 0 ? months : ''; }
+      } else { bankEl.value = ''; pctEl.value = ''; pctEl.disabled = true; if(moEl){ moEl.value = ''; moEl.disabled = true; } }
     }
   }
   syncEditSaleTotal(); esBuildPay(s.payment || 'Cash', esPayable());
+  esEmiAutoAmount = !!(esEmiBank() && esEmiPct() > 0);
   if(esEmiBank()){ const sel = document.querySelector('#esPayBox .sp-row[data-m="Installment"] select'); if(sel) sel.value = esEmiBank(); }
   document.getElementById('editSaleModal').classList.remove('hidden');
 };
@@ -4419,6 +4525,7 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   const emiPct = esEmiPct();
   if(esEmiBank() && !(emiPct > 0)){ alert('EMI bank is selected — type the EMI % manually under Promo.'); return; }
   if(emiPct > 100){ alert('EMI % must be between 0 and 100.'); return; }
+  if(esEmiBank() && esEmiMonths() > 60){ alert('EMI months must be between 1 and 60.'); return; }
   const emiAmount = emiAmountFor(s.qty * price, emiPct);
   const total = r2(s.qty * price - discount - promo + emiAmount);
   const payParts = esReadPay();
@@ -6426,7 +6533,7 @@ function cardParts(payment, received){
       const pct = emiPctFromPayment(part);
       if(!(pct > 0)) continue;
       const inner = rawName.match(/^installment\s*\((.+)\)$/i);
-      const bank = inner ? inner[1].replace(/\s*\bEMI\s*[\d]+(?:\.\d+)?\s*%\s*$/i, '').trim() : '';
+      const bank = inner ? stripEmiSuffix(inner[1]) : '';
       if(amt > 0) out.push({ name: 'EMI' + (bank ? ' ' + bank : ''), amount: amt });
       continue;
     }
@@ -7969,7 +8076,7 @@ function tallyLedgerName(raw){
     if(/^bank$/i.test(kind)) return acct;
     if(/^card$/i.test(kind)) return acct;
     if(/^bangla qr$/i.test(kind)) return 'Bangla QR ' + acct;
-    if(/^installment$/i.test(kind)) return acct;
+    if(/^installment$/i.test(kind)) return stripEmiSuffix(acct);
     return s;
   }
   return s;
