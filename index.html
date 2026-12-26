@@ -901,7 +901,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.30</p>
+  <p>Mobile Showroom Management · Version 4.31</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1126,7 +1126,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
        <div class="pos-row">
         <div><label class="lbl">Quantity</label><div class="stepper"><button type="button" id="qMinus">−</button><input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1"><button type="button" id="qPlus">+</button></div></div>
-        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"><label class="lbl" style="margin-top:10px">Promo (৳, optional)</label><div style="display:flex;gap:6px"><input id="salePromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount" style="flex:1;min-width:0"><input id="salePromoCompany" placeholder="Company / brand" style="flex:1;min-width:0"></div><div class="small">Promo will be deducted from customer payable.</div></div>
+        <div><label class="lbl">Discount (৳, optional)</label><div style="display:flex;gap:6px"><select id="saleDiscountType" style="flex:1;min-width:0"><option>Reference</option></select><input name="discount" id="saleDiscount" type="number" min="0" step="0.01" placeholder="0" style="flex:1;min-width:0"></div><input id="saleReferenceName" placeholder="Reference — whose name?" style="width:100%;margin-top:6px"><label class="lbl" style="margin-top:10px">Promo (৳, optional)</label><div style="display:flex;gap:6px"><input id="salePromoAmount" type="number" min="0" step="0.01" placeholder="Promo amount" style="flex:1;min-width:0"><input id="salePromoCompany" placeholder="Company / brand" style="flex:1;min-width:0"></div><div class="small">Promo will be deducted from customer payable.</div><label class="lbl" style="margin-top:10px">EMI (optional)</label><div style="display:flex;gap:6px"><select id="saleEmiBank" style="flex:1;min-width:0"><option value="">No EMI</option><option>City Bank Plc</option><option>Brac Bank</option><option>Eastern Bank</option><option>Dutch Bangla Bank</option></select><input id="saleEmiPct" type="number" min="0" max="100" step="0.01" placeholder="EMI % — e.g. 5" disabled style="flex:1;min-width:0"></div><div class="small">Select the EMI bank, then type the % manually. EMI % is added on the MRP: Payable = MRP + EMI %.</div></div>
        </div>
        <button type="button" class="royal wide" id="addCartBtn">+ Add to cart</button>
        <div id="manualAddBox" class="hidden" style="margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px">
@@ -1168,9 +1168,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
         <label class="lbl">Installment — which one?</label>
         <select id="installmentSel" style="width:100%"><option>Top Pay</option><option>Plam Pay</option><option>Sohoj Kisti</option><option>Hire Purchase</option><option>E-Rin</option><option>City Bank Plc</option><option>Brac Bank</option><option>Eastern Bank</option><option>Dutch Bangla Bank</option><option value="__other">Other</option></select>
         <input id="installmentOther" class="hidden" placeholder="Type installment name" style="width:100%;margin-top:8px">
-        <label class="lbl" style="margin-top:8px">EMI % on MRP (type manually, optional)</label>
-        <input id="installmentEmiPct" type="number" min="0" max="100" step="0.01" placeholder="EMI % — e.g. 5" style="width:100%">
-        <div class="small">EMI % is added on the MRP: Payable = MRP + EMI %. Leave blank for no EMI charge.</div>
+        <div class="small">For bank EMI, select the bank and % under Promo in Step 2.</div>
        </div>
        <div id="cardRow" class="hidden" style="margin-top:8px">
         <label class="lbl">Card — received in which account?</label>
@@ -1655,6 +1653,9 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
       <input id="esPromoCompany" placeholder="Promo company / brand">
     </div>
     <p class="small" id="esPromoNote" style="margin:8px 0 0">Promo will be deducted from customer payable.</p>
+    <label class="lbl" style="margin-top:10px">EMI (optional)</label>
+    <div style="display:flex;gap:6px"><select id="esEmiBank" style="flex:1;min-width:0" onchange="esEmiBankChanged()"><option value="">No EMI</option><option>City Bank Plc</option><option>Brac Bank</option><option>Eastern Bank</option><option>Dutch Bangla Bank</option></select><input id="esEmiPct" type="number" min="0" max="100" step="0.01" placeholder="EMI % — e.g. 5" disabled oninput="syncEditSaleTotal()" style="flex:1;min-width:0"></div>
+    <p class="small" style="margin:6px 0 0">Select the EMI bank, then type the % manually. EMI % is added on the MRP: Payable = MRP + EMI %.</p>
     <h3 style="margin-top:16px">Step 3 — Collection</h3>
     <div class="lbl">Enter the amount received through each method</div>
     <div id="esPayBox"></div>
@@ -1728,7 +1729,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.30 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.31 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -3626,12 +3627,40 @@ function installmentLabel(name, pct){
   const p = Number(pct) || 0;
   return name + (p > 0 ? ' EMI ' + (Math.round(p * 100) / 100) + '%' : '');
 }
+// EMI field sits under Promo (Afia, 2026-12-26): select the bank from
+// the dropdown, then type the % manually; the % is added on the MRP
+// into the payable total. The Step 3 Installment provider is synced
+// to the chosen bank so Payment/Remarks/Card Sale all name it.
+const EMI_BANKS = ['City Bank Plc','Brac Bank','Eastern Bank','Dutch Bangla Bank'];
+function currentEmiBank(){ const el = document.getElementById('saleEmiBank'); return el ? el.value : ''; }
 function currentEmiPct(){
-  const split = document.querySelector('#splitBox .sp-row[data-m="Installment"] .sp-emi');
-  const single = document.getElementById('installmentEmiPct');
-  const el = (typeof splitOn !== 'undefined' && splitOn && split) ? split : single;
+  if(!currentEmiBank()) return 0;
+  const el = document.getElementById('saleEmiPct');
   const pct = el ? parseNum(el.value) : 0;
   return Number.isFinite(pct) && pct > 0 ? pct : 0;
+}
+function syncEmiToPayment(){
+  const bank = currentEmiBank();
+  const pctEl = document.getElementById('saleEmiPct');
+  if(pctEl){ pctEl.disabled = !bank; if(!bank) pctEl.value = ''; }
+  if(!bank) return;
+  const single = document.getElementById('installmentSel');
+  if(single) single.value = bank;
+  const other = document.getElementById('installmentOther');
+  if(other) other.classList.add('hidden');
+  const splitSel = document.querySelector('#splitBox .sp-row[data-m="Installment"] select');
+  if(splitSel) splitSel.value = bank;
+  const splitOther = document.querySelector('#splitBox .sp-row[data-m="Installment"] .sp-other');
+  if(splitOther) splitOther.classList.add('hidden');
+}
+function syncEmiFromProvider(name){
+  // Picking a bank in Step 3 Installment fills the EMI dropdown under
+  // Promo; picking a non-bank provider clears EMI (EMI is bank-only).
+  const bankEl = document.getElementById('saleEmiBank');
+  if(!bankEl) return;
+  if(EMI_BANKS.includes(name)){ bankEl.value = name; }
+  else { bankEl.value = ''; }
+  syncEmiToPayment();
 }
 function installmentName(sel, otherInput){
   return sel.value === '__other' ? (otherInput.value.trim() || 'Other') : sel.value;
@@ -3651,11 +3680,14 @@ function syncPayChips(){
 }
 QR_BANKS.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.b = n; b.textContent = '🏦 ' + n; b.onclick = () => { qrBank = n; syncPayChips(); }; $id('qrBanks').appendChild(b); });
 document.querySelectorAll('#payChips button').forEach(b => b.onclick = () => { $id('salePayment').value = b.dataset.v; syncPayChips(); });
-$id('installmentEmiPct').addEventListener('input', updateSalePreview);
+$id('saleEmiBank').addEventListener('change', () => { syncEmiToPayment(); updateSalePreview(); if(currentEmiBank()) $id('saleEmiPct').focus(); });
+$id('saleEmiPct').addEventListener('input', updateSalePreview);
 $id('installmentSel').addEventListener('change', () => {
   const other = $id('installmentSel').value === '__other';
   $id('installmentOther').classList.toggle('hidden', !other);
   if(other) $id('installmentOther').focus();
+  syncEmiFromProvider($id('installmentSel').value);
+  updateSalePreview();
 });
 
 // ---- split payment ----
@@ -3669,7 +3701,7 @@ function readSplit(){
       if(m === 'Bangla QR') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Bank') m += ' (' + r.querySelector('select').value + ')';
       if(m === 'Card') m += ' (' + r.querySelector('select').value + ')';
-      if(m === 'Installment') m += ' (' + installmentLabel(installmentName(r.querySelector('select'), r.querySelector('.sp-other')), parseNum((r.querySelector('.sp-emi') || {}).value) || 0) + ')';
+      if(m === 'Installment'){ const prov = installmentName(r.querySelector('select'), r.querySelector('.sp-other')); m += ' (' + installmentLabel(prov, prov === currentEmiBank() ? currentEmiPct() : 0) + ')'; }
       parts.push({ m, a });
     }
   });
@@ -3685,7 +3717,7 @@ window.getSalePaymentMethod = () => {
   if(v === 'Bangla QR') return 'Bangla QR (' + qrBank + ')';
   if(v === 'Bank') return 'Bank (' + $id('bankAccountSel').value + ')';
   if(v === 'Card') return 'Card (' + $id('cardAccountSel').value + ')';
-  if(v === 'Installment') return 'Installment (' + installmentLabel(installmentName($id('installmentSel'), $id('installmentOther')), parseNum($id('installmentEmiPct').value) || 0) + ')';
+  if(v === 'Installment'){ const prov = installmentName($id('installmentSel'), $id('installmentOther')); return 'Installment (' + installmentLabel(prov, prov === currentEmiBank() ? currentEmiPct() : 0) + ')'; }
   return v;
 };
 function splitUpdateInfo(){
@@ -3712,13 +3744,11 @@ function buildSplit(){
     (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Card' ? '<select>' + CARD_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
-    (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name"><input class="sp-emi" type="number" min="0" max="100" step="0.01" placeholder="EMI % on MRP (manual)">' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
+    (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name">' : '') + '</div>').join('') + '<div id="splitInfo" class="sp-info"></div>';
   box.querySelectorAll('.sp-row').forEach(r => {
     r.querySelector('input').addEventListener('input', splitSync);
     const spSel = r.querySelector('select'), spOther = r.querySelector('.sp-other');
-    if(spSel && spOther) spSel.addEventListener('change', () => { spOther.classList.toggle('hidden', spSel.value !== '__other'); if(spSel.value === '__other') spOther.focus(); });
-    const spEmi = r.querySelector('.sp-emi');
-    if(spEmi) spEmi.addEventListener('input', splitSync);
+    if(spSel && spOther) spSel.addEventListener('change', () => { spOther.classList.toggle('hidden', spSel.value !== '__other'); if(spSel.value === '__other') spOther.focus(); if(r.dataset.m === 'Installment'){ syncEmiFromProvider(spSel.value); updateSalePreview(); } });
     r.querySelector('button').onclick = () => {
       const inp = r.querySelector('input'); inp.value = '';
       const others = r2(readSplit().reduce((a, x) => a + x.a, 0));
@@ -3726,6 +3756,7 @@ function buildSplit(){
       splitSync();
     };
   });
+  syncEmiToPayment();
 }
 function setSplit(on){
   splitOn = on;
@@ -3740,7 +3771,7 @@ function setSplit(on){
 }
 $id('splitToggle').onclick = () => setSplit(!splitOn);
 setSplit(true);
-document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; $id('cardAccountSel').selectedIndex = 0; $id('installmentSel').selectedIndex = 0; $id('installmentOther').value = ''; $id('installmentEmiPct').value = ''; $id('installmentOther').classList.add('hidden'); setSplit(true); syncPayChips(); updateSalePreview(); }, 0));
+document.getElementById('saleForm').addEventListener('reset', () => setTimeout(() => { qrBank = QR_BANKS[0]; $id('bankAccountSel').selectedIndex = 0; $id('cardAccountSel').selectedIndex = 0; $id('installmentSel').selectedIndex = 0; $id('installmentOther').value = ''; $id('saleEmiBank').value = ''; $id('saleEmiPct').value = ''; $id('saleEmiPct').disabled = true; $id('installmentOther').classList.add('hidden'); setSplit(true); syncPayChips(); updateSalePreview(); }, 0));
 document.getElementById('payFull').onclick = () => { if(!cart.length) return; document.getElementById('salePaid').value = cartTotals().total; updateSalePreview(); };
 document.getElementById('saleDiscountType').addEventListener('change', () => {
   const type = document.getElementById('saleDiscountType').value;
@@ -3910,6 +3941,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   }
 
   const t = cartTotals();
+  if(currentEmiBank() && !(t.emiPct > 0)){ alert('EMI bank is selected — type the EMI % manually under Promo.'); return; }
   if(t.emiPct > 100){ alert('EMI % must be between 0 and 100.'); return; }
   if(t.emi > 0 && !/installment/i.test(getSalePaymentMethod())){ alert('EMI % is entered — enter the Installment amount in Step 3 as well.'); return; }
   const paidRaw = String(f.get('paid') || '').trim();
@@ -4211,10 +4243,32 @@ window.syncEditSaleTotal = () => {
 // Edit Sale payment: separate amount field per method (Afia, 2026-12-23),
 // same methods/dropdowns and stored format as New sale split payment,
 // e.g. "Bkash (to One Bank) ৳17999" — Card Sale reads it the same way.
+function esEmiBank(){ const el = document.getElementById('esEmiBank'); return el ? el.value : ''; }
 function esEmiPct(){
-  const el = document.querySelector('#esPayBox .sp-row[data-m="Installment"] .sp-emi');
+  if(!esEmiBank()) return 0;
+  const el = document.getElementById('esEmiPct');
   const pct = el ? parseNum(el.value) : 0;
   return Number.isFinite(pct) && pct > 0 ? pct : 0;
+}
+window.esEmiBankChanged = () => {
+  const bank = esEmiBank();
+  const pctEl = document.getElementById('esEmiPct');
+  if(pctEl){ pctEl.disabled = !bank; if(!bank) pctEl.value = ''; }
+  if(bank){
+    const sel = document.querySelector('#esPayBox .sp-row[data-m="Installment"] select');
+    if(sel) sel.value = bank;
+    const other = document.querySelector('#esPayBox .sp-row[data-m="Installment"] .sp-other');
+    if(other) other.classList.add('hidden');
+    if(pctEl) pctEl.focus();
+  }
+  syncEditSaleTotal();
+};
+function esSyncEmiFromProvider(name){
+  const bankEl = document.getElementById('esEmiBank');
+  if(!bankEl) return;
+  bankEl.value = EMI_BANKS.includes(name) ? name : '';
+  const pctEl = document.getElementById('esEmiPct');
+  if(pctEl){ pctEl.disabled = !bankEl.value; if(!bankEl.value) pctEl.value = ''; }
 }
 function esPayable(){
   const s = state.sales.find(x => x.id === editSaleId);
@@ -4232,7 +4286,7 @@ function esReadPay(){
     if(a > 0){
       let m = r.dataset.m;
       const sel = r.querySelector('select');
-      if(sel && m === 'Installment') m += ' (' + installmentLabel(installmentName(sel, r.querySelector('.sp-other')), parseNum((r.querySelector('.sp-emi') || {}).value) || 0) + ')';
+      if(sel && m === 'Installment'){ const prov = installmentName(sel, r.querySelector('.sp-other')); m += ' (' + installmentLabel(prov, prov === esEmiBank() ? esEmiPct() : 0) + ')'; }
       else if(sel) m += ' (' + sel.value + ')';
       parts.push({ m, a });
     }
@@ -4285,16 +4339,13 @@ function esBuildPay(payment, total){
     (m === 'Bangla QR' ? '<select>' + QR_BANKS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Bank' ? '<select>' + BANK_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
     (m === 'Card' ? '<select>' + CARD_ACCOUNTS.map(b => '<option>' + b + '</option>').join('') + '</select>' : '') +
-    (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name"><input class="sp-emi" type="number" min="0" max="100" step="0.01" placeholder="EMI % on MRP (manual)">' : '') + '</div>').join('');
+    (m === 'Installment' ? '<select>' + INSTALLMENT_OPTIONS.map(b => '<option>' + b + '</option>').join('') + '<option value="__other">Other</option></select><input class="sp-other hidden" placeholder="Type installment name">' : '') + '</div>').join('');
   box.querySelectorAll('.sp-row').forEach(r => {
     const hit = existing.find(x => x.method.toLowerCase() === r.dataset.m.toLowerCase());
     const inp = r.querySelector('input'), sel = r.querySelector('select'), other = r.querySelector('.sp-other');
     if(hit){
       inp.value = hit.amount;
       if(r.dataset.m === 'Installment' && hit.acct){
-        const emiEl = r.querySelector('.sp-emi');
-        const pct = emiPctFromPayment('Installment (' + hit.acct + ')');
-        if(emiEl && pct > 0) emiEl.value = pct;
         hit.acct = hit.acct.replace(/\s*\bEMI\s*[\d]+(?:\.\d+)?\s*%\s*$/i, '').trim();
       }
       if(sel && hit.acct){
@@ -4304,9 +4355,7 @@ function esBuildPay(payment, total){
       }
     }
     inp.addEventListener('input', esPayInfoUpdate);
-    const esEmi = r.querySelector('.sp-emi');
-    if(esEmi) esEmi.addEventListener('input', syncEditSaleTotal);
-    if(sel && other) sel.addEventListener('change', () => { other.classList.toggle('hidden', sel.value !== '__other'); if(sel.value === '__other') other.focus(); });
+    if(sel && other) sel.addEventListener('change', () => { other.classList.toggle('hidden', sel.value !== '__other'); if(sel.value === '__other') other.focus(); if(r.dataset.m === 'Installment'){ esSyncEmiFromProvider(sel.value); syncEditSaleTotal(); } });
     r.querySelector('button').onclick = () => {
       inp.value = '';
       const others = r2(esReadPay().reduce((a, x) => a + x.a, 0));
@@ -4337,7 +4386,21 @@ window.editSale = id => {
   document.getElementById('esPromoNote').textContent = legacyPromo
     ? 'Old Promo discount moved to Promo below — discount is now 0, Promo will be deducted from payable. Check the company name, then Save changes.'
     : 'Promo will be deducted from customer payable.';
+  { // EMI under Promo prefill from saved payment (bank + manual %)
+    const m = String(s.payment || '').match(/installment\s*\(([^)]*)\)/i);
+    const pct = emiPctFromPayment(s.payment || '');
+    const prov = m ? m[1].replace(/\s*\bEMI\s*[\d]+(?:\.\d+)?\s*%\s*$/i, '').trim() : '';
+    const bankEl = document.getElementById('esEmiBank');
+    const pctEl = document.getElementById('esEmiPct');
+    if(bankEl && pctEl){
+      if(prov && (EMI_BANKS.includes(prov) || pct > 0)){
+        if(![...bankEl.options].some(o => o.value === prov)){ const o = document.createElement('option'); o.textContent = prov; bankEl.appendChild(o); }
+        bankEl.value = prov; pctEl.disabled = false; pctEl.value = pct > 0 ? pct : '';
+      } else { bankEl.value = ''; pctEl.value = ''; pctEl.disabled = true; }
+    }
+  }
   syncEditSaleTotal(); esBuildPay(s.payment || 'Cash', esPayable());
+  if(esEmiBank()){ const sel = document.querySelector('#esPayBox .sp-row[data-m="Installment"] select'); if(sel) sel.value = esEmiBank(); }
   document.getElementById('editSaleModal').classList.remove('hidden');
 };
 document.getElementById('esSaveBtn').addEventListener('click', async () => {
@@ -4354,6 +4417,7 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   if(discount > 0 && !get('esReferenceName')){ alert('Type the reference name — whose reference is this discount?'); return; }
   if(r2(discount + promo) > r2(s.qty * price)){ alert('Discount + Promo cannot be more than ' + money(r2(s.qty * price)) + '.'); return; }
   const emiPct = esEmiPct();
+  if(esEmiBank() && !(emiPct > 0)){ alert('EMI bank is selected — type the EMI % manually under Promo.'); return; }
   if(emiPct > 100){ alert('EMI % must be between 0 and 100.'); return; }
   const emiAmount = emiAmountFor(s.qty * price, emiPct);
   const total = r2(s.qty * price - discount - promo + emiAmount);
@@ -6332,7 +6396,11 @@ function salesReportHtml(){
 // Card Sale Report (v1.47) — the sheet Afia sends her boss: one row per
 // showroom for the shown day, in the sheet's own columns.
 // "Card sale" = every payment except Cash (Bkash, Nagad, Card,
-// Bank + account, Bangla QR + account). Only today's SALES count — a due
+// Bank + account, Bangla QR + account) plus bank EMI sales
+// (Installment (Bank EMI %) — Afia, 2026-12-26: EMI comes in the
+// Card Sale Report like a card sale, Settlement tick/charge/credit
+// and the opening chain included; Auto Credit stays OFF).
+// Non-EMI installment (Top Pay etc.) stays out. Only today's SALES count — a due
 // collected later by Bkash/Card is a collection, not a sale, so it is
 // not counted here.
 // Split a sale's payment string into its card (non-cash) parts.
@@ -6351,7 +6419,17 @@ function cardParts(payment, received){
     const rawName = m ? m[1].trim() : part;
     const amt = m ? r2(parseFloat(m[2].replace(/,/g, '')) || 0) : r2(Number(received || 0));
     if(/^cash$/i.test(rawName)) continue;
-    if(/^installment\b/i.test(rawName)) continue;
+    if(/^installment\b/i.test(rawName)){
+      // Bank EMI only: "Installment (City Bank Plc EMI 5%)" counts
+      // like a card sale under the digit-free name "EMI City Bank Plc"
+      // so Remarks/breakdown parsing and Settlement tick stay exact.
+      const pct = emiPctFromPayment(part);
+      if(!(pct > 0)) continue;
+      const inner = rawName.match(/^installment\s*\((.+)\)$/i);
+      const bank = inner ? inner[1].replace(/\s*\bEMI\s*[\d]+(?:\.\d+)?\s*%\s*$/i, '').trim() : '';
+      if(amt > 0) out.push({ name: 'EMI' + (bank ? ' ' + bank : ''), amount: amt });
+      continue;
+    }
     const paren = rawName.match(/^(.+?)\s*\((.+)\)$/);
     let name = paren ? paren[2].trim() : rawName;
     if(/^bkash$/i.test(name)) name = 'Bkash';
@@ -6485,7 +6563,7 @@ async function loadCardReport(date, force){
     if(cardReportLoading === key) cardReportLoading = '';
   }
 }
-const CHARGE_METHODS = ['MTB Pos','City Bank Pos','Dutch Bangla Bank Pos','Ucbl Sheba Bs Cafe Pos','Brac Bank Pos','EBL Pos','Bkash to One Bank','Bkash to Ucbl Sheba Bs Cafe','Bkash to Dbbl Sheba Bs Cafe','Nagad to One Bank','Nagad to Ucbl Sheba Bs Cafe','Nagad to Dbbl Sheba Bs Cafe','Bangla QR One Bank','Bangla QR UCBL Sheba BS Cafe','Bangla QR DBBL Sheba BS Cafe','Bangla QR Brac Bank'];
+const CHARGE_METHODS = ['MTB Pos','City Bank Pos','Dutch Bangla Bank Pos','Ucbl Sheba Bs Cafe Pos','Brac Bank Pos','EBL Pos','Bkash to One Bank','Bkash to Ucbl Sheba Bs Cafe','Bkash to Dbbl Sheba Bs Cafe','Nagad to One Bank','Nagad to Ucbl Sheba Bs Cafe','Nagad to Dbbl Sheba Bs Cafe','Bangla QR One Bank','Bangla QR UCBL Sheba BS Cafe','Bangla QR DBBL Sheba BS Cafe','Bangla QR Brac Bank','EMI City Bank Plc','EMI Brac Bank','EMI Eastern Bank','EMI Dutch Bangla Bank'];
 let serverChargeRates = null;
 function chargeRates(){
   if(serverChargeRates) return serverChargeRates;
@@ -6579,7 +6657,7 @@ function cardReportHtml(){
       <tbody>${rows.join('') || '<tr><td colspan="11" style="text-align:center;color:#64748b">No data yet.</td></tr>'}
       <tr class="sheet-total"><td></td><td>Total</td><td class="num">${money(tOpening)}</td><td></td><td class="num">${money(tSale)}</td><td></td><td class="num">${money(tCredit)}</td><td></td><td class="num">${money(tCharge)}</td><td class="num">${money(tClosing)}</td><td></td>${isAdmin() ? '<td class="no-print"></td>' : ''}</tr></tbody></table>
     </div>
-    <p class="small">Card sale = every payment except Cash (Bkash, Nagad, Card, Bank, Bangla QR). Only today's sales count — a due collected later by Bkash/Card is a collection, not a sale. Closing = Opening + Sale − Credit − Charge.${cardTransitOk ? '' : ' ⚠️ Card transit data is not available — the v1.47 SQL (card_transit table) has not been run yet.'}</p>
+    <p class="small">Card sale = every payment except Cash (Bkash, Nagad, Card, Bank, Bangla QR) plus bank EMI sales. EMI settles like a card sale — tick it in Settlement; its charge % is set in Rate Setting (EMI bank rows). Only today's sales count — a due collected later by Bkash/Card is a collection, not a sale. Closing = Opening + Sale − Credit − Charge.${cardTransitOk ? '' : ' ⚠️ Card transit data is not available — the v1.47 SQL (card_transit table) has not been run yet.'}</p>
   </div>
   ${isAdmin() ? cardTransitFormHtml() + chargeRateFormHtml() : ''}`;
 }
