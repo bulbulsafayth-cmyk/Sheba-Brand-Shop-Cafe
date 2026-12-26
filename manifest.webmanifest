@@ -1,7 +1,7 @@
 {
-  "name": "Wave Brandshop Cafe Sales System",
-  "short_name": "Wave Cafe",
-  "description": "Wave Brandshop Cafe Sales System \u2014 Showroom Management",
+  "name": "SeaWave Brandshop Cafe Sales System",
+  "short_name": "SeaWave Cafe",
+  "description": "SeaWave Brandshop Cafe Sales System \u2014 Showroom Management",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -11,7 +11,7 @@
   "theme_color": "#14213d",
   "icons": [
     {
-      "src": "icon.svg?v=4.35",
+      "src": "icon.svg?v=4.36",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
