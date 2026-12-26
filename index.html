@@ -901,7 +901,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
   <svg class="brandlogo logoanim" viewBox="0 0 160 240" role="img" aria-label="Sheba logo"><rect class="lg-body" x="20" y="10" width="120" height="220" rx="24" fill="#1d4ed8"/><rect class="lg-scr" x="32" y="34" width="96" height="168" rx="8" fill="#dbeafe"/><rect x="62" y="18" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/><circle cx="80" cy="216" r="5" fill="#fff" opacity=".6"/><path class="lg-s" transform="translate(40 78) scale(.8)" d="M72 26 C60 14 28 14 28 34 C28 52 72 46 72 66 C72 86 38 86 26 72" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>
   <div>
   <h1>Sheba Brand Shop Cafe</h1>
-  <p>Mobile Showroom Management · Version 4.32</p>
+  <p>Mobile Showroom Management · Version 4.33</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1729,7 +1729,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <div id="invoiceArea"></div>
 
-<footer>Sheba Brand Shop Cafe · Version 4.32 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sheba Brand Shop Cafe · Version 4.33 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -2297,7 +2297,7 @@ async function loadTransactionsOnline(br, seq){
     const emiPct = emiPctFromPayment(x.payment_method);
     const emiAmount = emiAmountFor(qty * price, emiPct);
     const legacyPromoType = /^promo\b/i.test(discountTypes.get(x.id) || '');
-    const discount = r2(Number(x.discount || 0) + (legacyPromoType ? 0 : emiAmount));
+    const discount = r2(Number(x.discount || 0)); // real discount only; EMI is separate, never negative discount
     const total = r2(qty * price - discount - Number((promoMap.get(x.id) || {}).promo_amount || 0) + emiAmount);
     const paidInitial = (x.paid_amount === null || x.paid_amount === undefined) ? total : Number(x.paid_amount);
     const due = Math.max(0, r2(total - paidInitial - (paySum.get(x.id) || 0)));
@@ -3613,11 +3613,14 @@ const INSTALLMENT_OPTIONS = ['Top Pay','Plam Pay','Sohoj Kisti','Hire Purchase',
 // and travels inside the saved payment text, e.g.
 // "Installment (City Bank Plc EMI 5%) ৳29294", so Payment, Remarks,
 // Daily Sales Report/Sheet and exports all show bank + % with no new
-// column. The stored line discount carries the EMI amount as a
-// negative part (discount - EMI), so the server total/paid already
-// equal the payable; every read path parses the % back out, restores
-// the real discount, and keeps the EMI charge OUT of profit (it is
-// the bank's charge, not shop profit) and out of MRP sales value.
+// column. EMI extra is NOT discount (Afia, 2026-12-26): the customer
+// pays more than MRP and the bank deducts its charge at Settlement.
+// The stored line discount is the REAL discount only — never reduced
+// by EMI (a negative discount made the server reject the sale:
+// "Discount must be between 0 and the line total"). Every read path
+// parses the % back out of the payment text, adds the EMI amount on
+// top of MRP - Discount - Promo for payable, and keeps the EMI charge
+// OUT of profit and out of MRP sales value.
 function emiPctFromPayment(payment){
   const m = String(payment || '').match(/installment\s*\([^)]*?\bEMI\s*([\d]+(?:\.\d+)?)\s*%/i);
   const pct = m ? parseFloat(m[1]) : 0;
@@ -4050,8 +4053,11 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   try {
     const invId = await rpcData('record_cart_sale', {
       p_branch_id: br.id,
-      p_items: cart.map(c => { const p = productById(c.productId); return { product_id: c.productId, quantity: c.qty, discount: r2(c.discount + (c.promo || 0) - emiAmountFor(p ? p.price * c.qty : 0, t.emiPct)) }; }),
-      p_paid_amount: paid,
+      p_items: cart.map(c => ({ product_id: c.productId, quantity: c.qty, discount: r2(c.discount + (c.promo || 0)) })),
+      // EMI payable is above the server line total (MRP - discount -
+      // promo); send the capped paid to the RPC, then write the real
+      // paid_amount (incl. EMI) on the saved lines below.
+      p_paid_amount: t.emi > 0 ? Math.min(paid, r2(t.gross - t.disc - t.promo)) : paid,
       p_payment_method: getSalePaymentMethod(),
       p_customer_name: customer || null,
       p_customer_phone: String(f.get('phone') || '').trim() || null
@@ -4072,11 +4078,27 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
       try {
         for(const c of promoLines){
           const pp = productById(c.productId);
-          const { error: promoErr } = await sb.from('sales').update({ discount: r2(c.discount - emiAmountFor(pp ? pp.price * c.qty : 0, t.emiPct)), promo_amount: c.promo, promo_company: c.promoCompany || null }).eq('invoice_id', invId).eq('product_id', c.productId);
+          const { error: promoErr } = await sb.from('sales').update({ discount: r2(c.discount), promo_amount: c.promo, promo_company: c.promoCompany || null }).eq('invoice_id', invId).eq('product_id', c.productId);
           if(promoErr) throw promoErr;
         }
       } catch(promoErr2){
         alert('Sale saved, but promo could not be saved — run the promo SQL file (supabase-promo-v376.sql) in Supabase, then enter promo again if needed.');
+      }
+    }
+    if(t.emi > 0 && invId){
+      // Real paid incl. EMI extra, split over lines by payable share.
+      try {
+        let left = paid;
+        for(let i = 0; i < cart.length; i++){
+          const c = cart[i], pp = productById(c.productId);
+          const linePayable = r2((pp ? pp.price * c.qty : 0) - c.discount - (c.promo || 0) + emiAmountFor(pp ? pp.price * c.qty : 0, t.emiPct));
+          const linePaid = i === cart.length - 1 ? left : Math.min(left, r2(paid * linePayable / t.total));
+          left = r2(left - linePaid);
+          const { error: paidErr } = await sb.from('sales').update({ paid_amount: linePaid }).eq('invoice_id', invId).eq('product_id', c.productId);
+          if(paidErr) throw paidErr;
+        }
+      } catch(paidErr2){
+        alert('Sale saved, but the EMI paid amount could not be updated — check the sale in the Sales list.');
       }
     }
     const memoNo = String(f.get('memo') || '').trim();
@@ -4539,7 +4561,7 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   }
   if(payParts.some(x => /^installment \(\s*\)$/i.test(x.m))){ alert('Type the installment name.'); return; }
   const paymentMethod = payParts.length ? payParts.map(x => x.m + ' ৳' + x.a).join(' + ') : 'Cash';
-  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount: r2(discount - emiAmount), promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: paymentMethod, paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
+  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount: r2(discount), promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: paymentMethod, paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
   try {
     const { error } = await sb.from('sales').update(upd).eq('id', editSaleId);
     if(error) throw error;
@@ -6448,8 +6470,7 @@ async function loadSalesReport(date, force){
     for(const r of rows || []){
       const g = byBranch.get(r.branch_id) || { invoices: new Set(), nullInv: 0, pcs: 0, amount: 0, discount: 0, promo: 0, profit: 0, details: [] }; g.details.push(r);
       if(r.invoice_id) g.invoices.add(r.invoice_id); else g.nullInv++;
-      const emiAmt = emiAmountFor(Number(r.quantity || 0) * Number(r.unit_price || 0), emiPctFromPayment(r.payment_method));
-      const d = r2(Number(r.discount || 0) + (/^promo\b/i.test(r.discount_type || '') ? 0 : emiAmt));
+      const d = r2(Number(r.discount || 0)); // real discount; EMI extra is not discount
       const promo = (/^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0) + Number(r.promo_amount || 0);
       g.pcs += Number(r.quantity || 0);
       g.discount = r2(g.discount + (/^promo\b/i.test(r.discount_type || '') ? 0 : d));
@@ -7527,8 +7548,7 @@ function allShowroomHtml(){
       const qty = r ? Number(r.quantity || 0) : 0;
       const oldPromo = r && /^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0;
       const promo = r ? oldPromo + Number(r.promo_amount || 0) : 0;
-      const emiAmt = r ? emiAmountFor(qty * Number(r.unit_price || 0), emiPctFromPayment(r.payment_method)) : 0;
-      const discount = r ? r2(Number(r.discount || 0) - oldPromo + (oldPromo > 0 ? 0 : emiAmt)) : 0;
+      const discount = r ? r2(Number(r.discount || 0) - oldPromo) : 0; // real discount; EMI extra separate
       const instRemake = r ? installmentRemarks(r.payment_method) : '';
       const amt = r ? r2(qty * Number(r.unit_price || 0)) : 0; // Sales Amount = MRP (Afia, 2026-12-21)
       totQty += qty; totAmt += amt; totPromo += promo; totDiscount += discount;
@@ -7622,11 +7642,11 @@ async function searchImei(){
     for(const p of prods){
       let soldHtml = '';
       const { data: sales } = await sb.from('sales')
-        .select('branch_id,created_at,voided,quantity,unit_price,discount,promo_amount')
+        .select('branch_id,created_at,voided,quantity,unit_price,discount,promo_amount,payment_method')
         .eq('product_imei', p.imei).eq('voided', false).order('created_at', { ascending: false }).limit(1);
       const inStock = Number(p.quantity || 0) > 0;
       if(sales && sales.length && !inStock){
-        soldHtml = `<br>Sold from <b>${esc(branchName(sales[0].branch_id))}</b> on ${esc(dateOf(sales[0].created_at))} · ${money(Number(sales[0].quantity || 1) * Number(sales[0].unit_price || 0) - Number(sales[0].discount || 0) - Number(sales[0].promo_amount || 0))}`;
+        soldHtml = `<br>Sold from <b>${esc(branchName(sales[0].branch_id))}</b> on ${esc(dateOf(sales[0].created_at))} · ${money(Number(sales[0].quantity || 1) * Number(sales[0].unit_price || 0) - Number(sales[0].discount || 0) - Number(sales[0].promo_amount || 0) + emiAmountFor(Number(sales[0].quantity || 1) * Number(sales[0].unit_price || 0), emiPctFromPayment(sales[0].payment_method)))}`;
       }
       parts.push(`<div style="background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:14px;margin-bottom:8px;line-height:1.7">
         <b>${nm(p.name)}${p.variant ? ' ' + esc(p.variant) : ''}${p.color ? ' — ' + esc(p.color) : ''}</b>
@@ -7920,7 +7940,7 @@ async function loadStaffRanking(){
     const branches = listableBranches().filter(b => b.name !== 'Sheba Warehouse');
     const rows = branches.map(b => {
       const ss = (sales || []).filter(s => s.branch_id === b.id);
-      return { name: b.name, pcs: ss.reduce((a, s) => a + Number(s.quantity || 0), 0), value: r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0) - emiAmountFor(Number(s.quantity || 0) * Number(s.unit_price || 0), emiPctFromPayment(s.payment_method)), 0)) };
+      return { name: b.name, pcs: ss.reduce((a, s) => a + Number(s.quantity || 0), 0), value: r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0), 0)) };
     }).sort((a, b) => b.value - a.value);
     const medals = ['🥇', '🥈', '🥉'];
     box.innerHTML = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)"><div style="background:linear-gradient(135deg,#92400e,#f59e0b);color:#fff;padding:18px;text-align:center"><b style="font-size:18px">🏆 Staff Ranking</b><br>' + esc(month) + '</div><table style="width:100%;border-collapse:collapse"><tr><th>Rank</th><th>Showroom</th><th>Qty</th><th>Sales Value</th></tr>'
@@ -8135,7 +8155,7 @@ function tallyBuildVouchers(rows, prodById, invNoById, mappings){
     g.received = r2(g.received + Number(r.paid_amount || 0));
     const qty = Number(r.quantity || 0), rate = Number(r.unit_price || 0);
     const emi = emiAmountFor(qty * rate, emiPctFromPayment(r.payment_method));
-    const d = r2(Number(r.discount || 0) + (/^promo\b/i.test(r.discount_type || '') ? 0 : emi));
+    const d = r2(Number(r.discount || 0)); // real discount; EMI charge is its own ledger, not discount
     const promo = r2((/^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0) + Number(r.promo_amount || 0));
     const discount = r2(/^promo\b/i.test(r.discount_type || '') ? 0 : d);
     const prod = prodById.get(r.product_id) || {};
@@ -8540,8 +8560,7 @@ function expenseReportRows(expenses, sales){
   };
   (sales || []).forEach(r => {
     const g = groupFor(dateOf(r.created_at), r.branch_id);
-    const emiAmt = emiAmountFor(Number(r.quantity || 0) * Number(r.unit_price || 0), emiPctFromPayment(r.payment_method));
-    const d = r2(Number(r.discount || 0) + (/^promo\b/i.test(r.discount_type || '') ? 0 : emiAmt));
+    const d = r2(Number(r.discount || 0)); // real discount; EMI extra is not discount/expense
     g.promo = r2(g.promo + (/^promo\b/i.test(r.discount_type || '') ? Number(r.discount || 0) : 0) + Number(r.promo_amount || 0));
     g.discount = r2(g.discount + (/^promo\b/i.test(r.discount_type || '') ? 0 : d));
   });
