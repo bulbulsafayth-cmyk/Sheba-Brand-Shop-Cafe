@@ -46,10 +46,10 @@ function check(name, ok, extra) {
     [...pageErrors, ...errors].slice(0, 3).join(' | '));
   if (resourceErrors.length) console.log('  NOTE resource load failures (CDN):', resourceErrors.length);
 
-  check('storage guard admin tab + meter + locked archive (v4.28)', !!document.querySelector('[data-tab="storageguard"].adminOnly') && !!document.getElementById('sgMeter') && document.getElementById('sgArchiveBtn').disabled === true && !!window.__sg);
+  check('storage guard admin tab + meter + locked archive (v4.29)', !!document.querySelector('[data-tab="storageguard"].adminOnly') && !!document.getElementById('sgMeter') && document.getElementById('sgArchiveBtn').disabled === true && !!window.__sg);
   check('login has Admin / Showroom Manager toggle tabs', !!document.getElementById('loginTabAdmin') && !!document.getElementById('loginTabManager'));
   check('single login form with User ID + password + Show toggle', !!document.getElementById('loginForm') && !!document.getElementById('loginEmail') && !!document.getElementById('loginPass') && !!document.getElementById('loginPwEye'));
-  check('login header shows the shop name', /Sheba Brand Shop Cafe/.test(document.getElementById('authPanel')?.textContent || ''));
+  check('login header shows SeaWave name + logo (v4.37)', /SeaWave Brandshop Cafe Sales System/.test(document.getElementById('authPanel')?.textContent || '') && !!document.querySelector('.loginlogo') && /^SeaWave Brandshop Cafe Sales System$/.test(document.title) && /SeaWave Brandshop Cafe Sales System/.test(document.querySelector('header')?.textContent || '') && !!document.querySelector('.brandlogo'));
   check('login toggle defaults to Admin', document.getElementById('loginTabAdmin').classList.contains('active') && document.getElementById('loginEmail').placeholder === 'Admin ID');
   const eyes = document.querySelectorAll('.pw-eye').length;
   check('one password Show button', eyes === 1, `got ${eyes}`);
@@ -155,7 +155,7 @@ function check(name, ok, extra) {
   // v1.73: POS IMEI scan for managers on mobile
   check('sale IMEI scan button + handler', !!document.getElementById('saleScanBtn') && /async function handleSaleScan\(code\)/.test(html) && /async function startImeiScan\(onCode\)/.test(html));
   // v1.74: Other payment renamed Installment with dropdown (all showrooms)
-  check('installment payment option', !!document.querySelector('#payChips button[data-v="Installment"]') && !document.querySelector('#payChips button[data-v="Other"]') && [...document.querySelectorAll('#installmentSel option')].map(o => o.textContent).join('|') === 'Top Pay|Plam Pay|Sohoj Kisti|Hire Purchase|E-Rin|Other' && /const INSTALLMENT_OPTIONS = /.test(html));
+  check('installment payment option', !!document.querySelector('#payChips button[data-v="Installment"]') && !document.querySelector('#payChips button[data-v="Other"]') && [...document.querySelectorAll('#installmentSel option')].map(o => o.textContent).join('|') === 'Top Pay|Plam Pay|Sohoj Kisti|Hire Purchase|E-Rin|City Bank Plc|Brac Bank|Eastern Bank|Dutch Bangla Bank|Other' && /const INSTALLMENT_OPTIONS = /.test(html));
   // v1.75: sale Preview in Daily Sales Report
   check('sale preview modal + handler', !!document.getElementById('salePreviewModal') && /function openSalePreview\(key\)/.test(html) && /data-preview=/.test(html));
   check('card report builder exists in source', /function cardParts/.test(html) && /function loadCardReport/.test(html) && /function cardReportHtml/.test(html) && /function cardTransitFormHtml/.test(html));
@@ -346,7 +346,7 @@ function check(name, ok, extra) {
     const u = window.__updates[0] || {};
     return prefill && blocked && infoOk && u.payment_method === 'Bkash (to One Bank) \u09f317999' && u.paid_amount === 17999;
   })());
-  check('promo deducted: cart total + RPC discount includes promo + no promo expense option', /total: r2\(gross - disc - promo\)/.test(html) && /discount: r2\(c\.discount \+ \(c\.promo \|\| 0\)\)/.test(html) && !/<option>Promo<\/option>/.test(html));
+  check('promo deducted: cart total + RPC discount includes promo + no promo expense option', /total: r2\(gross - disc - promo \+ emi\)/.test(html) && /discount: r2\(c\.discount \+ \(c\.promo \|\| 0\)\)/.test(html) && !/<option>Promo<\/option>/.test(html));
   check('daily sales sheet has no promo expense row', !/Promo \(company will pay back\)/.test(html));
   // v3.82: Honor X5c Plus in model list (Honor showroom filter + SPC all)
   check('model list has Honor X5c Plus once', (html.match(/<option>Honor X5c Plus<\/option>/g) || []).length === 1);
@@ -782,7 +782,7 @@ function check(name, ok, extra) {
       && /Galaxy A17 6\/128 Gb/.test(editor) && /Galaxy Tab A11 Wifi 4\/64 Gb/.test(editor)
       && !/S26 Ultra/.test(editor);
     return defaultsOk && xmlOk && xlsOk && editorOk
-      && /cafe_tally_name_mappings/.test(html) && /Version 4\.28/.test(html);
+      && /cafe_tally_name_mappings/.test(html) && /Version 4\.39/.test(html);
   })(), 'tally mapping fixture failed');
 
   // v4.04: Notice rename + Text Notice + server once-only receipt
@@ -790,11 +790,11 @@ function check(name, ok, extra) {
     && /data-ntab="voice"/.test(html) && /data-ntab="text"/.test(html)
     && /Send Text Notice/.test(html) && /I Understand/.test(html)
     && /cafe_notice_receipts/.test(html) && /notice_type:'text'/.test(html)
-    && /Version 4\.28/.test(html));
+    && /Version 4\.39/.test(html));
 
   // v4.06: Dashboard sales MRP
   check('Dashboard Today/Total sales MRP, profit unchanged', /saleMrpAmt\(s\).*MRP \(Afia/.test(html)
-    && /mrpSalesTotal/.test(html) && /Version 4\.28/.test(html));
+    && /mrpSalesTotal/.test(html) && /Version 4\.39/.test(html));
 
   // v4.07: Colour Other + type everywhere
   check('Colour Other type in add/edit/manual/sell/bulk/bulk-edit', (() => {
@@ -847,7 +847,7 @@ function check(name, ok, extra) {
       return mgrMobile && mgrAcc && mgrAcc2 && mgrWithImei && adminMobile && delMobile && delAcc && delWithImei
         && /Mobile cannot be sent to showroom without IMEI/.test(html)
         && /Please enter IMEI first\. Sale cannot be saved without IMEI\./.test(html)
-        && /Version 4\.28/.test(html);
+        && /Version 4\.39/.test(html);
     } catch(e) { return false; }
   })());
 
@@ -890,7 +890,7 @@ function check(name, ok, extra) {
       window.eval('applySellSinglePrice()');
       const singleOk = document.getElementById('sellPurchasePrice').value === '83584'
         && document.getElementById('sellPrice').value === '88599';
-      return bulkOk && singleOk && /Version 4\.28/.test(html);
+      return bulkOk && singleOk && /Version 4\.39/.test(html);
     } catch(e) { return false; }
   })());
 
@@ -959,7 +959,7 @@ function check(name, ok, extra) {
       window.eval('applySellSinglePrice()');
       const singleOk=document.getElementById('sellPurchasePrice').value==='36760'
         && document.getElementById('sellPrice').value==='37999';
-      return bulkOk && singleOk && /Version 4\.28/.test(html);
+      return bulkOk && singleOk && /Version 4\.39/.test(html);
     } catch(e){ return false; }
   })());
 
@@ -997,7 +997,7 @@ function check(name, ok, extra) {
       document.getElementById('sellVariant').value='';
       window.eval('applySellSinglePrice()');
       const singleOk=document.getElementById('sellPurchasePrice').value==='6570' && document.getElementById('sellPrice').value==='6999';
-      return bulkOk && singleOk && /Version 4\.28/.test(html);
+      return bulkOk && singleOk && /Version 4\.39/.test(html);
     } catch(e){ return false; }
   })());
 
@@ -1035,7 +1035,7 @@ function check(name, ok, extra) {
       document.getElementById('sellVariant').value='12/256GB';
       window.eval('applySellSinglePrice()');
       const singleOk=document.getElementById('sellPurchasePrice').value==='94350' && document.getElementById('sellPrice').value==='99999';
-      return bulkOk && singleOk && /Version 4\.28/.test(html);
+      return bulkOk && singleOk && /Version 4\.39/.test(html);
     } catch(e){ return false; }
   })());
 
@@ -1079,17 +1079,17 @@ function check(name, ok, extra) {
       const ssel=document.querySelector('.vc-select[data-target="sellVariant"]');
       const singleMultiOk=ssel.value==='' && document.getElementById('sellVariant').value==='' && [...ssel.options].map(o=>o.value).join(',')===',8/128GB,8/256GB,__other';
       ssel.value='8/128GB'; ssel.dispatchEvent(new window.Event('change',{bubbles:true}));
-      return multiOk && pickOk && singleVarOk && singleMultiOk && /Version 4\.28/.test(html);
+      return multiOk && pickOk && singleVarOk && singleMultiOk && /Version 4\.39/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
 
   check('rain background canvas + time sky, no brand paint override', (() => {
     const cv=document.getElementById('rainBg');
-    return !!cv && /rainBg/.test(html) && /Asia\/Dhaka/.test(html) && !/brandColours/.test(html) && /Version 4\.28/.test(html) && /lineWidth=\.7/.test(html) && /rgba\(190,220,255,\.45\)/.test(html) && !/createRadialGradient\(10,9/.test(html);
+    return !!cv && /rainBg/.test(html) && /Asia\/Dhaka/.test(html) && !/brandColours/.test(html) && /Version 4\.39/.test(html) && /lineWidth=\.7/.test(html) && /rgba\(190,220,255,\.45\)/.test(html) && !/createRadialGradient\(10,9/.test(html);
   })());
 
   check('opening tone 2 chords', /\[392,587\],\[523,784\],\[659,988\],\[784,1175\]/.test(html) && /Opening tone/.test(html));
-  check('dark mode bright clear contrast', /Dark mode bright\/clear/.test(html) && /body\.dark \.card \.value\{color:#7dd3fc/.test(html) && /body\.dark table th\{background:#1d3461!important;color:#ffffff/.test(html) && /body\.dark select,body\.dark input,body\.dark textarea\{background:#0b1529!important;color:#ffffff!important/.test(html) && /Version 4\.28/.test(html));
+  check('dark mode bright clear contrast', /Dark mode bright\/clear/.test(html) && /body\.dark \.card \.value\{color:#7dd3fc/.test(html) && /body\.dark table th\{background:#1d3461!important;color:#ffffff/.test(html) && /body\.dark select,body\.dark input,body\.dark textarea\{background:#0b1529!important;color:#ffffff!important/.test(html) && /Version 4\.39/.test(html));
   check('report middle alignment + all showroom model variant', (() => {
     try {
       const cssOk = /#reports th,#reports td\{text-align:center!important;vertical-align:middle!important/.test(html)
@@ -1105,7 +1105,7 @@ function check(name, ok, extra) {
       wrap.innerHTML='<table><tr><th>Model Name</th></tr><tr><td>Galaxy A08 4/64GB</td></tr></table>';
       const td=wrap.querySelector('td');
       const alignOk = window.getComputedStyle(td).textAlign==='center' && window.getComputedStyle(td).verticalAlign==='middle';
-      return cssOk && modelOk && joinOk && alignOk && /Version 4\.28/.test(html);
+      return cssOk && modelOk && joinOk && alignOk && /Version 4\.39/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
   check('weather theme mapping + pill + open-meteo', (() => {
@@ -1116,7 +1116,7 @@ function check(name, ok, extra) {
         && f(2,12).kind==='snow' && f(2,26).kind==='cloudy';
       return ok && !!document.getElementById('weatherPill')
         && /api\.open-meteo\.com/.test(html) && /shebaWeather/.test(html)
-        && /lineWidth=\.7/.test(html) && /Version 4\.28/.test(html);
+        && /lineWidth=\.7/.test(html) && /Version 4\.39/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
   check('sheet installment remarks + report remarks kept', (() => {
@@ -1133,7 +1133,7 @@ function check(name, ok, extra) {
       const ok=out.length===2 && out[0]==='Realme C100i 4/128GB — Installment (Top Pay)' && out[1]==='Galaxy A08 4/64GB — Installment (Sohoj Kisti)';
       const htmlOk=/sheet-remarks">Remarks\$\{sheetInstallmentRemarks\(sales\)/.test(html);
       const reportOk=/installmentRemarks\(\[g\.payment/.test(html) && /'Remarks'\]\)\}/.test(html);
-      return ok && htmlOk && reportOk && /Version 4\.28/.test(html);
+      return ok && htmlOk && reportOk && /Version 4\.39/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
   check('receiving same model+color qty grouped, total same', (() => {
@@ -1156,7 +1156,239 @@ function check(name, ok, extra) {
         && out[3].color==='Blue' && out[3].qty===2 && out[4].qty===3
         && out.reduce((a,r)=>a+r.qty,0)===rows.reduce((a,r)=>a+r.qty,0);
       const wired=/const recList = groupReceivingRows\(/.test(html);
-      return ok && wired && /Version 4\.28/.test(html);
+      return ok && wired && /Version 4\.39/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
+
+  check('winter theme toggle + snow caps + tab burst (v4.29)', (() => {
+    try {
+      const b=document.getElementById('winterBtn');
+      const st=window.__winterState&&window.__winterState();
+      const caps=/body\.winter header::before/.test(html)&&/body\.winter \.card::before/.test(html);
+      const printClean=/@media print\{#snowBurst,#winterBtn\{display:none/.test(html);
+      const burstOk=typeof window.__snowBurst==='function'&&/closest\('\.tabs button/.test(html)&&(!window.CanvasRenderingContext2D||window.__snowBurst(50,50)>0);
+      const onOk=!!b&&st&&st.winter===true&&st.effective==='snow'&&document.body.classList.contains('winter');
+      if(b) b.click();
+      const st2=window.__winterState();
+      const offOk=st2.winter===false&&st2.effective===st2.kind&&!document.body.classList.contains('winter')&&window.__snowBurst(50,50)===0;
+      if(b) b.click();
+      return onOk&&offOk&&caps&&printClean&&burstOk&&/shebaWinter/.test(html)&&/Version 4\.39/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
+
+  check('EMI under Promo + Card Sale Settlement (v4.31)', (() => {
+    try {
+      const pct=window.eval('emiPctFromPayment'), amt=window.eval('emiAmountFor'),
+            lab=window.eval('installmentLabel'), rem=window.eval('installmentRemarks'),
+            sheet=window.eval('sheetInstallmentRemarks'), totals=window.eval('dailySheetTotals'),
+            cardParts=window.eval('cardParts'), parseParts=window.eval('parseBreakdownParts');
+      const pay='Installment (City Bank Plc EMI 5%) ৳29293.95';
+      const helpersOk = pct(pay)===5 && amt(27899,5)===1394.95 && lab('Brac Bank',5)==='Brac Bank EMI 5%'
+        && lab('Top Pay',0)==='Top Pay' && pct('Installment (Top Pay) ৳100')===0
+        && rem(pay)==='Installment (City Bank Plc EMI 5%)'
+        && sheet([{name:'Galaxy A08',variant:'4/64GB',payment:pay}])[0]==='Galaxy A08 4/64GB — Installment (City Bank Plc EMI 5%)';
+      const sale={name:'Galaxy A08',variant:'4/64GB',payment:pay,total:29293.95,discount:0,promoAmount:0,discountType:''};
+      const st=totals([sale],[]);
+      const sheetOk = st.salesTotal===29293.95 && st.expTotal===0;
+      // EMI field under Promo (New + Edit), bank dropdown, manual % after bank
+      const banks=['City Bank Plc','Brac Bank','Eastern Bank','Dutch Bangla Bank'];
+      const promo=document.getElementById('salePromoAmount'), emiBank=document.getElementById('saleEmiBank'), emiPct=document.getElementById('saleEmiPct');
+      const esPromo=document.getElementById('esPromoAmount'), esBank=document.getElementById('esEmiBank'), esPct=document.getElementById('esEmiPct');
+      const after=(a,b)=>!!(a&&b&&(a.compareDocumentPosition(b)&4));
+      const opts=[...emiBank.options].map(o=>o.textContent);
+      const esOpts=[...esBank.options].map(o=>o.textContent);
+      const placeOk = after(promo,emiBank) && after(esPromo,esBank)
+        && opts.join('|')==='No EMI|'+banks.join('|') && esOpts.join('|')==='No EMI|'+banks.join('|')
+        && emiPct.disabled===true && esPct.disabled===true
+        && !document.getElementById('installmentEmiPct')
+        && !document.querySelector('#splitBox .sp-emi');
+      // Select bank -> % enables, Step 3 provider syncs, payment label carries bank+%
+      emiBank.value='City Bank Plc'; emiBank.dispatchEvent(new window.Event('change'));
+      emiPct.value='5'; emiPct.dispatchEvent(new window.Event('input'));
+      const splitRow=document.querySelector('#splitBox .sp-row[data-m="Installment"]');
+      const splitSel=splitRow?splitRow.querySelector('select'):null;
+      const syncOk = emiPct.disabled===false && splitSel && splitSel.value==='City Bank Plc'
+        && window.eval('currentEmiPct()')===5 && window.eval('currentEmiBank()')==='City Bank Plc';
+      const amtInput=splitRow?splitRow.querySelector('input'):null;
+      if(amtInput){ amtInput.value='29293.95'; amtInput.dispatchEvent(new window.Event('input')); }
+      const payOk = window.eval('getSalePaymentMethod()')==='Installment (City Bank Plc EMI 5%) ৳29293.95';
+      // Card Sale: EMI counts like card, non-EMI installment stays out
+      const cp=cardParts(pay,29293.95);
+      const cpSplit=cardParts('Cash ৳5000 + Installment (Brac Bank EMI 3%) ৳20000',25000);
+      const cardOk = cp.length===1 && cp[0].name==='EMI City Bank Plc' && cp[0].amount===29293.95
+        && cpSplit.length===1 && cpSplit[0].name==='EMI Brac Bank' && cpSplit[0].amount===20000
+        && cardParts('Installment (Top Pay) ৳21999',21999).length===0
+        && cardParts('Installment (City Bank Plc) ৳21999',21999).length===0;
+      // Settlement tick parsing + charge/credit for EMI entry
+      const tick=parseParts('EMI City Bank Plc-29293.95 MTB Pos-23999');
+      const charge=window.eval("serverChargeRates = {'EMI City Bank Plc': 2}; autoChargeFor([{name:'EMI City Bank Plc', amount:29293.95}])");
+      const settleOk = tick.length===2 && tick[0].name==='EMI City Bank Plc' && tick[0].amount===29293.95
+        && tick[1].name==='MTB Pos' && tick[1].amount===23999 && charge===585.88
+        && /'EMI City Bank Plc','EMI Brac Bank','EMI Eastern Bank','EMI Dutch Bangla Bank'/.test(html)
+        && /alert\('Auto Credit is off\. Use Settlement\.'\); return;/.test(html);
+      const wired=/discount: r2\(c\.discount \+ \(c\.promo \|\| 0\)\)/.test(html)
+        && /profit: r2\(total - emiAmount/.test(html) && /EMI Charge/.test(html)
+        && /Version 4\.39/.test(html);
+      return helpersOk && sheetOk && placeOk && syncOk && payOk && cardOk && settleOk && wired;
+    } catch(e){ console.log(e); return false; }
+  })());
+
+  check('EMI amount auto-fill Step 3 (v4.32)', (() => {
+    try {
+      const emiBank=document.getElementById('saleEmiBank'), emiPct=document.getElementById('saleEmiPct');
+      const instRow=document.querySelector('#splitBox .sp-row[data-m="Installment"]');
+      const instInp=instRow.querySelector('input');
+      const cashInp=document.querySelector('#splitBox .sp-row[data-m="Cash"] input');
+      window.eval("state.products=[{id:'emi-test',name:'vivo Test',price:20056.11,qty:5,branch:'x',category:'Mobile'}]; cart=[{productId:'emi-test',qty:1,discount:0,promo:0}];");
+      instInp.value=''; cashInp.value='';
+      emiBank.value='City Bank Plc'; emiBank.dispatchEvent(new window.Event('change'));
+      emiPct.value='5'; emiPct.dispatchEvent(new window.Event('input'));
+      const autoOk = instInp.value==='21058.92' && document.getElementById('salePaid').value==='21058.92'
+        && window.eval('getSalePaymentMethod()')==='Installment (City Bank Plc EMI 5%) ৳21058.92';
+      emiPct.value='10'; emiPct.dispatchEvent(new window.Event('input'));
+      const pctOk = instInp.value==='22061.72';
+      cashInp.value='2061.72'; cashInp.dispatchEvent(new window.Event('input'));
+      const splitOk = instInp.value==='20000' && document.getElementById('salePaid').value==='22061.72';
+      instInp.value='15000'; instInp.dispatchEvent(new window.Event('input'));
+      window.eval("cart[0].discount=1000; updateSalePreview();");
+      const manualOk = instInp.value==='15000';
+      window.eval("cart[0].discount=0;");
+      // Edit Sale: bank + % auto-fills, discount change follows, manual stays
+      window.eval("state.sales=[{id:'es-emi',customer:'',phone:'',date:'2026-12-26',name:'vivo Test',variant:'4/64GB',imei:'',qty:1,unitPrice:20056.11,discount:0,discountType:'',promoAmount:0,promoCompany:'',payment:'Cash',total:20056.11,voided:false}]; editSale('es-emi');");
+      const esBank=document.getElementById('esEmiBank'), esPct=document.getElementById('esEmiPct');
+      esBank.value='City Bank Plc'; esBank.dispatchEvent(new window.Event('change'));
+      esPct.value='5'; esPct.dispatchEvent(new window.Event('input'));
+      const esInst=document.querySelector('#esPayBox .sp-row[data-m="Installment"] input');
+      const esAutoOk = esInst.value==='21058.92';
+      const esDisc=document.getElementById('esDiscount');
+      esDisc.value='1058.92'; esDisc.dispatchEvent(new window.Event('input'));
+      const esFollowOk = esInst.value==='20000';
+      esInst.value='12000'; esInst.dispatchEvent(new window.Event('input'));
+      const esPrice=document.getElementById('esPrice');
+      esPrice.value='21056.11'; esPrice.dispatchEvent(new window.Event('input'));
+      const esManualOk = esInst.value==='12000';
+      return autoOk && pctOk && splitOk && manualOk && esAutoOk && esFollowOk && esManualOk && /Version 4\.39/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
+
+  check('EMI months field + remarks, Card Sale exact (v4.32)', (() => {
+    try {
+      const lab=window.eval('installmentLabel'), mo=window.eval('emiMonthsFromPayment'),
+            rem=window.eval('installmentRemarks'), cardParts=window.eval('cardParts'),
+            tally=window.eval('tallyLedgerName'), parseParts=window.eval('parseBreakdownParts');
+      const pay='Installment (City Bank Plc EMI 5%, 12 months) ৳21058.92';
+      const helpersOk = lab('City Bank Plc',5,12)==='City Bank Plc EMI 5%, 12 months'
+        && lab('City Bank Plc',5,0)==='City Bank Plc EMI 5%' && mo(pay)===12
+        && rem(pay)==='Installment (City Bank Plc EMI 5%, 12 months)'
+        && tally('Installment (City Bank Plc EMI 5%, 12 months)')==='City Bank Plc';
+      const cp=cardParts(pay,21058.92);
+      const tick=parseParts('EMI City Bank Plc-21058.92');
+      const cardOk = cp.length===1 && cp[0].name==='EMI City Bank Plc' && cp[0].amount===21058.92
+        && tick.length===1 && tick[0].name==='EMI City Bank Plc' && tick[0].amount===21058.92;
+      const emiBank=document.getElementById('saleEmiBank'), emiPct=document.getElementById('saleEmiPct'),
+            emiMo=document.getElementById('saleEmiMonths');
+      const fieldsOk = !!emiMo && !!document.getElementById('esEmiMonths');
+      emiBank.value='City Bank Plc'; emiBank.dispatchEvent(new window.Event('change'));
+      emiMo.value='12'; emiPct.value='5'; emiPct.dispatchEvent(new window.Event('input'));
+      const newOk = emiMo.disabled===false && /Installment \(City Bank Plc EMI 5%, 12 months\)/.test(window.eval('getSalePaymentMethod()'));
+      window.eval("state.sales=[{id:'es-emi2',customer:'',phone:'',date:'2026-12-26',name:'vivo Test',variant:'4/64GB',imei:'',qty:1,unitPrice:20056.11,discount:-1002.81,discountType:'',promoAmount:0,promoCompany:'',payment:'Installment (City Bank Plc EMI 5%, 12 months) ৳21058.92',total:21058.92,voided:false}]; editSale('es-emi2');");
+      const esMo=document.getElementById('esEmiMonths');
+      const esOk = esMo.value==='12' && esMo.disabled===false
+        && window.eval('esReadPay()')[0].m==='Installment (City Bank Plc EMI 5%, 12 months)';
+      return helpersOk && cardOk && fieldsOk && newOk && esOk;
+    } catch(e){ console.log(e); return false; }
+  })());
+
+  check('EMI save: extra is not discount (v4.33)', (() => {
+    try {
+      // Screenshot case: MRP 20056.11 + EMI 5% = payable 21058.92, discount 0.
+      // Stored/RPC discount must stay 0 (real discount), never -1002.81.
+      const noNegative = !/discount: r2\(c\.discount \+ \(c\.promo \|\| 0\) - emiAmountFor/.test(html)
+        && !/discount: r2\(discount - emiAmount\)/.test(html)
+        && !/Number\(x\.discount \|\| 0\) \+ \(legacyPromoType \? 0 : emiAmount\)/.test(html);
+      const rpcOk = /p_items: cart\.map\(c => \(\{ product_id: c\.productId, quantity: c\.qty, discount: r2\(c\.discount \+ \(c\.promo \|\| 0\)\) \}\)\)/.test(html)
+        && /p_paid_amount: t\.emi > 0 \? Math\.min\(paid, r2\(t\.gross - t\.disc - t\.promo\)\) : paid/.test(html)
+        && /paid_amount: linePaid/.test(html);
+      const editOk = /discount: r2\(discount\), promo_amount: promo/.test(html);
+      const rowsFn = window.eval('expenseReportRows');
+      const pay='Installment (City Bank Plc EMI 5%, 12 months) ৳21058.92';
+      const r0=rowsFn([],[{branch_id:'b1',quantity:1,unit_price:20056.11,discount:0,discount_type:'',promo_amount:0,payment_method:pay,created_at:'2026-12-26T12:00:00+06:00'}]);
+      const r1=rowsFn([],[{branch_id:'b1',quantity:1,unit_price:20056.11,discount:500,discount_type:'Reference (X)',promo_amount:0,payment_method:pay,created_at:'2026-12-26T12:00:00+06:00'}]);
+      const expOk = r0.length===0 && r1.length===1 && r1[0].discount===500 && r1[0].promo===0;
+      return noNegative && rpcOk && editOk && expOk && /Version 4\.39/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
+
+  check('left sidebar SeaWave brand logo+name+version + shortcut icon (v4.37)', (() => {
+    const sb=document.querySelector('.sidebar .side-brand');
+    const ok = !!sb && !!sb.querySelector('.sidelogo')
+      && /SeaWave Brandshop Cafe/.test(sb.textContent)
+      && /Sales System/.test(sb.textContent)
+      && /Version 4\.39/.test(sb.textContent)
+      && sb.compareDocumentPosition(document.querySelector('.sidebar .tabs')) & 4;
+    const icons=[...document.querySelectorAll('link[rel~="icon"]')].map(l=>l.getAttribute('href')||'');
+    const iconOk = icons.some(h=>h.includes('icon.svg')) && icons.some(h=>h.startsWith('data:image/png'));
+    const manOk = /manifest\.webmanifest\?v=4\.39/.test(html) && /SeaWave Cafe/.test(html) && !/(?<![A-Za-z])Wave Brandshop/.test(html);
+    return ok && iconOk && manOk;
+  })());
+
+  check('category tabs Mobile/Accessories + price low-high (v4.37)', (() => {
+    try {
+      const branchEl=document.getElementById('branch');
+      branchEl.innerHTML='<option>Sheba Smartphone Cafe</option><option>Sheba Warehouse</option>';
+      branchEl.value='Sheba Smartphone Cafe';
+      window.eval(`state.products=[
+        {id:'m2',branch:'Sheba Smartphone Cafe',name:'Galaxy A08',brand:'Samsung',category:'Mobile',variant:'4/64GB',color:'',imei:'111',cost:26000,price:27899,qty:1},
+        {id:'m1',branch:'Sheba Smartphone Cafe',name:'Nokia 105',brand:'Nokia',category:'Mobile',variant:'',color:'',imei:'222',cost:1500,price:1850,qty:1},
+        {id:'a2',branch:'Sheba Smartphone Cafe',name:'Enco Buds3 Pro',brand:'Oppo',category:'Accessory',variant:'',color:'',imei:'',cost:3380,price:3499,qty:3},
+        {id:'a1',branch:'Sheba Smartphone Cafe',name:'Samsung 25W Charger',brand:'Samsung',category:'Accessories',variant:'',color:'',imei:'',cost:900,price:1200,qty:5},
+        {id:'o1',branch:'Sheba Smartphone Cafe',name:'Phone Cover',brand:'Other',category:'Other',variant:'',color:'',imei:'',cost:200,price:350,qty:2},
+        {id:'w1',branch:'Sheba Warehouse',name:'vivo Y05e',brand:'Vivo',category:'Mobile',variant:'4/64GB',color:'',imei:'333',cost:16000,price:17999,qty:1}
+      ]; saleCategoryTab='Mobile'; productCategoryTab='Mobile';`);
+      window.eval('updateSelects(); renderProducts();');
+      const saleOpts=[...document.getElementById('saleProduct').options].map(o=>o.value).filter(Boolean);
+      const saleTabs=document.getElementById('saleCatTabs').textContent;
+      const prodText1=document.getElementById('productsTable').textContent;
+      const mobileOk = JSON.stringify(saleOpts)===JSON.stringify(['m1','m2'])
+        && /Mobile/.test(saleTabs) && /Accessories/.test(saleTabs) && /2 pcs/.test(saleTabs) && /10 pcs/.test(saleTabs)
+        && prodText1.indexOf('Nokia 105') < prodText1.indexOf('Galaxy A08')
+        && !/Charger/.test(prodText1);
+      window.eval("setSaleCategory('Accessories'); setProductCategory('Accessories');");
+      const accOpts=[...document.getElementById('saleProduct').options].map(o=>o.value).filter(Boolean);
+      const prodText2=document.getElementById('productsTable').textContent;
+      const accOk = JSON.stringify(accOpts)===JSON.stringify(['o1','a1','a2'])
+        && prodText2.indexOf('Phone Cover') < prodText2.indexOf('Samsung 25W Charger')
+        && prodText2.indexOf('Samsung 25W Charger') < prodText2.indexOf('Enco Buds3 Pro')
+        && !/Nokia 105/.test(prodText2);
+      // search respects tab + price sort; hint when found in other tab
+      window.eval("setSaleCategory('Mobile');");
+      const search=document.getElementById('saleSearch');
+      search.value='charger'; search.dispatchEvent(new window.Event('input'));
+      const hintOk=/Nothing found in Mobile/.test(document.getElementById('saleSearchResults').textContent);
+      search.value=''; search.dispatchEvent(new window.Event('input'));
+      // warehouse branch also tabbed + sorted
+      branchEl.value='Sheba Warehouse';
+      window.eval('updateSelects();');
+      const whOpts=[...document.getElementById('saleProduct').options].map(o=>o.value).filter(Boolean);
+      const whOk=JSON.stringify(whOpts)===JSON.stringify(['w1']);
+      branchEl.value='Sheba Smartphone Cafe';
+      window.eval("saleCategoryTab='Mobile'; productCategoryTab='Mobile'; updateSelects(); renderProducts();");
+      return mobileOk && accOk && hintOk && whOk && /Version 4\.39/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
+  check('v4.39 Quantity niche 3 line Discount/Promo/EMI (New+Edit)', (() => {
+    try {
+      const lines=[...document.querySelectorAll('.dpe-lines')];
+      if(lines.length!==2) return false;
+      const labels=lines.map(g=>[...g.querySelectorAll('.dpe-line > .lbl')].map(e=>e.textContent.trim()));
+      const orderOk=labels.every(l=>l.length===3 && /^Discount/.test(l[0]) && /^Promo/.test(l[1]) && /^EMI/.test(l[2]));
+      const qty=document.getElementById('saleQty');
+      const pos=qty.compareDocumentPosition(lines[0]);
+      const qtyBefore=!!(pos & window.Node.DOCUMENT_POSITION_FOLLOWING);
+      const ids=['saleDiscount','salePromoAmount','saleEmiBank','saleEmiPct','saleEmiMonths','esDiscount','esPromoAmount','esEmiBank','esEmiPct','esEmiMonths'];
+      const once=ids.every(id=>document.querySelectorAll('#'+id).length===1);
+      const emiBanks=[...document.getElementById('saleEmiBank').options].map(o=>o.textContent);
+      return orderOk && qtyBefore && once && emiBanks.includes('City Bank Plc') && /Version 4\.39/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
   console.log(`\n${passed} passed, ${failed} failed`);

@@ -11,19 +11,19 @@
  "theme_color": "#14213d",
  "icons": [
   {
-   "src": "seawave-icon.svg?v=4.38",
+   "src": "seawave-icon.svg?v=4.39",
    "sizes": "192x192",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "seawave-icon.svg?v=4.38",
+   "src": "seawave-icon.svg?v=4.39",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "seawave-icon-maskable.svg?v=4.38",
+   "src": "seawave-icon-maskable.svg?v=4.39",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "maskable"
