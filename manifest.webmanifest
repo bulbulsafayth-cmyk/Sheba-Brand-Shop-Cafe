@@ -1,7 +1,7 @@
 {
  "name": "Sanguine Brandshop Cafe Sales System",
  "short_name": "Sanguine Cafe",
- "description": "Sanguine Brandshop Cafe Sales System — Showroom Management",
+ "description": "Sanguine Brandshop Cafe Sales System \u2014 Showroom Management",
  "lang": "en",
  "id": "./",
  "start_url": "./",
@@ -13,28 +13,28 @@
  ],
  "orientation": "portrait",
  "background_color": "#ffffff",
- "theme_color": "#14213d",
+ "theme_color": "#ffffff",
  "icons": [
   {
-   "src": "sanguine-icon.svg",
+   "src": "sanguine-icon.svg?v=4.45",
    "sizes": "192x192",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "sanguine-icon.svg",
+   "src": "sanguine-icon.svg?v=4.45",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "sanguine-icon-maskable.svg",
+   "src": "sanguine-icon-maskable.svg?v=4.45",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "maskable"
   },
   {
-   "src": "sanguine-icon.svg",
+   "src": "sanguine-icon.svg?v=4.45",
    "sizes": "any",
    "type": "image/svg+xml",
    "purpose": "any"
