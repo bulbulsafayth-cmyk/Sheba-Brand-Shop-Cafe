@@ -1,12 +1,18 @@
-// Sheba Brand Shop Cafe — Service Worker v4.45
+// Sheba Brand Shop Cafe — Service Worker v4.46
 // পেজ (index.html) সবসময় আগে ইন্টারনেট থেকে আনে, তাই নতুন ভার্সন আপলোড করলেই ফোনে নতুনটা চলে আসে।
 // ইন্টারনেট না থাকলে শেষ ক্যাশ-করা পেজ দেখায়। ডেটা (Supabase) কখনো ক্যাশ হয় না।
-const CACHE = 'sanguine-shell-v4.45';
+const CACHE = 'sanguine-shell-v4.46';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './sanguine-icon.svg', './sanguine-icon-maskable.svg'];
 
 self.addEventListener('install', e => {
+  // v4.46: do not take over automatically. The page shows
+  // "New version available" and only sends SKIP_WAITING when the
+  // user taps Update Now, so an open sale form is never reloaded away.
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
-  self.skipWaiting();
+});
+
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', e => {

@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.45">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.45">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.45">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.45">
+<link rel="manifest" href="manifest.webmanifest?v=4.46">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.46">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.46">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.46">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.45">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.46">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -672,7 +672,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#e0f2fe;border-color:#7dd3fc;color:#075985;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.45 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
+/* v4.46 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -686,12 +686,26 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 @keyframes spLoad{0%{transform:translateX(-110%)}100%{transform:translateX(410%)}}
 @media(prefers-reduced-motion:reduce){#sanguineSplash .sp-card,#sanguineSplash .sp-bar i{animation:none}}
 @media print{#sanguineSplash{display:none!important}}
+
+/* v4.46 update option: Check for Update + New version available banner */
+.side-update{margin-top:14px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px}
+.side-update .su-ver{color:#0f2a6b;font-weight:800;margin-bottom:8px}
+.side-update button{width:100%}
+body.dark .side-update{background:#16213d;border-color:#2a3a5f}
+body.dark .side-update .su-ver{color:#f8fafc}
+#updateBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99998;width:min(94vw,520px);box-sizing:border-box;background:#0a2347;color:#fff;border:1px solid rgba(201,162,75,.65);border-radius:16px;padding:14px 16px;box-shadow:0 18px 44px rgba(10,35,71,.35);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#updateBanner .ub-text{flex:1 1 220px;min-width:0}
+#updateBanner .ub-title{font-weight:800;font-size:15.5px}
+#updateBanner .ub-sub{font-size:12.5px;opacity:.88;margin-top:2px}
+#updateBanner button{flex:0 0 auto}
+#updateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:800}
+@media print{#updateBanner,.side-update,#checkUpdateBtn{display:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.45" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.46" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
 <script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:5500;var started=Date.now();function hide(){if(done)return;done=true;sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);setTimeout(hide,reduce?2000:7500);})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
@@ -949,14 +963,15 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.45" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.46" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.45</p>
+  <p>Brandshop Cafe Sales System · Version 4.46</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
   <button type="button" id="installAppBtn" class="secondary sm hidden" title="Install this app on your phone">⬇ Install App</button>
+  <button type="button" id="checkUpdateBtn" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
   <button type="button" id="winterBtn" class="secondary sm" title="Winter theme on / off" aria-pressed="true">❄️ Winter</button>
   <button type="button" id="darkBtn" class="secondary sm" title="Dark / Light">🌙</button>
   <span id="weatherPill" class="pill hidden" title="Cox's Bazar weather"></span>
@@ -966,11 +981,16 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
   <button id="passkeyBtn" class="secondary sm hidden" title="এই ডিভাইসে Face login চালু করুন">🪪 Face login চালু করুন</button>
  </div>
 </header>
+<div id="updateBanner" class="hidden" role="status" aria-live="polite">
+ <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
+ <button type="button" id="updateNowBtn" class="sm">Update Now</button>
+ <button type="button" id="updateLaterBtn" class="secondary sm">Later</button>
+</div>
 
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.45" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.46" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -996,7 +1016,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.45" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.45</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.46" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.46</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1014,6 +1034,11 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
    <label for="branch" style="color:#0f2a6b;font-weight:800;display:block;margin-bottom:8px">Showroom</label>
    <select id="branch" style="width:100%;max-width:100%;box-sizing:border-box;padding:11px 28px 11px 11px;border-radius:10px;border:0;text-overflow:ellipsis"></select>
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
+  </div>
+  <div class="side-update">
+   <div class="su-ver">Version 4.46</div>
+   <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
+   <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
  </aside>
  <div class="side-backdrop" id="sideBackdrop"></div>
@@ -1784,7 +1809,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.45 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.46 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -9572,9 +9597,142 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 });
 
 // ========== PWA (only hosted https works on the site) ==========
-if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-  navigator.serviceWorker.register('sw.js').then(function(reg){ if(reg && reg.update) reg.update(); }).catch(function(){});
-}
+// v4.46: Check for Update + "New version available" banner + Update Now.
+// Reload happens only when the user taps Update Now; saved data (Supabase)
+// and the login session are not touched, so nothing is lost.
+(function(){
+  var CURRENT_VERSION='4.46';
+  var banner=document.getElementById('updateBanner');
+  var bannerTitle=document.getElementById('updateBannerTitle');
+  var bannerSub=document.getElementById('updateBannerSub');
+  var updateNowBtn=document.getElementById('updateNowBtn');
+  var updateLaterBtn=document.getElementById('updateLaterBtn');
+  var sideStatus=document.getElementById('updateStatusSide');
+  var checkBtns=[document.getElementById('checkUpdateBtn'),document.getElementById('checkUpdateBtnSide')].filter(Boolean);
+  var swReg=null, waitingWorker=null, updateReady=false, reloading=false, lastCheck=0;
+
+  function parseVer(v){ var m=String(v||'').match(/(\d+)\.(\d+)/); return m?[+m[1],+m[2]]:null; }
+  function isNewer(remote,current){
+    var r=parseVer(remote), c=parseVer(current);
+    if(!r||!c) return false;
+    return r[0]>c[0] || (r[0]===c[0] && r[1]>c[1]);
+  }
+  window.__cafeUpdate={current:CURRENT_VERSION,isNewer:isNewer};
+
+  function showBanner(title,sub,showUpdate){
+    if(!banner) return;
+    if(bannerTitle) bannerTitle.textContent=title;
+    if(bannerSub) bannerSub.textContent=sub||'';
+    if(updateNowBtn) updateNowBtn.classList.toggle('hidden',!showUpdate);
+    banner.classList.remove('hidden');
+  }
+  function hideBanner(){ if(banner) banner.classList.add('hidden'); }
+  function showNewVersion(remote){
+    updateReady=true;
+    var label=remote?('Version '+remote+' is ready. '):'';
+    showBanner('New version available',label+'Tap Update Now to load it. Your saved data and login will stay.',true);
+    if(sideStatus) sideStatus.textContent='New version available'+(remote?(' (Version '+remote+')'):'');
+  }
+  function setChecking(on){
+    checkBtns.forEach(function(b){
+      b.disabled=!!on;
+      b.textContent=on?'Checking…':'↻ Check for Update';
+    });
+  }
+
+  function fetchRemoteVersion(){
+    // Cache-busted, no-store read of the live page; only the version label is read.
+    return fetch('index.html?update-check='+Date.now(),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+      .then(function(t){
+        var m=t.match(/Version\s+(\d+\.\d+)/);
+        return m?m[1]:null;
+      });
+  }
+
+  function checkForUpdate(manual){
+    var now=Date.now();
+    if(!manual && now-lastCheck<5*60*1000) return Promise.resolve(false);
+    lastCheck=now;
+    if(manual) setChecking(true);
+    var swCheck=Promise.resolve();
+    if(swReg && swReg.update) swCheck=swReg.update().catch(function(){});
+    return swCheck.then(function(){
+      if(swReg && swReg.waiting && navigator.serviceWorker.controller){
+        waitingWorker=swReg.waiting;
+        showNewVersion(null);
+        return true;
+      }
+      return fetchRemoteVersion().then(function(remote){
+        if(remote && isNewer(remote,CURRENT_VERSION)){ showNewVersion(remote); return true; }
+        if(manual){
+          showBanner('You are up to date','Version '+CURRENT_VERSION+' is the latest version.',false);
+          if(sideStatus) sideStatus.textContent='You are up to date (Version '+CURRENT_VERSION+').';
+        }
+        return false;
+      });
+    }).catch(function(){
+      if(manual){
+        showBanner('Could not check for updates','Please check your internet connection and try again.',false);
+        if(sideStatus) sideStatus.textContent='Could not check for updates.';
+      }
+      return false;
+    }).then(function(found){
+      if(manual) setChecking(false);
+      return found;
+    });
+  }
+
+  checkBtns.forEach(function(b){ b.addEventListener('click',function(){ checkForUpdate(true); }); });
+  if(updateLaterBtn) updateLaterBtn.addEventListener('click',hideBanner);
+  if(updateNowBtn) updateNowBtn.addEventListener('click',function(){
+    if(reloading) return;
+    reloading=true;
+    updateNowBtn.disabled=true;
+    updateNowBtn.textContent='Updating…';
+    var worker=waitingWorker || (swReg && swReg.waiting);
+    if(worker){
+      // New service worker takes over, then controllerchange reloads once.
+      try{ worker.postMessage({type:'SKIP_WAITING'}); }catch(e){}
+      setTimeout(function(){ location.reload(); },1800);
+    }else{
+      location.reload();
+    }
+  });
+
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(reloading) location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      swReg=reg;
+      if(reg.waiting && navigator.serviceWorker.controller){
+        waitingWorker=reg.waiting;
+        showNewVersion(null);
+      }
+      reg.addEventListener('updatefound',function(){
+        var installing=reg.installing;
+        if(!installing) return;
+        installing.addEventListener('statechange',function(){
+          if(installing.state==='installed' && navigator.serviceWorker.controller){
+            waitingWorker=reg.waiting||installing;
+            showNewVersion(null);
+          }
+        });
+      });
+      if(reg.update) reg.update().catch(function(){});
+      // Silent check on open, then hourly and when the app comes back to front.
+      setTimeout(function(){ checkForUpdate(false); },4000);
+      setInterval(function(){ checkForUpdate(false); },60*60*1000);
+      document.addEventListener('visibilitychange',function(){
+        if(!document.hidden) checkForUpdate(false);
+      });
+    }).catch(function(){
+      // No service worker (e.g. file://) — the button still checks the live version.
+      setTimeout(function(){ checkForUpdate(false); },4000);
+    });
+  }
+})();
 // v4.42: real Install App button (proper installed app, not a home-screen shortcut)
 (function(){
   var deferred=null;
