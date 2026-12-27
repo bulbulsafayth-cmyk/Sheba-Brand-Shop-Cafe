@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.46">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.46">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.46">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.46">
+<link rel="manifest" href="manifest.webmanifest?v=4.47">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.47">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.47">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.47">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.46">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.47">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -672,7 +672,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#e0f2fe;border-color:#7dd3fc;color:#075985;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.46 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
+/* v4.47 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -687,7 +687,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 @media(prefers-reduced-motion:reduce){#sanguineSplash .sp-card,#sanguineSplash .sp-bar i{animation:none}}
 @media print{#sanguineSplash{display:none!important}}
 
-/* v4.46 update option: Check for Update + New version available banner */
+/* v4.47 update option: Check for Update + New version available banner */
 .side-update{margin-top:14px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px}
 .side-update .su-ver{color:#0f2a6b;font-weight:800;margin-bottom:8px}
 .side-update button{width:100%}
@@ -705,7 +705,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.46" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.47" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
 <script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:5500;var started=Date.now();function hide(){if(done)return;done=true;sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);setTimeout(hide,reduce?2000:7500);})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
@@ -963,10 +963,10 @@ body.dark .side-update .su-ver{color:#f8fafc}
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.46" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.47" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.46</p>
+  <p>Brandshop Cafe Sales System · Version 4.47</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -990,7 +990,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.46" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.47" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1016,7 +1016,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.46" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.46</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.47" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.47</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1036,7 +1036,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.46</div>
+   <div class="su-ver">Version 4.47</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1809,7 +1809,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.46 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.47 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -4441,14 +4441,49 @@ window.deleteInvoice = async invoiceId => {
 
 // ========== INVOICE ==========
 let editSaleId = null;
+let esPrevPayable = null, esPayReady = false;
+// Discount/Promo is NOT collected money (Afia, 2026-12-27): payable =
+// MRP - Discount - Promo + EMI, and the Step 3 payment total must equal
+// that payable only. If the payment was fully entered for the old
+// payable and Discount/Promo/price then changes the payable, move the
+// payment fields by the same difference (Cash first, Card last) so a
+// ৳499 discount never stays sitting in Cash on top of Card ৳15,100.
+function esAdjustPayToPayable(newPayable){
+  if(!esPayReady || esPrevPayable === null || esEmiBank()) return;
+  const rows = [...document.querySelectorAll('#esPayBox .sp-row')];
+  if(!rows.length) return;
+  const sum = r2(rows.reduce((a, r) => a + (parseNum(r.querySelector('input').value) || 0), 0));
+  if(Math.abs(sum - esPrevPayable) > 0.005) return; // not fully paid before: leave amounts as typed
+  let delta = r2(newPayable - esPrevPayable);
+  if(Math.abs(delta) < 0.005) return;
+  const order = ['Cash','Bkash','Nagad','Bank','Bangla QR','Installment','Card'];
+  const sorted = rows.slice().sort((a, b) => {
+    const ia = order.indexOf(a.dataset.m), ib = order.indexOf(b.dataset.m);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  if(delta < 0){
+    let cut = -delta;
+    for(const r of sorted){
+      if(cut <= 0.005) break;
+      const inp = r.querySelector('input');
+      const cur = parseNum(inp.value) || 0;
+      const take = Math.min(cur, cut);
+      if(take > 0){ inp.value = r2(cur - take) > 0 ? String(r2(cur - take)) : ''; cut = r2(cut - take); }
+    }
+  } else {
+    const target = sorted.find(r => (parseNum(r.querySelector('input').value) || 0) > 0) || sorted[0];
+    const inp = target.querySelector('input');
+    inp.value = String(r2((parseNum(inp.value) || 0) + delta));
+  }
+}
 window.syncEditSaleTotal = () => {
   const s = state.sales.find(x => x.id === editSaleId);
   if(!s) return;
   try{ esAutoFillEmiAmount(); }catch(e){}
-  const price = parseNum(document.getElementById('esPrice').value);
-  const discount = parseNum(document.getElementById('esDiscount').value);
-  const promo = parseNum(document.getElementById('esPromoAmount').value);
-  document.getElementById('esTotal').value = money(esPayable());
+  const payable = esPayable();
+  try{ esAdjustPayToPayable(payable); }catch(e){}
+  esPrevPayable = payable;
+  document.getElementById('esTotal').value = money(payable);
   if(typeof esPayInfoUpdate === 'function') esPayInfoUpdate();
 };
 // Edit Sale payment: separate amount field per method (Afia, 2026-12-23),
@@ -4542,17 +4577,21 @@ function esReadPay(){
   });
   return parts;
 }
+function esPayBreakdown(parts){
+  return parts.length ? ' (' + parts.map(x => x.m + ' ' + money(x.a)).join(' + ') + ')' : '';
+}
 function esPayInfoUpdate(){
   const box = document.getElementById('esPayInfo'); if(!box) return;
-  const sum = r2(esReadPay().reduce((a, x) => a + x.a, 0));
+  const parts = esReadPay();
+  const sum = r2(parts.reduce((a, x) => a + x.a, 0));
   const total = esPayable();
   const rest = r2(total - sum);
   box.className = 'sp-info ' + (rest < 0 ? 'bad' : rest === 0 ? 'ok' : '');
-  box.textContent = rest < 0 ? 'Entered ' + money(sum) + ' — ' + money(-rest) + ' more than payable!' :
-    rest === 0 ? 'Entered ' + money(sum) + ' — fully paid ✓' :
-    'Entered ' + money(sum) + ' of ' + money(total) + ' — enter the remaining ' + money(rest);
+  box.textContent = rest < 0 ? 'Entered ' + money(sum) + esPayBreakdown(parts) + ' — ' + money(-rest) + ' more than payable ' + money(total) + '. Reduce a Step 3 amount above (discount is not collected money).' :
+    rest === 0 ? 'Entered ' + money(sum) + esPayBreakdown(parts) + ' — fully paid ✓' :
+    'Entered ' + money(sum) + esPayBreakdown(parts) + ' of ' + money(total) + ' — enter the remaining ' + money(rest);
 }
-function esParsePayment(payment, total){
+function esParsePayment(payment, total, trimExcess){
   // Stored split: "Cash ৳5000 + Bkash (to One Bank) ৳3000";
   // single: "Cash" / "Card (MTB Pos)" (amount = payable).
   const out = [];
@@ -4565,8 +4604,26 @@ function esParsePayment(payment, total){
     out.push({ method: pm ? pm[1].trim() : name, acct: pm ? pm[2].trim() : '', amount: amt });
   }
   if(!out.length) out.push({ method: 'Cash', acct: '', amount: total });
-  // Multi-line invoice: stored amounts are invoice-level; scale to this line.
   const sum = r2(out.reduce((a, x) => a + x.amount, 0));
+  if(trimExcess && sum > total + 0.005){
+    // Single sale whose stored payment still includes the discount
+    // (e.g. Cash ৳499 + Card ৳15,100, MRP 15,599, discount 499,
+    // payable 15,100): discount is not collected money, so take the
+    // excess off Cash first and keep Card at the payable amount.
+    let cut = r2(sum - total);
+    const order = ['cash','bkash','nagad','bank','bangla qr','installment','card'];
+    const sorted = out.slice().sort((a, b) => {
+      const ia = order.indexOf(a.method.toLowerCase()), ib = order.indexOf(b.method.toLowerCase());
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    for(const x of sorted){
+      if(cut <= 0.005) break;
+      const take = Math.min(x.amount, cut);
+      x.amount = r2(x.amount - take); cut = r2(cut - take);
+    }
+    return out.filter(x => x.amount > 0);
+  }
+  // Multi-line invoice: stored amounts are invoice-level; scale to this line.
   if(sum > 0 && Math.abs(sum - total) > 0.005){
     let acc = 0;
     out.forEach((x, i) => {
@@ -4576,8 +4633,8 @@ function esParsePayment(payment, total){
   }
   return out.filter(x => x.amount > 0);
 }
-function esBuildPay(payment, total){
-  const existing = esParsePayment(payment, total);
+function esBuildPay(payment, total, trimExcess){
+  const existing = esParsePayment(payment, total, trimExcess);
   const known = PAY_METHODS.map(x => x[0]);
   const extra = existing.filter(x => !known.some(k => k.toLowerCase() === x.method.toLowerCase()));
   const rows = PAY_METHODS.concat(extra.map(x => [x.method, '💰']));
@@ -4613,12 +4670,13 @@ function esBuildPay(payment, total){
       esPayInfoUpdate();
     };
   });
+  esPrevPayable = esPayable(); esPayReady = true;
   esPayInfoUpdate();
 }
 window.editSale = id => {
   const s = state.sales.find(x => x.id === id);
   if(!s || s.voided) return;
-  editSaleId = id;
+  editSaleId = id; esPayReady = false; esPrevPayable = null;
   const set = (el, v) => { document.getElementById(el).value = v; };
   set('esCustomer', s.customer || ''); set('esPhone', s.phone || ''); set('esDate', s.date);
   set('esProduct', s.name + (s.variant ? ' ' + s.variant : '') + (s.imei ? ' · ' + s.imei : ''));
@@ -4652,7 +4710,9 @@ window.editSale = id => {
       } else { bankEl.value = ''; pctEl.value = ''; pctEl.disabled = true; if(moEl){ moEl.value = ''; moEl.disabled = true; } }
     }
   }
-  syncEditSaleTotal(); esBuildPay(s.payment || 'Cash', esPayable());
+  syncEditSaleTotal();
+  const esLines = s.invoiceId ? state.sales.filter(x => x.invoiceId === s.invoiceId && !x.voided) : [s];
+  esBuildPay(s.payment || 'Cash', esPayable(), esLines.length <= 1);
   esEmiAutoAmount = !!(esEmiBank() && esEmiPct() > 0);
   if(esEmiBank()){ const sel = document.querySelector('#esPayBox .sp-row[data-m="Installment"] select'); if(sel) sel.value = esEmiBank(); }
   document.getElementById('editSaleModal').classList.remove('hidden');
@@ -4682,7 +4742,7 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   if(Math.abs(paySum - total) > 0.005){
     alert(paySum < total
       ? 'Collected amount is short by ' + money(r2(total - paySum)) + '. Enter the remaining amount in Step 3 — due sales are not allowed.'
-      : 'Collected amount is ' + money(r2(paySum - total)) + ' more than payable ' + money(total) + '. Fix Step 3 amounts.');
+      : 'Collected amount ' + money(paySum) + esPayBreakdown(payParts) + ' is ' + money(r2(paySum - total)) + ' more than payable ' + money(total) + '. Fix Step 3 amounts — discount is not collected money.');
     return;
   }
   if(payParts.some(x => /^installment \(\s*\)$/i.test(x.m))){ alert('Type the installment name.'); return; }
@@ -9597,11 +9657,11 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 });
 
 // ========== PWA (only hosted https works on the site) ==========
-// v4.46: Check for Update + "New version available" banner + Update Now.
+// v4.47: Check for Update + "New version available" banner + Update Now.
 // Reload happens only when the user taps Update Now; saved data (Supabase)
 // and the login session are not touched, so nothing is lost.
 (function(){
-  var CURRENT_VERSION='4.46';
+  var CURRENT_VERSION='4.47';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
