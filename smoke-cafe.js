@@ -49,7 +49,7 @@ function check(name, ok, extra) {
   check('storage guard admin tab + meter + locked archive (v4.29)', !!document.querySelector('[data-tab="storageguard"].adminOnly') && !!document.getElementById('sgMeter') && document.getElementById('sgArchiveBtn').disabled === true && !!window.__sg);
   check('login has Admin / Showroom Manager toggle tabs', !!document.getElementById('loginTabAdmin') && !!document.getElementById('loginTabManager'));
   check('single login form with User ID + password + Show toggle', !!document.getElementById('loginForm') && !!document.getElementById('loginEmail') && !!document.getElementById('loginPass') && !!document.getElementById('loginPwEye'));
-  check('login header shows SeaWave name + logo (v4.37)', /SeaWave Brandshop Cafe Sales System/.test(document.getElementById('authPanel')?.textContent || '') && !!document.querySelector('.loginlogo') && /^SeaWave Brandshop Cafe Sales System$/.test(document.title) && /SeaWave Brandshop Cafe Sales System/.test(document.querySelector('header')?.textContent || '') && !!document.querySelector('.brandlogo'));
+  check('login header shows Sanguine name + logo Option3 (v4.48)', /Sanguine Brandshop Cafe Sales System/.test(document.getElementById('authPanel')?.textContent || '') && !!document.querySelector('.loginlogo') && /^Sanguine Brandshop Cafe Sales System$/.test(document.title) && /Sanguine Brandshop Cafe Sales System/.test(document.querySelector('header')?.textContent || '') && !!document.querySelector('.brandlogo'));
   check('login toggle defaults to Admin', document.getElementById('loginTabAdmin').classList.contains('active') && document.getElementById('loginEmail').placeholder === 'Admin ID');
   const eyes = document.querySelectorAll('.pw-eye').length;
   check('one password Show button', eyes === 1, `got ${eyes}`);
@@ -782,7 +782,7 @@ function check(name, ok, extra) {
       && /Galaxy A17 6\/128 Gb/.test(editor) && /Galaxy Tab A11 Wifi 4\/64 Gb/.test(editor)
       && !/S26 Ultra/.test(editor);
     return defaultsOk && xmlOk && xlsOk && editorOk
-      && /cafe_tally_name_mappings/.test(html) && /Version 4\.39/.test(html);
+      && /cafe_tally_name_mappings/.test(html) && /Version 4\.48/.test(html);
   })(), 'tally mapping fixture failed');
 
   // v4.04: Notice rename + Text Notice + server once-only receipt
@@ -790,11 +790,11 @@ function check(name, ok, extra) {
     && /data-ntab="voice"/.test(html) && /data-ntab="text"/.test(html)
     && /Send Text Notice/.test(html) && /I Understand/.test(html)
     && /cafe_notice_receipts/.test(html) && /notice_type:'text'/.test(html)
-    && /Version 4\.39/.test(html));
+    && /Version 4\.48/.test(html));
 
   // v4.06: Dashboard sales MRP
   check('Dashboard Today/Total sales MRP, profit unchanged', /saleMrpAmt\(s\).*MRP \(Afia/.test(html)
-    && /mrpSalesTotal/.test(html) && /Version 4\.39/.test(html));
+    && /mrpSalesTotal/.test(html) && /Version 4\.48/.test(html));
 
   // v4.07: Colour Other + type everywhere
   check('Colour Other type in add/edit/manual/sell/bulk/bulk-edit', (() => {
@@ -847,7 +847,7 @@ function check(name, ok, extra) {
       return mgrMobile && mgrAcc && mgrAcc2 && mgrWithImei && adminMobile && delMobile && delAcc && delWithImei
         && /Mobile cannot be sent to showroom without IMEI/.test(html)
         && /Please enter IMEI first\. Sale cannot be saved without IMEI\./.test(html)
-        && /Version 4\.39/.test(html);
+        && /Version 4\.48/.test(html);
     } catch(e) { return false; }
   })());
 
@@ -890,7 +890,7 @@ function check(name, ok, extra) {
       window.eval('applySellSinglePrice()');
       const singleOk = document.getElementById('sellPurchasePrice').value === '83584'
         && document.getElementById('sellPrice').value === '88599';
-      return bulkOk && singleOk && /Version 4\.39/.test(html);
+      return bulkOk && singleOk && /Version 4\.48/.test(html);
     } catch(e) { return false; }
   })());
 
@@ -959,7 +959,7 @@ function check(name, ok, extra) {
       window.eval('applySellSinglePrice()');
       const singleOk=document.getElementById('sellPurchasePrice').value==='36760'
         && document.getElementById('sellPrice').value==='37999';
-      return bulkOk && singleOk && /Version 4\.39/.test(html);
+      return bulkOk && singleOk && /Version 4\.48/.test(html);
     } catch(e){ return false; }
   })());
 
@@ -997,7 +997,7 @@ function check(name, ok, extra) {
       document.getElementById('sellVariant').value='';
       window.eval('applySellSinglePrice()');
       const singleOk=document.getElementById('sellPurchasePrice').value==='6570' && document.getElementById('sellPrice').value==='6999';
-      return bulkOk && singleOk && /Version 4\.39/.test(html);
+      return bulkOk && singleOk && /Version 4\.48/.test(html);
     } catch(e){ return false; }
   })());
 
@@ -1035,7 +1035,7 @@ function check(name, ok, extra) {
       document.getElementById('sellVariant').value='12/256GB';
       window.eval('applySellSinglePrice()');
       const singleOk=document.getElementById('sellPurchasePrice').value==='94350' && document.getElementById('sellPrice').value==='99999';
-      return bulkOk && singleOk && /Version 4\.39/.test(html);
+      return bulkOk && singleOk && /Version 4\.48/.test(html);
     } catch(e){ return false; }
   })());
 
@@ -1079,17 +1079,17 @@ function check(name, ok, extra) {
       const ssel=document.querySelector('.vc-select[data-target="sellVariant"]');
       const singleMultiOk=ssel.value==='' && document.getElementById('sellVariant').value==='' && [...ssel.options].map(o=>o.value).join(',')===',8/128GB,8/256GB,__other';
       ssel.value='8/128GB'; ssel.dispatchEvent(new window.Event('change',{bubbles:true}));
-      return multiOk && pickOk && singleVarOk && singleMultiOk && /Version 4\.39/.test(html);
+      return multiOk && pickOk && singleVarOk && singleMultiOk && /Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
 
   check('rain background canvas + time sky, no brand paint override', (() => {
     const cv=document.getElementById('rainBg');
-    return !!cv && /rainBg/.test(html) && /Asia\/Dhaka/.test(html) && !/brandColours/.test(html) && /Version 4\.39/.test(html) && /lineWidth=\.7/.test(html) && /rgba\(190,220,255,\.45\)/.test(html) && !/createRadialGradient\(10,9/.test(html);
+    return !!cv && /rainBg/.test(html) && /Asia\/Dhaka/.test(html) && !/brandColours/.test(html) && /Version 4\.48/.test(html) && /lineWidth=\.7/.test(html) && /rgba\(190,220,255,\.45\)/.test(html) && !/createRadialGradient\(10,9/.test(html);
   })());
 
   check('opening tone 2 chords', /\[392,587\],\[523,784\],\[659,988\],\[784,1175\]/.test(html) && /Opening tone/.test(html));
-  check('dark mode bright clear contrast', /Dark mode bright\/clear/.test(html) && /body\.dark \.card \.value\{color:#7dd3fc/.test(html) && /body\.dark table th\{background:#1d3461!important;color:#ffffff/.test(html) && /body\.dark select,body\.dark input,body\.dark textarea\{background:#0b1529!important;color:#ffffff!important/.test(html) && /Version 4\.39/.test(html));
+  check('dark mode bright clear contrast', /Dark mode bright\/clear/.test(html) && /body\.dark \.card \.value\{color:#7dd3fc/.test(html) && /body\.dark table th\{background:#1d3461!important;color:#ffffff/.test(html) && /body\.dark select,body\.dark input,body\.dark textarea\{background:#0b1529!important;color:#ffffff!important/.test(html) && /Version 4\.48/.test(html));
   check('report middle alignment + all showroom model variant', (() => {
     try {
       const cssOk = /#reports th,#reports td\{text-align:center!important;vertical-align:middle!important/.test(html)
@@ -1105,7 +1105,7 @@ function check(name, ok, extra) {
       wrap.innerHTML='<table><tr><th>Model Name</th></tr><tr><td>Galaxy A08 4/64GB</td></tr></table>';
       const td=wrap.querySelector('td');
       const alignOk = window.getComputedStyle(td).textAlign==='center' && window.getComputedStyle(td).verticalAlign==='middle';
-      return cssOk && modelOk && joinOk && alignOk && /Version 4\.39/.test(html);
+      return cssOk && modelOk && joinOk && alignOk && /Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
   check('weather theme mapping + pill + open-meteo', (() => {
@@ -1116,7 +1116,7 @@ function check(name, ok, extra) {
         && f(2,12).kind==='snow' && f(2,26).kind==='cloudy';
       return ok && !!document.getElementById('weatherPill')
         && /api\.open-meteo\.com/.test(html) && /shebaWeather/.test(html)
-        && /lineWidth=\.7/.test(html) && /Version 4\.39/.test(html);
+        && /lineWidth=\.7/.test(html) && /Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
   check('sheet installment remarks + report remarks kept', (() => {
@@ -1133,7 +1133,7 @@ function check(name, ok, extra) {
       const ok=out.length===2 && out[0]==='Realme C100i 4/128GB — Installment (Top Pay)' && out[1]==='Galaxy A08 4/64GB — Installment (Sohoj Kisti)';
       const htmlOk=/sheet-remarks">Remarks\$\{sheetInstallmentRemarks\(sales\)/.test(html);
       const reportOk=/installmentRemarks\(\[g\.payment/.test(html) && /'Remarks'\]\)\}/.test(html);
-      return ok && htmlOk && reportOk && /Version 4\.39/.test(html);
+      return ok && htmlOk && reportOk && /Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
   check('receiving same model+color qty grouped, total same', (() => {
@@ -1156,7 +1156,7 @@ function check(name, ok, extra) {
         && out[3].color==='Blue' && out[3].qty===2 && out[4].qty===3
         && out.reduce((a,r)=>a+r.qty,0)===rows.reduce((a,r)=>a+r.qty,0);
       const wired=/const recList = groupReceivingRows\(/.test(html);
-      return ok && wired && /Version 4\.39/.test(html);
+      return ok && wired && /Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
 
@@ -1172,7 +1172,7 @@ function check(name, ok, extra) {
       const st2=window.__winterState();
       const offOk=st2.winter===false&&st2.effective===st2.kind&&!document.body.classList.contains('winter')&&window.__snowBurst(50,50)===0;
       if(b) b.click();
-      return onOk&&offOk&&caps&&printClean&&burstOk&&/shebaWinter/.test(html)&&/Version 4\.39/.test(html);
+      return onOk&&offOk&&caps&&printClean&&burstOk&&/shebaWinter/.test(html)&&/Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
 
@@ -1228,7 +1228,7 @@ function check(name, ok, extra) {
         && /alert\('Auto Credit is off\. Use Settlement\.'\); return;/.test(html);
       const wired=/discount: r2\(c\.discount \+ \(c\.promo \|\| 0\)\)/.test(html)
         && /profit: r2\(total - emiAmount/.test(html) && /EMI Charge/.test(html)
-        && /Version 4\.39/.test(html);
+        && /Version 4\.48/.test(html);
       return helpersOk && sheetOk && placeOk && syncOk && payOk && cardOk && settleOk && wired;
     } catch(e){ console.log(e); return false; }
   })());
@@ -1267,7 +1267,7 @@ function check(name, ok, extra) {
       const esPrice=document.getElementById('esPrice');
       esPrice.value='21056.11'; esPrice.dispatchEvent(new window.Event('input'));
       const esManualOk = esInst.value==='12000';
-      return autoOk && pctOk && splitOk && manualOk && esAutoOk && esFollowOk && esManualOk && /Version 4\.39/.test(html);
+      return autoOk && pctOk && splitOk && manualOk && esAutoOk && esFollowOk && esManualOk && /Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
 
@@ -1315,22 +1315,24 @@ function check(name, ok, extra) {
       const r0=rowsFn([],[{branch_id:'b1',quantity:1,unit_price:20056.11,discount:0,discount_type:'',promo_amount:0,payment_method:pay,created_at:'2026-12-26T12:00:00+06:00'}]);
       const r1=rowsFn([],[{branch_id:'b1',quantity:1,unit_price:20056.11,discount:500,discount_type:'Reference (X)',promo_amount:0,payment_method:pay,created_at:'2026-12-26T12:00:00+06:00'}]);
       const expOk = r0.length===0 && r1.length===1 && r1[0].discount===500 && r1[0].promo===0;
-      return noNegative && rpcOk && editOk && expOk && /Version 4\.39/.test(html);
+      return noNegative && rpcOk && editOk && expOk && /Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
 
-  check('left sidebar SeaWave brand logo+name+version + shortcut icon (v4.37)', (() => {
+  check('left sidebar Sanguine brand logo+name+version + shortcut icon (v4.48)', (() => {
     const sb=document.querySelector('.sidebar .side-brand');
     const ok = !!sb && !!sb.querySelector('.sidelogo')
-      && /SeaWave Brandshop Cafe/.test(sb.textContent)
+      && /Sanguine Brandshop Cafe/.test(sb.textContent)
       && /Sales System/.test(sb.textContent)
-      && /Version 4\.39/.test(sb.textContent)
+      && /Version 4\.48/.test(sb.textContent)
       && sb.compareDocumentPosition(document.querySelector('.sidebar .tabs')) & 4;
     const icons=[...document.querySelectorAll('link[rel~="icon"]')].map(l=>l.getAttribute('href')||'');
-    const iconOk = icons.some(h=>h.includes('icon.svg')) && icons.some(h=>h.startsWith('data:image/png'));
-    const manOk = /manifest\.webmanifest\?v=4\.39/.test(html) && /SeaWave Cafe/.test(html) && !/(?<![A-Za-z])Wave Brandshop/.test(html);
+    const iconOk = icons.some(h=>h.includes('sanguine-icon.svg')) && !icons.some(h=>h.startsWith('data:'));
+    const manOk = /manifest\.webmanifest\?v=4\.48/.test(html) && /Sanguine Cafe/.test(html) && !/SeaWave/.test(html) && /sanguine-icon\.svg\?v=4\.48/.test(html);
     return ok && iconOk && manOk;
   })());
+
+  check('Sanguine splash white Tally-style big center logo 5-6s + reduced-motion shorter + exact credit (v4.48)', (()=>{const m=html.match(/<div id="sanguineSplash"[\s\S]*?<\/div><\/div>/);const seg=m?m[0]:'';return /sp-logo[^>]*sanguine-icon\.svg\?v=4\.48/.test(seg) && /Sanguine Brandshop Cafe/.test(seg) && /sp-bar/.test(seg) && seg.includes('<div class="sp-credit">Design by Safayth Hossen Bulbul</div>') && /@media print\{#sanguineSplash\{display:none/.test(html) && html.includes('var minMs=reduce?1200:5500') && html.includes('setTimeout(hide,reduce?2000:7500)') && /#sanguineSplash\{[^}]*background:#ffffff/.test(html) && /#sanguineSplash \.sp-logo\{width:min\(52vw,230px\);height:min\(52vw,230px\)/.test(html) && html.includes('hideAfterMin') && !html.includes('reduce?600:2200');})());
 
   check('category tabs Mobile/Accessories + price low-high (v4.37)', (() => {
     try {
@@ -1373,7 +1375,7 @@ function check(name, ok, extra) {
       const whOk=JSON.stringify(whOpts)===JSON.stringify(['w1']);
       branchEl.value='Sheba Smartphone Cafe';
       window.eval("saleCategoryTab='Mobile'; productCategoryTab='Mobile'; updateSelects(); renderProducts();");
-      return mobileOk && accOk && hintOk && whOk && /Version 4\.39/.test(html);
+      return mobileOk && accOk && hintOk && whOk && /Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
   check('v4.39 Quantity niche 3 line Discount/Promo/EMI (New+Edit)', (() => {
@@ -1388,7 +1390,76 @@ function check(name, ok, extra) {
       const ids=['saleDiscount','salePromoAmount','saleEmiBank','saleEmiPct','saleEmiMonths','esDiscount','esPromoAmount','esEmiBank','esEmiPct','esEmiMonths'];
       const once=ids.every(id=>document.querySelectorAll('#'+id).length===1);
       const emiBanks=[...document.getElementById('saleEmiBank').options].map(o=>o.textContent);
-      return orderOk && qtyBefore && once && emiBanks.includes('City Bank Plc') && /Version 4\.39/.test(html);
+      return orderOk && qtyBefore && once && emiBanks.includes('City Bank Plc') && /Version 4\.48/.test(html);
+    } catch(e){ console.log(e); return false; }
+  })());
+  check('PWA installable: Install App button + beforeinstallprompt + plain sw.js (v4.48)', !!document.getElementById('installAppBtn') && /beforeinstallprompt/.test(html) && /serviceWorker\.register\('sw\.js'\)/.test(html) && /Version 4\.48/.test(html));
+  check('icon white bg smaller padding logo bigger + manifest/favicon/apple/splash consistent (v4.48)', (()=>{try{const fs2=require('fs');const icon=fs2.readFileSync(__dirname+'/sanguine-icon.svg','utf8');const mask=fs2.readFileSync(__dirname+'/sanguine-icon-maskable.svg','utf8');const man=JSON.parse(fs2.readFileSync(__dirname+'/manifest.webmanifest','utf8'));return icon.includes('fill="#ffffff"')&&mask.includes('fill="#ffffff"')&&man.background_color==='#ffffff'&&man.theme_color==='#ffffff'&&man.display==='standalone'&&man.icons.every(i=>i.src.includes('?v=4.48'))&&man.icons.some(i=>i.purpose==='maskable')&&/rel="apple-touch-icon" href="sanguine-icon\.svg\?v=4\.48"/.test(html)&&/name="theme-color" content="#ffffff"/.test(html);}catch(e){console.log(e);return false;}})());
+
+  check('logo top-left ring artifact removed white everywhere splash/icon/header/login/sidebar (v4.48)', (()=>{try{const fs2=require('fs');const icon=fs2.readFileSync(__dirname+'/sanguine-icon.svg','utf8');const mask=fs2.readFileSync(__dirname+'/sanguine-icon-maskable.svg','utf8');const fav=fs2.readFileSync(__dirname+'/icon.svg','utf8');const surfaces=(html.match(/sanguine-icon\.svg\?v=4\.48/g)||[]).length;return icon.includes('cleaned logo v4.48')&&mask.includes('cleaned logo v4.48')&&fav.includes('cleaned logo v4.48')&&icon===fav&&surfaces>=6&&/sp-logo[^>]*sanguine-icon\.svg\?v=4\.48/.test(html)&&/brandlogo[^>]*sanguine-icon\.svg\?v=4\.48/.test(html)&&/loginlogo[^>]*sanguine-icon\.svg\?v=4\.48/.test(html)&&/sidelogo[^>]*sanguine-icon\.svg\?v=4\.48/.test(html)&&/#sanguineSplash \.sp-logo\{width:min\(52vw,230px\)/.test(html);}catch(e){console.log(e);return false;}})());
+  check('update option: Check for Update header+sidebar, New version available banner, Update Now (v4.48)', (() => {
+    try {
+      const headerBtn=document.getElementById('checkUpdateBtn');
+      const sideBtn=document.getElementById('checkUpdateBtnSide');
+      const banner=document.getElementById('updateBanner');
+      const title=document.getElementById('updateBannerTitle');
+      const nowBtn=document.getElementById('updateNowBtn');
+      const laterBtn=document.getElementById('updateLaterBtn');
+      const inHeader=!!headerBtn && !!headerBtn.closest('header') && /Check for Update/.test(headerBtn.textContent);
+      const inSidebar=!!sideBtn && !!sideBtn.closest('.sidebar') && /Check for Update/.test(sideBtn.textContent)
+        && /Version 4\.48/.test(document.querySelector('.sidebar .side-update')?.textContent||'');
+      const bannerOk=!!banner && banner.classList.contains('hidden')
+        && title.textContent.trim()==='New version available'
+        && /Update Now/.test(nowBtn.textContent) && !!laterBtn
+        && /saved data and login will stay/.test(banner.textContent);
+      const logicOk=!!window.__cafeUpdate && window.__cafeUpdate.current==='4.48'
+        && window.__cafeUpdate.isNewer('4.49','4.48')===true
+        && window.__cafeUpdate.isNewer('4.48','4.48')===false
+        && window.__cafeUpdate.isNewer('4.48','4.48')===false
+        && window.__cafeUpdate.isNewer('5.0','4.48')===true;
+      const codeOk=/reg\.update\(\)/.test(html) && /updatefound/.test(html)
+        && /SKIP_WAITING/.test(html) && /controllerchange/.test(html)
+        && /You are up to date/.test(html) && /Version 4\.48/.test(html);
+      // Later button hides the banner (click works, no reload)
+      banner.classList.remove('hidden'); laterBtn.click();
+      const laterOk=banner.classList.contains('hidden');
+      return inHeader && inSidebar && bannerOk && logicOk && codeOk && laterOk;
+    } catch(e){ console.log(e); return false; }
+  })());
+  check('Edit discount 499 not in payment total: Card=payable saves (v4.48)', (() => {
+    try {
+      // Afia screenshot 2026-12-27: MRP 15,599, discount 499, payable
+      // 15,100, Card (EBL Pos) 15,100 — entered must be 15,100, not 15,599.
+      window.eval(`state.sales=[{id:'es1',branch:'Sheba Smartphone Cafe',name:'Test Phone',variant:'',imei:'',qty:1,unitPrice:15599,discount:499,discountType:'Reference (X)',promoAmount:0,promoCompany:'',payment:'Cash ৳499 + Card (EBL Pos) ৳15100',customer:'',phone:'',date:'2026-12-27',voided:false,invoiceId:null,total:15100}];`);
+      window.eval("editSale('es1');");
+      const val=m=>{const r=document.querySelector('#esPayBox .sp-row[data-m="'+m+'"] input');return r?r.value:'?';};
+      const info1=document.getElementById('esPayInfo').textContent;
+      const openOk = (val('Cash')===''||val('Cash')==='0') && val('Card')==='15100'
+        && /fully paid/.test(info1) && /Card \(EBL Pos\)/.test(info1)
+        && document.getElementById('esTotal').value.includes('15,100');
+      // Discount added inside Edit: start no discount, Cash 499 + Card
+      // 15,100 = MRP 15,599 fully paid; typing discount 499 must drop
+      // Cash to 0 and leave Card = payable 15,100 (save-ready).
+      window.eval(`state.sales=[{id:'es2',branch:'Sheba Smartphone Cafe',name:'Test Phone',variant:'',imei:'',qty:1,unitPrice:15599,discount:0,discountType:'',promoAmount:0,promoCompany:'',payment:'Cash ৳499 + Card (EBL Pos) ৳15100',customer:'',phone:'',date:'2026-12-27',voided:false,invoiceId:null,total:15599}];`);
+      window.eval("editSale('es2');");
+      const beforeOk = val('Cash')==='499' && val('Card')==='15100';
+      const disc=document.getElementById('esDiscount'); disc.value='499';
+      disc.dispatchEvent(new window.Event('input'));
+      const info2=document.getElementById('esPayInfo').textContent;
+      const afterOk = (val('Cash')===''||val('Cash')==='0') && val('Card')==='15100'
+        && /fully paid/.test(info2) && !/more than payable/.test(info2);
+      // Single Card sale + discount in Edit: Card drops to payable.
+      window.eval(`state.sales=[{id:'es3',branch:'Sheba Smartphone Cafe',name:'Test Phone',variant:'',imei:'',qty:1,unitPrice:15599,discount:0,discountType:'',promoAmount:0,promoCompany:'',payment:'Card (EBL Pos) ৳15599',customer:'',phone:'',date:'2026-12-27',voided:false,invoiceId:null,total:15599}];`);
+      window.eval("editSale('es3');");
+      disc.value='499'; disc.dispatchEvent(new window.Event('input'));
+      const singleOk = val('Card')==='15100' && /fully paid/.test(document.getElementById('esPayInfo').textContent);
+      // Genuine excess still warns with breakdown naming every amount.
+      const cashInp=document.querySelector('#esPayBox .sp-row[data-m="Cash"] input');
+      cashInp.value='499'; cashInp.dispatchEvent(new window.Event('input'));
+      const warn=document.getElementById('esPayInfo').textContent;
+      const warnOk=/Cash/.test(warn)&&/499/.test(warn)&&/more than payable/.test(warn)&&/discount is not collected money/.test(warn);
+      document.getElementById('editSaleModal').classList.add('hidden');
+      return openOk && beforeOk && afterOk && singleOk && warnOk && /Version 4\.48/.test(html);
     } catch(e){ console.log(e); return false; }
   })());
   console.log(`\n${passed} passed, ${failed} failed`);
