@@ -1,8 +1,8 @@
-// Sheba Brand Shop Cafe — Service Worker v4.41
+// Sheba Brand Shop Cafe — Service Worker v4.42
 // পেজ (index.html) সবসময় আগে ইন্টারনেট থেকে আনে, তাই নতুন ভার্সন আপলোড করলেই ফোনে নতুনটা চলে আসে।
 // ইন্টারনেট না থাকলে শেষ ক্যাশ-করা পেজ দেখায়। ডেটা (Supabase) কখনো ক্যাশ হয় না।
-const CACHE = 'sheba-shell-v4.41';
-const SHELL = ['./', './index.html'];
+const CACHE = 'sanguine-shell-v4.42';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './sanguine-icon.svg', './sanguine-icon-maskable.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
