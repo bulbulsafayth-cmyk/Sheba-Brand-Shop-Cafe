@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#14213d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.43">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.43">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.43">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.43">
+<link rel="manifest" href="manifest.webmanifest?v=4.44">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.44">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.44">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.44">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.43">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.44">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -672,16 +672,16 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#e0f2fe;border-color:#7dd3fc;color:#075985;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.43 splash: Sanguine splash loading (logo Option 3, professional, ~2.2s; reduced-motion shorter) */
-#sanguineSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 50% 0%,#123a6d 0%,#0a2347 55%,#061730 100%);transition:opacity .45s ease}
+/* v4.44 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
+#sanguineSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
-#sanguineSplash .sp-logo{width:142px;height:142px;border-radius:30px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 0 1px rgba(201,162,75,.55)}
-#sanguineSplash .sp-name{margin-top:18px;color:#fff;font-size:clamp(20px,4.6vw,30px);font-weight:800;letter-spacing:.4px}
-#sanguineSplash .sp-sub{margin-top:5px;color:#c9a24b;font-size:12px;font-weight:700;letter-spacing:3.2px;text-transform:uppercase}
-#sanguineSplash .sp-bar{width:168px;height:4px;margin:20px auto 0;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+#sanguineSplash .sp-logo{width:min(52vw,230px);height:min(52vw,230px);border-radius:38px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 14px 38px rgba(10,35,71,.14),0 0 0 1px rgba(201,162,75,.45)}
+#sanguineSplash .sp-name{margin-top:20px;color:#0a2347;font-size:clamp(20px,4.6vw,30px);font-weight:800;letter-spacing:.4px}
+#sanguineSplash .sp-sub{margin-top:5px;color:#a97f2f;font-size:12px;font-weight:700;letter-spacing:3.2px;text-transform:uppercase}
+#sanguineSplash .sp-bar{width:168px;height:4px;margin:20px auto 0;border-radius:99px;background:rgba(10,35,71,.12);overflow:hidden}
 #sanguineSplash .sp-bar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,#0e7c86,#c9a24b);animation:spLoad 1.4s ease-in-out infinite}
-#sanguineSplash .sp-credit{margin-top:16px;color:rgba(255,255,255,.82);font-size:12.5px;font-weight:600;letter-spacing:.3px}
+#sanguineSplash .sp-credit{margin-top:16px;color:#475569;font-size:12.5px;font-weight:600;letter-spacing:.3px}
 @keyframes spIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes spLoad{0%{transform:translateX(-110%)}100%{transform:translateX(410%)}}
 @media(prefers-reduced-motion:reduce){#sanguineSplash .sp-card,#sanguineSplash .sp-bar i{animation:none}}
@@ -691,8 +691,8 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.43" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
-<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?600:2200;var started=Date.now();function hide(){if(done)return;done=true;sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);setTimeout(hide,reduce?1500:4000);})();</script>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.44" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:5500;var started=Date.now();function hide(){if(done)return;done=true;sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);setTimeout(hide,reduce?2000:7500);})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
  <defs>
@@ -949,10 +949,10 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.43" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.44" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.43</p>
+  <p>Brandshop Cafe Sales System · Version 4.44</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -970,7 +970,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.43" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.44" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -996,7 +996,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.43" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.43</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.44" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.44</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1784,7 +1784,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.43 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.44 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
