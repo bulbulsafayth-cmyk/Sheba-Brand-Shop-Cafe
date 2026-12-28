@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.54">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.54">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.54">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.54">
+<link rel="manifest" href="manifest.webmanifest?v=4.55">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.55">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.55">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.55">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.54">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.55">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -711,7 +711,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
 /* v4.53 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
-#sanguineSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
+#sanguineSplash{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
 #sanguineSplash .sp-logo{width:min(52vw,230px);height:min(52vw,230px);border-radius:38px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 14px 38px rgba(10,35,71,.14),0 0 0 1px rgba(201,162,75,.45)}
@@ -746,7 +746,7 @@ html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:non
  .tabcontent,.modal,.modal-overlay,.toast{animation:none!important}
  button,.card,.panel,.sidebar,.toolbar,.sell-card{transition:none!important}
 }
-/* v4.54 mobile-light: PC entered but managers' phones hung on loading
+/* v4.55 mobile-light: PC entered but managers' phones hung on loading
    (Afia, 2026-12-28). Phones get the same light treatment as PC: no
    full-screen snow/rain canvas, no header blur, no heavy animation or
    shadow. Winter sky + snow caps stay; only the moving canvas goes. */
@@ -758,23 +758,23 @@ html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:non
  button,.card,.panel,.sidebar,.toolbar,.sell-card{transition:none!important}
  #sanguineSplash{animation:spAutoHide .3s ease 2.7s forwards}
 }
-/* v4.54 update option: Check for Update + New version available banner */
+/* v4.55 update option: Check for Update + New version available banner */
 .side-update{margin-top:14px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px}
 .side-update .su-ver{color:#0f2a6b;font-weight:800;margin-bottom:8px}
 .side-update button{width:100%}
 body.dark .side-update{background:#16213d;border-color:#2a3a5f}
 body.dark .side-update .su-ver{color:#f8fafc}
-#updateBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99998;width:min(94vw,520px);box-sizing:border-box;background:#0a2347;color:#fff;border:1px solid rgba(201,162,75,.65);border-radius:16px;padding:14px 16px;box-shadow:0 18px 44px rgba(10,35,71,.35);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#updateBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:100002;pointer-events:auto;width:min(94vw,520px);box-sizing:border-box;background:#0a2347;color:#fff;border:1px solid rgba(201,162,75,.65);border-radius:16px;padding:14px 16px;box-shadow:0 18px 44px rgba(10,35,71,.35);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #updateBanner .ub-text{flex:1 1 220px;min-width:0}
 #updateBanner .ub-title{font-weight:800;font-size:15.5px}
 #updateBanner .ub-sub{font-size:12.5px;opacity:.88;margin-top:2px}
 #updateBanner button{flex:0 0 auto}
-#updateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:800}
+#updateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:12px;font-size:16px;text-decoration:none;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
 @media print{#updateBanner,.side-update,#checkUpdateBtn{display:none!important}}
 /* v4.53 force update: blocking screen until Update Now (Afia approved) */
-#forceUpdate{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:#ffffff;padding:20px;box-sizing:border-box}
+#forceUpdate{position:fixed;inset:0;z-index:100003;display:flex;align-items:flex-start;justify-content:center;background:#ffffff;padding:20px;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto}
 #forceUpdate.hidden{display:none!important}
-#forceUpdate .fu-card{text-align:center;max-width:430px;width:100%;animation:spIn .5s cubic-bezier(.2,.9,.3,1.15) both}
+#forceUpdate .fu-card{text-align:center;max-width:430px;width:100%;margin:auto;pointer-events:auto;animation:spIn .5s cubic-bezier(.2,.9,.3,1.15) both}
 #forceUpdate .fu-logo{width:min(44vw,180px);height:min(44vw,180px);border-radius:34px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 14px 38px rgba(10,35,71,.14),0 0 0 1px rgba(201,162,75,.45)}
 #forceUpdate .fu-name{margin-top:18px;color:#0a2347;font-size:clamp(19px,4.4vw,26px);font-weight:800}
 #forceUpdate .fu-title{margin-top:14px;color:#0a2347;font-size:clamp(21px,5vw,28px);font-weight:900}
@@ -783,8 +783,11 @@ body.dark .side-update .su-ver{color:#f8fafc}
 #forceUpdate .fu-warn.hidden{display:none!important}
 #forceUpdate .fu-msg{margin-top:12px;color:#b91c1c;font-size:13.5px;font-weight:700;min-height:18px}
 #forceUpdate .fu-actions{margin-top:20px;display:grid;gap:10px;justify-items:center}
-#forceUpdateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:900;font-size:17px;padding:15px 42px;border-radius:14px;cursor:pointer;box-shadow:0 12px 28px rgba(14,124,134,.32);width:min(100%,340px)}
-#forceUpdateNowBtn:disabled{opacity:.65;cursor:wait}
+#forceUpdateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:900;font-size:18px;padding:16px 42px;border-radius:14px;cursor:pointer;box-shadow:0 12px 28px rgba(14,124,134,.32);width:min(100%,340px);display:flex;align-items:center;justify-content:center;min-height:60px;text-decoration:none;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
+#forceUpdate .fu-fallback{display:inline-block;margin-top:14px;color:#0e7c86;font-weight:800;font-size:15px;padding:12px 10px;min-height:44px;box-sizing:border-box;text-decoration:underline;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
+@media(max-height:720px){#forceUpdate .fu-logo{width:min(32vw,120px);height:min(32vw,120px)}#forceUpdate .fu-name{margin-top:10px}#forceUpdate .fu-title{margin-top:8px}}
+@media(max-width:900px){#checkUpdateBtn,#checkUpdateBtnSide{min-height:46px;padding:10px 14px;font-size:14px;touch-action:manipulation}}
+#forceUpdateNowBtn:disabled,#forceUpdateNowBtn[aria-disabled="true"]{opacity:.65;cursor:wait}
 #forceSaveFirstBtn{background:#fff;color:#0a2347;border:1.5px solid #0a2347;font-weight:800;font-size:14.5px;padding:12px 30px;border-radius:14px;cursor:pointer;width:min(100%,340px)}
 #forceSaveFirstBtn.hidden{display:none!important}
 #forceUpdate .fu-credit{margin-top:20px;color:#475569;font-size:12.5px;font-weight:600;letter-spacing:.3px}
@@ -793,7 +796,7 @@ body.force-update-open{overflow:hidden!important}
 </style>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.55" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
 <script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:(window.innerWidth<901?2200:5500);var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,reduce?2000:(window.innerWidth<901?3000:6000));})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
@@ -862,7 +865,7 @@ body.force-update-open{overflow:hidden!important}
    black. If the weather fetch fails, the time-of-day sky with
    light rain stays (previous behaviour). Canvas behind all. */
 (function(){
-  var cv=document.getElementById('rainBg'); if(!cv) return; var pcLight=true; // v4.54 mobile-light: no canvas animation on any screen
+  var cv=document.getElementById('rainBg'); if(!cv) return; var pcLight=true; // v4.55 mobile-light: no canvas animation on any screen
   var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
   var kind='rain', temp=null;
   var winter=true; try{winter=localStorage.getItem('shebaWinter')!=='0';}catch(e){}
@@ -931,7 +934,7 @@ body.force-update-open{overflow:hidden!important}
         applyWeather(code,t);
       }).catch(function(){});
   }
-  syncWinter(); sky(); setTimeout(fetchWeather, window.innerWidth<901?8000:0); // v4.54: weather never competes with login load on phones
+  syncWinter(); sky(); setTimeout(fetchWeather, window.innerWidth<901?8000:0); // v4.55: weather never competes with login load on phones
   document.addEventListener('DOMContentLoaded',function(){
     syncWinter();
     var b=document.getElementById('winterBtn');
@@ -1010,7 +1013,7 @@ body.force-update-open{overflow:hidden!important}
    from the clicked tab; capped particles, pauses when tab hidden,
    off with reduced motion or Winter off. */
 (function(){
-  var cv=document.getElementById('snowBurst'); if(!cv) return; window.__snowBurst=function(){return 0;}; return; // v4.54 mobile-light
+  var cv=document.getElementById('snowBurst'); if(!cv) return; window.__snowBurst=function(){return 0;}; return; // v4.55 mobile-light
   var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
   var parts=[], raf=0;
   if(!ctx||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
@@ -1055,10 +1058,10 @@ body.force-update-open{overflow:hidden!important}
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.55" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.54</p>
+  <p>Brandshop Cafe Sales System · Version 4.55</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1075,19 +1078,20 @@ body.force-update-open{overflow:hidden!important}
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <button type="button" id="updateNowBtn" class="sm">Update Now</button>
+ <a id="updateNowBtn" href="./?v=4.55">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.55" alt="Sanguine Brandshop Cafe logo">
   <div class="fu-name">Sanguine Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <button type="button" id="forceUpdateNowBtn">Update Now</button>
+   <a id="forceUpdateNowBtn" href="./?v=4.55">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.55">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
@@ -1097,7 +1101,7 @@ body.force-update-open{overflow:hidden!important}
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.55" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1123,7 +1127,7 @@ body.force-update-open{overflow:hidden!important}
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.54</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.55" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.55</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1143,7 +1147,7 @@ body.force-update-open{overflow:hidden!important}
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.54</div>
+   <div class="su-ver">Version 4.55</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1916,7 +1920,7 @@ body.force-update-open{overflow:hidden!important}
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.54 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.55 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -1956,7 +1960,7 @@ const pad2 = n => String(n).padStart(2,'0');
 // Intro: "Sanguine Brandshop Cafe Sales System" drops from the top, explodes like a bomb, and the branch names fly out from the blast
 let bgToken = 0, bgShownKey = null;
 function renderBgNames(names){
-  return; // v4.54 mobile-light: no bubble/bomb animation on any screen
+  return; // v4.55 mobile-light: no bubble/bomb animation on any screen
   const list = (names || []).filter(Boolean);
   const key = JSON.stringify(list);
   if(key === bgShownKey) return;          // same names already shown, don't replay
@@ -2242,7 +2246,7 @@ async function setSessionUI(expectedRole){
   document.querySelectorAll('.managerOnly').forEach(el => el.classList.toggle('hidden', isAdmin()));
   document.getElementById('connectionStatus').textContent = '✅ Logged in';
   await loadBranchesFromSupabase();
-  // v4.54 mobile-light: notice check runs after entry, never holds login.
+  // v4.55 mobile-light: notice check runs after entry, never holds login.
   setTimeout(() => {
     if(typeof startVoiceAutoRefresh === 'function') startVoiceAutoRefresh();
     if(typeof refreshVoiceBadge === 'function') refreshVoiceBadge();
@@ -2643,7 +2647,7 @@ async function loadTransactionsOnline(br, seq){
   render();
   checkPendingReceipts();
   renderPendingDeliveries();
-  // v4.54 mobile-light: lifetime MRP total loads last, in the background.
+  // v4.55 mobile-light: lifetime MRP total loads last, in the background.
   fetchAll(() => sb.from('sales').select('quantity,unit_price').eq('branch_id', br.id).eq('voided', false).order('id', { ascending: true }))
     .then(rows => { if(seq === loadSeq){ state.mrpSalesTotal = r2((rows || []).reduce((a, x) => a + Number(x.quantity || 0) * Number(x.unit_price || 0), 0)); render(); } })
     .catch(() => {});
@@ -5935,7 +5939,7 @@ function fillModelSelects(){
     if(acc){ acc.style.display = cur === 'Accessories' ? 'block' : 'none'; const ao = acc.nextElementSibling; if(ao) ao.style.display = (cur === 'Accessories' && acc.value === '__other') ? 'block' : 'none'; }
   });
 }
-setInterval(fillModelSelects, 6000); // v4.54 mobile-light
+setInterval(fillModelSelects, 6000); // v4.55 mobile-light
 let _filterSig='';
 function filterSellModels(){
   const sec=document.getElementById('sellshowroom');
@@ -5951,7 +5955,7 @@ function filterSellModels(){
   if(sig===_filterSig) return; _filterSig=sig;
   list.innerHTML = models.map(m => '<option value="' + m + '"></option>').join('');
 }
-setInterval(filterSellModels, 6000); // v4.54 mobile-light
+setInterval(filterSellModels, 6000); // v4.55 mobile-light
 document.getElementById('sellBrand').value = brand || '';
   renderSellShowroom();
 };
@@ -8165,7 +8169,7 @@ function syncManagerReports(){
     btn.style.display = (!isAdmin() && !managerReports.includes(btn.dataset.rep)) ? 'none' : '';
   });
 }
-setInterval(syncManagerReports, 10000); // v4.54 mobile-light setTimeout(syncManagerReports, 1000);
+setInterval(syncManagerReports, 10000); // v4.55 mobile-light setTimeout(syncManagerReports, 1000);
 document.querySelectorAll('.rep-card').forEach(btn => btn.addEventListener('click', () => {
   const t = btn.dataset.rep;
   setReportTab(t);
@@ -9848,7 +9852,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.54';
+  var CURRENT_VERSION='4.55';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -9860,6 +9864,13 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   var forceMsg=document.getElementById('forceUpdateMsg');
   var forceNowBtn=document.getElementById('forceUpdateNowBtn');
   var forceSaveBtn=document.getElementById('forceSaveFirstBtn');
+  var forceFallback=document.getElementById('forceUpdateFallback');
+  function setUpdateHrefs(){
+    // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
+    // even if the JS handler is dead; JS only improves it (cache clear).
+    var href=location.pathname+'?v='+(remoteVersion||'4.55')+'-'+Date.now();
+    [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
+  }
   var sideStatus=document.getElementById('updateStatusSide');
   var checkBtns=[document.getElementById('checkUpdateBtn'),document.getElementById('checkUpdateBtnSide')].filter(Boolean);
   var swReg=null, waitingWorker=null, updateReady=false, reloading=false, lastCheck=0, remoteVersion=null, formDirty=false, graceUntil=0, graceTimer=null;
@@ -9887,6 +9898,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     if(bannerTitle) bannerTitle.textContent=title;
     if(bannerSub) bannerSub.textContent=sub||'';
     if(updateNowBtn) updateNowBtn.classList.toggle('hidden',!showUpdate);
+    if(showUpdate) setUpdateHrefs();
     banner.classList.remove('hidden');
   }
   function hideBanner(){ if(banner) banner.classList.add('hidden'); }
@@ -9915,6 +9927,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     }catch(e){}
     updateReady=true;
     if(remote) remoteVersion=remote;
+    setUpdateHrefs();
     hideBanner();
     if(forceSub) forceSub.textContent=(remoteVersion?('Version '+remoteVersion+' is ready. '):'A new version is ready. ')
       +'You are on Version '+CURRENT_VERSION+'. Please tap Update Now to continue using the app. Your saved data and login will stay.';
@@ -10001,8 +10014,8 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       return;
     }
     reloading=true;
-    if(btn){ btn.disabled=true; btn.textContent='Updating…'; }
-    if(forceNowBtn && forceNowBtn!==btn){ forceNowBtn.disabled=true; forceNowBtn.textContent='Updating…'; }
+    if(btn){ btn.disabled=true; btn.setAttribute('aria-disabled','true'); btn.textContent='Updating…'; }
+    if(forceNowBtn && forceNowBtn!==btn){ forceNowBtn.disabled=true; forceNowBtn.setAttribute('aria-disabled','true'); forceNowBtn.textContent='Updating…'; }
     // v4.53 anti-loop: remember this update attempt. If the same block
     // comes back after the reload (old worker/cache survived), the next
     // load clears caches + unregisters the worker by itself (below).
@@ -10028,13 +10041,15 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       // If it does not take over in 3s, clear everything and reload fresh
       // instead of landing back on the same blocking screen.
       try{ worker.postMessage({type:'SKIP_WAITING'}); }catch(e){}
-      setTimeout(clearAndGo,3000);
+      setTimeout(clearAndGo,1500);
     }else{
       clearAndGo();
     }
   }
-  if(updateNowBtn) updateNowBtn.addEventListener('click',function(){ doUpdate(updateNowBtn); });
-  if(forceNowBtn) forceNowBtn.addEventListener('click',function(){ doUpdate(forceNowBtn); });
+  if(updateNowBtn) updateNowBtn.addEventListener('click',function(e){ e.preventDefault(); doUpdate(updateNowBtn); });
+  if(forceNowBtn) forceNowBtn.addEventListener('click',function(e){ e.preventDefault(); doUpdate(forceNowBtn); });
+  // Fallback link: no JS interception — plain navigation to ?v=<new>.
+  if(forceFallback) forceFallback.addEventListener('click',function(){ try{ sessionStorage.setItem('cafeUpdateAttempt', JSON.stringify({from:CURRENT_VERSION,to:remoteVersion||'',at:Date.now()})); }catch(e){} });
   if(forceSaveBtn) forceSaveBtn.addEventListener('click',function(){
     // 2-minute grace to save the open form; the block then returns by
     // itself — the update cannot be skipped.
@@ -10054,7 +10069,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.54').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.55').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
@@ -10072,14 +10087,14 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       });
       if(reg.update) reg.update().catch(function(){});
       // Silent check on open, then hourly and when the app comes back to front.
-      setTimeout(function(){ checkForUpdate(false); },20000); // v4.54: after entry, not during login load
+      setTimeout(function(){ checkForUpdate(false); },20000); // v4.55: after entry, not during login load
       setInterval(function(){ checkForUpdate(false); },15*60*1000);
       document.addEventListener('visibilitychange',function(){
         if(!document.hidden) checkForUpdate(false);
       });
     }).catch(function(){
       // No service worker (e.g. file://) — the button still checks the live version.
-      setTimeout(function(){ checkForUpdate(false); },20000); // v4.54: after entry, not during login load
+      setTimeout(function(){ checkForUpdate(false); },20000); // v4.55: after entry, not during login load
     });
   }
 })();
@@ -10132,7 +10147,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   let names = [];
   try { names = JSON.parse(localStorage.getItem('shebaBranchNames') || '[]'); } catch(e){}
   // v4.53 hang fix: background intro starts after the splash, not under it.
-  // v4.54 mobile-light: background intro removed — phones enter first.
+  // v4.55 mobile-light: background intro removed — phones enter first.
 })();
 setSessionUI().then(() => { if(pendingDenyMessage) authStatus.textContent = pendingDenyMessage; })
   .catch(err => {
@@ -10167,7 +10182,7 @@ initVcSelects();
     if(root.querySelectorAll) root.querySelectorAll('*').forEach(tag);
   }
   window.__tagDayIslands=scan;
-  var pcLight=true; // v4.54 mobile-light: deferred batched scan on phones too
+  var pcLight=true; // v4.55 mobile-light: deferred batched scan on phones too
   setTimeout(function(){scan(document.body);},6500);
   if(window.MutationObserver){
     var queue=[],timer=0;
