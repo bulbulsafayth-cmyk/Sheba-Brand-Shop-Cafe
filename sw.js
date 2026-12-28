@@ -1,11 +1,11 @@
-// Sheba Brand Shop Cafe — Service Worker v4.52
+// Sheba Brand Shop Cafe — Service Worker v4.53
 // পেজ (index.html) সবসময় আগে ইন্টারনেট থেকে আনে, তাই নতুন ভার্সন আপলোড করলেই ফোনে নতুনটা চলে আসে।
 // ইন্টারনেট না থাকলে শেষ ক্যাশ-করা পেজ দেখায়। ডেটা (Supabase) কখনো ক্যাশ হয় না।
-const CACHE = 'sanguine-shell-v4.52';
+const CACHE = 'sanguine-shell-v4.53';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './sanguine-icon.svg', './sanguine-icon-maskable.svg'];
 
 self.addEventListener('install', e => {
-  // v4.52 force update: do not take over automatically. The page shows
+  // v4.53 force update: do not take over automatically. The page shows
   // a blocking "New version available" screen and only sends
   // SKIP_WAITING when the user taps Update Now.
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
@@ -35,7 +35,7 @@ self.addEventListener('fetch', e => {
   const isCdnScript = /(^|\.)(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com)$/.test(url.hostname);
   if (!sameOrigin && !isCdnScript) return;
 
-  // v4.52 hang fix: update-check reads are network-only and never cached
+  // v4.53 hang fix: update-check reads are network-only and never cached
   // (each check used to cache another full copy of index.html).
   if (url.searchParams.has('update-check') || url.searchParams.has('v')) { e.respondWith(fetch(req)); return; }
   const isPage = req.mode === 'navigate' || /\/index\.html$/.test(url.pathname) || url.pathname.endsWith('/');
@@ -50,9 +50,15 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-  // Page: network-first so a new version loads at once; cache if offline.
+  // Page: network-first so a new version loads at once — but with a hard
+  // 8s timeout (v4.53): a hanging network used to leave managers on an
+  // endless loading screen. On timeout/offline the cached page opens and
+  // the in-app force-update check still brings the new version.
   e.respondWith(
-    fetch(req)
+    Promise.race([
+      fetch(req),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('page fetch timeout')), 8000))
+    ])
       .then(res => {
         if (res && res.ok) {
           const copy = res.clone();
@@ -60,6 +66,6 @@ self.addEventListener('fetch', e => {
         }
         return res;
       })
-      .catch(() => caches.match('./index.html'))
+      .catch(() => caches.match('./index.html').then(hit => hit || fetch(req)))
   );
 });
