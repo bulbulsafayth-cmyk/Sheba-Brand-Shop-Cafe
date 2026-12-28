@@ -1,7 +1,7 @@
-// Sheba Brand Shop Cafe — Service Worker v4.53
+// Sheba Brand Shop Cafe — Service Worker v4.54
 // পেজ (index.html) সবসময় আগে ইন্টারনেট থেকে আনে, তাই নতুন ভার্সন আপলোড করলেই ফোনে নতুনটা চলে আসে।
 // ইন্টারনেট না থাকলে শেষ ক্যাশ-করা পেজ দেখায়। ডেটা (Supabase) কখনো ক্যাশ হয় না।
-const CACHE = 'sanguine-shell-v4.53';
+const CACHE = 'sanguine-shell-v4.54';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './sanguine-icon.svg', './sanguine-icon-maskable.svg'];
 
 self.addEventListener('install', e => {
@@ -51,13 +51,13 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Page: network-first so a new version loads at once — but with a hard
-  // 8s timeout (v4.53): a hanging network used to leave managers on an
+  // 4.5s timeout (v4.54 mobile): a hanging network used to leave managers on an
   // endless loading screen. On timeout/offline the cached page opens and
   // the in-app force-update check still brings the new version.
   e.respondWith(
     Promise.race([
       fetch(req),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('page fetch timeout')), 8000))
+      new Promise((_, reject) => setTimeout(() => reject(new Error('page fetch timeout')), 4500))
     ])
       .then(res => {
         if (res && res.ok) {

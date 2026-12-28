@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.53">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.53">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.53">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.53">
+<link rel="manifest" href="manifest.webmanifest?v=4.54">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.54">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.54">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.54">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.53">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.54">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -746,7 +746,19 @@ html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:non
  .tabcontent,.modal,.modal-overlay,.toast{animation:none!important}
  button,.card,.panel,.sidebar,.toolbar,.sell-card{transition:none!important}
 }
-/* v4.53 update option: Check for Update + New version available banner */
+/* v4.54 mobile-light: PC entered but managers' phones hung on loading
+   (Afia, 2026-12-28). Phones get the same light treatment as PC: no
+   full-screen snow/rain canvas, no header blur, no heavy animation or
+   shadow. Winter sky + snow caps stay; only the moving canvas goes. */
+@media(max-width:900px){
+ #bgArt,#bgNames,#rainBg,#snowBurst{display:none!important}
+ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,33,61,.97)}
+ .panel,.card{box-shadow:0 2px 8px rgba(8,28,79,.12)}
+ .tabcontent,.modal,.modal-overlay,.toast{animation:none!important}
+ button,.card,.panel,.sidebar,.toolbar,.sell-card{transition:none!important}
+ #sanguineSplash{animation:spAutoHide .3s ease 2.7s forwards}
+}
+/* v4.54 update option: Check for Update + New version available banner */
 .side-update{margin-top:14px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px}
 .side-update .su-ver{color:#0f2a6b;font-weight:800;margin-bottom:8px}
 .side-update button{width:100%}
@@ -781,8 +793,8 @@ body.force-update-open{overflow:hidden!important}
 </style>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.53" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
-<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:5500;var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,reduce?2000:6000);})();</script>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:(window.innerWidth<901?2200:5500);var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,reduce?2000:(window.innerWidth<901?3000:6000));})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
  <defs>
@@ -850,7 +862,7 @@ body.force-update-open{overflow:hidden!important}
    black. If the weather fetch fails, the time-of-day sky with
    light rain stays (previous behaviour). Canvas behind all. */
 (function(){
-  var cv=document.getElementById('rainBg'); if(!cv) return; var pcLight=window.innerWidth>=901;
+  var cv=document.getElementById('rainBg'); if(!cv) return; var pcLight=true; // v4.54 mobile-light: no canvas animation on any screen
   var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
   var kind='rain', temp=null;
   var winter=true; try{winter=localStorage.getItem('shebaWinter')!=='0';}catch(e){}
@@ -919,7 +931,7 @@ body.force-update-open{overflow:hidden!important}
         applyWeather(code,t);
       }).catch(function(){});
   }
-  syncWinter(); sky(); fetchWeather();
+  syncWinter(); sky(); setTimeout(fetchWeather, window.innerWidth<901?8000:0); // v4.54: weather never competes with login load on phones
   document.addEventListener('DOMContentLoaded',function(){
     syncWinter();
     var b=document.getElementById('winterBtn');
@@ -998,7 +1010,7 @@ body.force-update-open{overflow:hidden!important}
    from the clicked tab; capped particles, pauses when tab hidden,
    off with reduced motion or Winter off. */
 (function(){
-  var cv=document.getElementById('snowBurst'); if(!cv) return; if(window.innerWidth>=901){window.__snowBurst=function(){return 0;};return;}
+  var cv=document.getElementById('snowBurst'); if(!cv) return; window.__snowBurst=function(){return 0;}; return; // v4.54 mobile-light
   var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
   var parts=[], raf=0;
   if(!ctx||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
@@ -1043,10 +1055,10 @@ body.force-update-open{overflow:hidden!important}
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.53" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.53</p>
+  <p>Brandshop Cafe Sales System · Version 4.54</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1068,7 +1080,7 @@ body.force-update-open{overflow:hidden!important}
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.53" alt="Sanguine Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo">
   <div class="fu-name">Sanguine Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
@@ -1085,7 +1097,7 @@ body.force-update-open{overflow:hidden!important}
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.53" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1111,7 +1123,7 @@ body.force-update-open{overflow:hidden!important}
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.53" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.53</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.54" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.54</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1131,7 +1143,7 @@ body.force-update-open{overflow:hidden!important}
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.53</div>
+   <div class="su-ver">Version 4.54</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1904,7 +1916,7 @@ body.force-update-open{overflow:hidden!important}
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.53 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.54 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -1944,7 +1956,7 @@ const pad2 = n => String(n).padStart(2,'0');
 // Intro: "Sanguine Brandshop Cafe Sales System" drops from the top, explodes like a bomb, and the branch names fly out from the blast
 let bgToken = 0, bgShownKey = null;
 function renderBgNames(names){
-  if(window.innerWidth>=901) return; // PC-light: no bubble/bomb animation
+  return; // v4.54 mobile-light: no bubble/bomb animation on any screen
   const list = (names || []).filter(Boolean);
   const key = JSON.stringify(list);
   if(key === bgShownKey) return;          // same names already shown, don't replay
@@ -2096,7 +2108,7 @@ async function queryWithTimeout(buildQuery, ms, label){
       const m = String((err && err.message) || err || '');
       const retryable = /abort|timed out|timeout|network|failed to fetch|load failed/i.test(m);
       if(!retryable || attempt === 1) throw err;
-      await new Promise(r => setTimeout(r, 1200));
+      await new Promise(r => setTimeout(r, 600));
     }
   }
   throw lastErr;
@@ -2105,7 +2117,7 @@ async function fetchAll(build){
   const size = 1000;
   let from = 0, all = [];
   while(true){
-    const { data } = await queryWithTimeout(() => build().range(from, from + size - 1), 20000, 'Loading data');
+    const { data } = await queryWithTimeout(() => build().range(from, from + size - 1), 12000, 'Loading data');
     all = all.concat(data || []);
     if(!data || data.length < size) break;
     from += size;
@@ -2206,7 +2218,7 @@ function showLoggedOut(message){
 
 async function setSessionUI(expectedRole){
   if(!sb) return;
-  const { data: { session } } = await withTimeout(sb.auth.getSession(), 12000, 'Checking login');
+  const { data: { session } } = await withTimeout(sb.auth.getSession(), 8000, 'Checking login');
   if(!session){ showLoggedOut(); return; }
 
   const ok = await loadUserProfile(session.user);
@@ -2230,16 +2242,19 @@ async function setSessionUI(expectedRole){
   document.querySelectorAll('.managerOnly').forEach(el => el.classList.toggle('hidden', isAdmin()));
   document.getElementById('connectionStatus').textContent = '✅ Logged in';
   await loadBranchesFromSupabase();
-  if(typeof startVoiceAutoRefresh === 'function') startVoiceAutoRefresh();
-  if(typeof refreshVoiceBadge === 'function') refreshVoiceBadge();
-  if(typeof checkVoiceBlock === 'function') checkVoiceBlock();
+  // v4.54 mobile-light: notice check runs after entry, never holds login.
+  setTimeout(() => {
+    if(typeof startVoiceAutoRefresh === 'function') startVoiceAutoRefresh();
+    if(typeof refreshVoiceBadge === 'function') refreshVoiceBadge();
+    if(typeof checkVoiceBlock === 'function') checkVoiceBlock();
+  }, 2500);
 }
 
 let pendingDenyMessage = '';
 async function loadUserProfile(user){
   try {
     const { data } = await queryWithTimeout(() => sb.from('profiles')
-      .select('id, role, branch_id, full_name').eq('id', user.id).maybeSingle(), 15000, 'Loading profile');
+      .select('id, role, branch_id, full_name').eq('id', user.id).maybeSingle(), 12000, 'Loading profile');
 
     if(!data){ pendingDenyMessage = 'This account has no profile. Please inform the admin.'; return false; }
     const role = data.role === 'admin' ? 'admin' : (data.role === 'manager' ? 'manager' : null);
@@ -2376,7 +2391,7 @@ async function loadBranchesFromSupabase(){
   const status = document.getElementById('connectionStatus');
   try {
     status.textContent = '⏳ Loading…';
-    const { data: rows } = await queryWithTimeout(() => sb.from('branches').select('id,name').order('name', { ascending: true }), 15000, 'Loading branches');
+    const { data: rows } = await queryWithTimeout(() => sb.from('branches').select('id,name').order('name', { ascending: true }), 12000, 'Loading branches');
     if(!Array.isArray(rows) || rows.length === 0) throw new Error('No branches found');
 
     branchRows = rows;
@@ -2438,7 +2453,7 @@ function friendlyError(err){
   return m;
 }
 async function rpcData(name, args){
-  const { data } = await queryWithTimeout(() => sb.rpc(name, args), 20000, 'Loading data');
+  const { data } = await queryWithTimeout(() => sb.rpc(name, args), 15000, 'Loading data');
   return data;
 }
 
@@ -2462,6 +2477,7 @@ async function loadProductsOnline(){
     }));
     refreshColourSelects(); loadCustomColours();
     render(); // stock/sale form usable at once; sales history fills in next
+    document.getElementById('connectionStatus').textContent = '✅ ' + br.name + ' loaded · history loading…';
     await loadTransactionsOnline(br, seq);
     if(seq === loadSeq) document.getElementById('connectionStatus').textContent = '✅ ' + br.name + ' loaded · ' + currentUser.role;
   } catch(err){
@@ -2503,15 +2519,14 @@ async function loadTransactionsOnline(br, seq){
       .or('to_branch_id.eq.' + br.id + ',from_branch_id.eq.' + br.id)
       .order('created_at', { ascending: false }).order('id', { ascending: true })),
     rpcData('branch_totals', { p_branch_id: br.id }),
-    rpcData('due_bills', { p_branch_id: br.id }),
-    fetchAll(() => sb.from('sales').select('quantity,unit_price').eq('branch_id', br.id).eq('voided', false).order('id', { ascending: true }))
+    rpcData('due_bills', { p_branch_id: br.id })
   ]);
   if(seq !== loadSeq) return;
 
   const val = i => jobs[i].status === 'fulfilled' ? jobs[i].value : null;
   // The receipts table may not exist yet (Supabase SQL not run) — that must not
   // block the rest of the data, so its failure stays quiet (console only).
-  const failed = jobs.filter((j, i) => j.status === 'rejected' && i !== 5 && i !== 8);
+  const failed = jobs.filter((j, i) => j.status === 'rejected' && i !== 5);
   if(jobs[5].status === 'rejected') console.warn('Showroom receipts not available (run the v1.18 Supabase SQL):', jobs[5].reason);
   if(failed.length){
     const r = failed[0].reason;
@@ -2526,14 +2541,14 @@ async function loadTransactionsOnline(br, seq){
   const promoMap = new Map();
   // v4.53: these two extra scans run together, not one after another.
   await Promise.allSettled([
-    fetchAll(() => sb.from('sales').select('id,discount_type').eq('branch_id', br.id).not('discount_type', 'is', null))
+    fetchAll(() => win(sb.from('sales').select('id,discount_type').eq('branch_id', br.id).not('discount_type', 'is', null)))
       .then(dtRows => (dtRows || []).forEach(r => discountTypes.set(r.id, r.discount_type))),
-    fetchAll(() => sb.from('sales').select('id,promo_amount,promo_company').eq('branch_id', br.id).gt('promo_amount', 0))
+    fetchAll(() => win(sb.from('sales').select('id,promo_amount,promo_company').eq('branch_id', br.id).gt('promo_amount', 0)))
       .then(promoRows => (promoRows || []).forEach(r => promoMap.set(r.id, r)))
   ]);
   if(seq !== loadSeq) return;
   state.totals = val(6);
-  state.mrpSalesTotal = val(8) ? r2(val(8).reduce((a, x) => a + Number(x.quantity || 0) * Number(x.unit_price || 0), 0)) : null;
+  state.mrpSalesTotal = null; // lifetime MRP fills in after entry (below), never blocks loading
   state.dues = (val(7) || []).map(x => ({
     key: x.bill_key, invoiceId: x.inv_id || null, saleId: x.sale_id || null, invoiceNo: x.inv_no || null,
     customer: x.cust_name || '', phone: x.cust_phone || '', date: dateOf(x.bill_date),
@@ -2597,7 +2612,8 @@ async function loadTransactionsOnline(br, seq){
     imei: x.imei || '', qty: Number(x.quantity), note: x.note || '', date: dateOf(x.created_at)
   }));
   try {
-    const { data: trReqs } = await queryWithTimeout(() => sb.from('transfer_requests').select('imei,note,to_branch_id,status'), 15000, 'Loading transfers');
+    if(!state.transfers.length) throw new Error('no transfers');
+    const { data: trReqs } = await queryWithTimeout(() => sb.from('transfer_requests').select('imei,note,to_branch_id,status'), 12000, 'Loading transfers');
     (trReqs || []).forEach(r => {
       const m = String(r.note || '').match(/^\[To: ([^\]]+)\]/);
       if(m) state.transfers.forEach(t => { if(t.imei && t.imei === r.imei) t.toName = m[1]; });
@@ -2605,8 +2621,9 @@ async function loadTransactionsOnline(br, seq){
   } catch(e){}
   try {
     const imeis = [...new Set(state.transfers.map(t => t.imei).filter(Boolean))];
+    if(!imeis.length) throw new Error('no transfer imeis');
     if(imeis.length){
-      const { data: tp } = await queryWithTimeout(() => sb.from('products').select('imei,brand,variant,color').in('imei', imeis), 15000, 'Loading transfers');
+      const { data: tp } = await queryWithTimeout(() => sb.from('products').select('imei,brand,variant,color').in('imei', imeis), 12000, 'Loading transfers');
       const byImei = new Map((tp || []).map(p => [p.imei, p]));
       state.transfers.forEach(t => { const p = byImei.get(t.imei); if(p){ t.brand = p.brand || ''; t.variant = p.variant || ''; t.color = p.color || ''; } });
     }
@@ -2626,6 +2643,10 @@ async function loadTransactionsOnline(br, seq){
   render();
   checkPendingReceipts();
   renderPendingDeliveries();
+  // v4.54 mobile-light: lifetime MRP total loads last, in the background.
+  fetchAll(() => sb.from('sales').select('quantity,unit_price').eq('branch_id', br.id).eq('voided', false).order('id', { ascending: true }))
+    .then(rows => { if(seq === loadSeq){ state.mrpSalesTotal = r2((rows || []).reduce((a, x) => a + Number(x.quantity || 0) * Number(x.unit_price || 0), 0)); render(); } })
+    .catch(() => {});
 }
 
 // ========== RENDER ==========
@@ -5914,7 +5935,7 @@ function fillModelSelects(){
     if(acc){ acc.style.display = cur === 'Accessories' ? 'block' : 'none'; const ao = acc.nextElementSibling; if(ao) ao.style.display = (cur === 'Accessories' && acc.value === '__other') ? 'block' : 'none'; }
   });
 }
-setInterval(fillModelSelects, window.innerWidth>=901?6000:1500);
+setInterval(fillModelSelects, 6000); // v4.54 mobile-light
 let _filterSig='';
 function filterSellModels(){
   const sec=document.getElementById('sellshowroom');
@@ -5930,7 +5951,7 @@ function filterSellModels(){
   if(sig===_filterSig) return; _filterSig=sig;
   list.innerHTML = models.map(m => '<option value="' + m + '"></option>').join('');
 }
-setInterval(filterSellModels, window.innerWidth>=901?6000:1000);
+setInterval(filterSellModels, 6000); // v4.54 mobile-light
 document.getElementById('sellBrand').value = brand || '';
   renderSellShowroom();
 };
@@ -8144,7 +8165,7 @@ function syncManagerReports(){
     btn.style.display = (!isAdmin() && !managerReports.includes(btn.dataset.rep)) ? 'none' : '';
   });
 }
-setInterval(syncManagerReports, window.innerWidth>=901?10000:2000); setTimeout(syncManagerReports, 1000);
+setInterval(syncManagerReports, 10000); // v4.54 mobile-light setTimeout(syncManagerReports, 1000);
 document.querySelectorAll('.rep-card').forEach(btn => btn.addEventListener('click', () => {
   const t = btn.dataset.rep;
   setReportTab(t);
@@ -9827,7 +9848,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.53';
+  var CURRENT_VERSION='4.54';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -9925,7 +9946,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   function fetchRemoteVersion(){
     // Cache-busted, no-store read of the live page; only the version label is read.
     var ctl=(window.AbortController?new AbortController():null);
-    var to=ctl?setTimeout(function(){try{ctl.abort();}catch(e){}},8000):null;
+    var to=ctl?setTimeout(function(){try{ctl.abort();}catch(e){}},6000):null;
     return fetch('index.html?update-check='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined})
       .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
       .then(function(t){
@@ -10033,7 +10054,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.53').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.54').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
@@ -10051,14 +10072,14 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       });
       if(reg.update) reg.update().catch(function(){});
       // Silent check on open, then hourly and when the app comes back to front.
-      setTimeout(function(){ checkForUpdate(false); },12000);
+      setTimeout(function(){ checkForUpdate(false); },20000); // v4.54: after entry, not during login load
       setInterval(function(){ checkForUpdate(false); },15*60*1000);
       document.addEventListener('visibilitychange',function(){
         if(!document.hidden) checkForUpdate(false);
       });
     }).catch(function(){
       // No service worker (e.g. file://) — the button still checks the live version.
-      setTimeout(function(){ checkForUpdate(false); },12000);
+      setTimeout(function(){ checkForUpdate(false); },20000); // v4.54: after entry, not during login load
     });
   }
 })();
@@ -10111,7 +10132,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   let names = [];
   try { names = JSON.parse(localStorage.getItem('shebaBranchNames') || '[]'); } catch(e){}
   // v4.53 hang fix: background intro starts after the splash, not under it.
-  if(window.innerWidth<901) setTimeout(() => renderBgNames(Array.isArray(names) ? names : []), 6500);
+  // v4.54 mobile-light: background intro removed — phones enter first.
 })();
 setSessionUI().then(() => { if(pendingDenyMessage) authStatus.textContent = pendingDenyMessage; })
   .catch(err => {
@@ -10146,8 +10167,8 @@ initVcSelects();
     if(root.querySelectorAll) root.querySelectorAll('*').forEach(tag);
   }
   window.__tagDayIslands=scan;
-  var pcLight=window.innerWidth>=901;
-  if(pcLight){ setTimeout(function(){scan(document.body);},6500); } else scan(document.body);
+  var pcLight=true; // v4.54 mobile-light: deferred batched scan on phones too
+  setTimeout(function(){scan(document.body);},6500);
   if(window.MutationObserver){
     var queue=[],timer=0;
     function flush(){timer=0;var nodes=queue;queue=[];nodes.forEach(scan);}
