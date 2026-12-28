@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.49">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.49">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.49">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.49">
+<link rel="manifest" href="manifest.webmanifest?v=4.50">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.50">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.50">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.50">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.49">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.50">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -710,7 +710,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#e0f2fe;border-color:#7dd3fc;color:#075985;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.49 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
+/* v4.50 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -725,7 +725,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 @media(prefers-reduced-motion:reduce){#sanguineSplash .sp-card,#sanguineSplash .sp-bar i{animation:none}}
 @media print{#sanguineSplash{display:none!important}}
 
-/* v4.49 update option: Check for Update + New version available banner */
+/* v4.50 update option: Check for Update + New version available banner */
 .side-update{margin-top:14px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px}
 .side-update .su-ver{color:#0f2a6b;font-weight:800;margin-bottom:8px}
 .side-update button{width:100%}
@@ -738,12 +738,31 @@ body.dark .side-update .su-ver{color:#f8fafc}
 #updateBanner button{flex:0 0 auto}
 #updateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:800}
 @media print{#updateBanner,.side-update,#checkUpdateBtn{display:none!important}}
+/* v4.50 force update: blocking screen until Update Now (Afia approved) */
+#forceUpdate{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:#ffffff;padding:20px;box-sizing:border-box}
+#forceUpdate.hidden{display:none!important}
+#forceUpdate .fu-card{text-align:center;max-width:430px;width:100%;animation:spIn .5s cubic-bezier(.2,.9,.3,1.15) both}
+#forceUpdate .fu-logo{width:min(44vw,180px);height:min(44vw,180px);border-radius:34px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 14px 38px rgba(10,35,71,.14),0 0 0 1px rgba(201,162,75,.45)}
+#forceUpdate .fu-name{margin-top:18px;color:#0a2347;font-size:clamp(19px,4.4vw,26px);font-weight:800}
+#forceUpdate .fu-title{margin-top:14px;color:#0a2347;font-size:clamp(21px,5vw,28px);font-weight:900}
+#forceUpdate .fu-sub{margin-top:10px;color:#334155;font-size:14.5px;line-height:1.55}
+#forceUpdate .fu-warn{margin:16px auto 0;max-width:380px;background:#fff7e6;border:1px solid #f0c36d;color:#7c4a03;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5;text-align:left}
+#forceUpdate .fu-warn.hidden{display:none!important}
+#forceUpdate .fu-msg{margin-top:12px;color:#b91c1c;font-size:13.5px;font-weight:700;min-height:18px}
+#forceUpdate .fu-actions{margin-top:20px;display:grid;gap:10px;justify-items:center}
+#forceUpdateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:900;font-size:17px;padding:15px 42px;border-radius:14px;cursor:pointer;box-shadow:0 12px 28px rgba(14,124,134,.32);width:min(100%,340px)}
+#forceUpdateNowBtn:disabled{opacity:.65;cursor:wait}
+#forceSaveFirstBtn{background:#fff;color:#0a2347;border:1.5px solid #0a2347;font-weight:800;font-size:14.5px;padding:12px 30px;border-radius:14px;cursor:pointer;width:min(100%,340px)}
+#forceSaveFirstBtn.hidden{display:none!important}
+#forceUpdate .fu-credit{margin-top:20px;color:#475569;font-size:12.5px;font-weight:600;letter-spacing:.3px}
+body.force-update-open{overflow:hidden!important}
+@media print{#forceUpdate{display:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.49" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.50" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
 <script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:5500;var started=Date.now();function hide(){if(done)return;done=true;sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);setTimeout(hide,reduce?2000:7500);})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
@@ -1001,10 +1020,10 @@ body.dark .side-update .su-ver{color:#f8fafc}
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.49" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.50" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.49</p>
+  <p>Brandshop Cafe Sales System · Version 4.50</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1022,13 +1041,28 @@ body.dark .side-update .su-ver{color:#f8fafc}
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
  <button type="button" id="updateNowBtn" class="sm">Update Now</button>
- <button type="button" id="updateLaterBtn" class="secondary sm">Later</button>
+ <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
+</div>
+<div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
+ <div class="fu-card">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.50" alt="Sanguine Brandshop Cafe logo">
+  <div class="fu-name">Sanguine Brandshop Cafe Sales System</div>
+  <div class="fu-title" id="forceUpdateTitle">New version available</div>
+  <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
+  <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
+  <div class="fu-msg" id="forceUpdateMsg"></div>
+  <div class="fu-actions">
+   <button type="button" id="forceUpdateNowBtn">Update Now</button>
+   <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
+  </div>
+  <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
+ </div>
 </div>
 
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.49" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.50" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1054,7 +1088,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.49" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.49</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.50" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.50</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1074,7 +1108,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.49</div>
+   <div class="su-ver">Version 4.50</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1847,7 +1881,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.49 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.50 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -9695,19 +9729,29 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 });
 
 // ========== PWA (only hosted https works on the site) ==========
-// v4.49: Check for Update + "New version available" banner + Update Now.
-// Reload happens only when the user taps Update Now; saved data (Supabase)
-// and the login session are not touched, so nothing is lost.
+// v4.50: FORCE UPDATE (Afia approved). When a newer version is positively
+// confirmed (live version label higher, or a new service worker waiting),
+// a blocking "New version available" screen covers the whole app and the
+// app cannot be used until Update Now reloads it. No false block: offline
+// or a failed check never blocks. Saved data (Supabase) and the login
+// session are not touched. An unsaved open form gets a warning and a
+// "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.49';
+  var CURRENT_VERSION='4.50';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
   var updateNowBtn=document.getElementById('updateNowBtn');
   var updateLaterBtn=document.getElementById('updateLaterBtn');
+  var forceBox=document.getElementById('forceUpdate');
+  var forceSub=document.getElementById('forceUpdateSub');
+  var forceWarn=document.getElementById('forceUpdateWarn');
+  var forceMsg=document.getElementById('forceUpdateMsg');
+  var forceNowBtn=document.getElementById('forceUpdateNowBtn');
+  var forceSaveBtn=document.getElementById('forceSaveFirstBtn');
   var sideStatus=document.getElementById('updateStatusSide');
   var checkBtns=[document.getElementById('checkUpdateBtn'),document.getElementById('checkUpdateBtnSide')].filter(Boolean);
-  var swReg=null, waitingWorker=null, updateReady=false, reloading=false, lastCheck=0;
+  var swReg=null, waitingWorker=null, updateReady=false, reloading=false, lastCheck=0, remoteVersion=null, formDirty=false, graceUntil=0, graceTimer=null;
 
   function parseVer(v){ var m=String(v||'').match(/(\d+)\.(\d+)/); return m?[+m[1],+m[2]]:null; }
   function isNewer(remote,current){
@@ -9715,7 +9759,17 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     if(!r||!c) return false;
     return r[0]>c[0] || (r[0]===c[0] && r[1]>c[1]);
   }
-  window.__cafeUpdate={current:CURRENT_VERSION,isNewer:isNewer};
+  window.__cafeUpdate={current:CURRENT_VERSION,isNewer:isNewer,showForce:showForceUpdate,isBlocked:function(){return !!(forceBox&&!forceBox.classList.contains('hidden'));},setDirty:function(v){formDirty=!!v;}};
+  // Unsaved-form tracking: typing in any field marks the form unsaved;
+  // tapping a Save/Confirm button clears it (warning heuristic only).
+  document.addEventListener('input',function(e){
+    var t=e.target;
+    if(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||'') && !/search/i.test(t.id||'')) formDirty=true;
+  },true);
+  document.addEventListener('click',function(e){
+    var b=e.target && e.target.closest ? e.target.closest('button') : null;
+    if(b && /save|confirm/i.test(b.textContent||'') && b.id!=='forceSaveFirstBtn') formDirty=false;
+  },true);
 
   function showBanner(title,sub,showUpdate){
     if(!banner) return;
@@ -9725,11 +9779,29 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     banner.classList.remove('hidden');
   }
   function hideBanner(){ if(banner) banner.classList.add('hidden'); }
-  function showNewVersion(remote){
+  function showForceUpdate(remote){
     updateReady=true;
-    var label=remote?('Version '+remote+' is ready. '):'';
-    showBanner('New version available',label+'Tap Update Now to load it. Your saved data and login will stay.',true);
-    if(sideStatus) sideStatus.textContent='New version available'+(remote?(' (Version '+remote+')'):'');
+    if(remote) remoteVersion=remote;
+    hideBanner();
+    if(forceSub) forceSub.textContent=(remoteVersion?('Version '+remoteVersion+' is ready. '):'A new version is ready. ')
+      +'You are on Version '+CURRENT_VERSION+'. Please tap Update Now to continue using the app. Your saved data and login will stay.';
+    var dirty=!!formDirty;
+    if(forceWarn) forceWarn.classList.toggle('hidden',!dirty);
+    if(forceSaveBtn) forceSaveBtn.classList.toggle('hidden',!dirty);
+    if(forceMsg) forceMsg.textContent='';
+    if(forceBox) forceBox.classList.remove('hidden');
+    document.body.classList.add('force-update-open');
+    if(sideStatus) sideStatus.textContent='New version available'+(remoteVersion?(' (Version '+remoteVersion+')'):'')+' — update required.';
+    if(forceNowBtn) setTimeout(function(){ try{forceNowBtn.focus();}catch(e){} },60);
+  }
+  function showNewVersion(remote){
+    // Grace period after "Save my work first": let them finish, then block.
+    if(Date.now()<graceUntil){
+      updateReady=true;
+      if(remote) remoteVersion=remote;
+      return;
+    }
+    showForceUpdate(remote);
   }
   function setChecking(on){
     checkBtns.forEach(function(b){
@@ -9751,6 +9823,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   function checkForUpdate(manual){
     var now=Date.now();
     if(!manual && now-lastCheck<5*60*1000) return Promise.resolve(false);
+    if(!manual && navigator.onLine===false) return Promise.resolve(false); // offline: no false block
     lastCheck=now;
     if(manual) setChecking(true);
     var swCheck=Promise.resolve();
@@ -9783,20 +9856,51 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 
   checkBtns.forEach(function(b){ b.addEventListener('click',function(){ checkForUpdate(true); }); });
   if(updateLaterBtn) updateLaterBtn.addEventListener('click',hideBanner);
-  if(updateNowBtn) updateNowBtn.addEventListener('click',function(){
+  function doUpdate(btn){
     if(reloading) return;
+    if(navigator.onLine===false){
+      // Reloading offline would just serve the old cached app and block
+      // again with no way out — ask for internet instead.
+      if(forceMsg) forceMsg.textContent='You are offline. Please connect to the internet, then tap Update Now again.';
+      return;
+    }
     reloading=true;
-    updateNowBtn.disabled=true;
-    updateNowBtn.textContent='Updating…';
+    if(btn){ btn.disabled=true; btn.textContent='Updating…'; }
+    if(forceNowBtn && forceNowBtn!==btn){ forceNowBtn.disabled=true; forceNowBtn.textContent='Updating…'; }
     var worker=waitingWorker || (swReg && swReg.waiting);
+    function go(){ location.reload(); }
     if(worker){
       // New service worker takes over, then controllerchange reloads once.
       try{ worker.postMessage({type:'SKIP_WAITING'}); }catch(e){}
-      setTimeout(function(){ location.reload(); },1800);
+      setTimeout(go,1800);
+    }else if(window.caches && caches.keys){
+      // Version seen on the live page but no waiting worker: drop the old
+      // shell cache so the reload really loads the new version. Saved data
+      // (Supabase/localStorage login) is not touched.
+      caches.keys().then(function(keys){
+        return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+      }).then(go,go);
+      setTimeout(go,2500);
     }else{
-      location.reload();
+      go();
     }
+  }
+  if(updateNowBtn) updateNowBtn.addEventListener('click',function(){ doUpdate(updateNowBtn); });
+  if(forceNowBtn) forceNowBtn.addEventListener('click',function(){ doUpdate(forceNowBtn); });
+  if(forceSaveBtn) forceSaveBtn.addEventListener('click',function(){
+    // 2-minute grace to save the open form; the block then returns by
+    // itself — the update cannot be skipped.
+    graceUntil=Date.now()+2*60*1000;
+    if(forceBox) forceBox.classList.add('hidden');
+    document.body.classList.remove('force-update-open');
+    showBanner('New version available','Please save your work now. The update screen will come back in 2 minutes.',true);
+    if(graceTimer) clearTimeout(graceTimer);
+    graceTimer=setTimeout(function(){ graceUntil=0; showForceUpdate(remoteVersion); },2*60*1000);
   });
+  // The blocking screen cannot be dismissed with Escape.
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && forceBox && !forceBox.classList.contains('hidden')){ e.preventDefault(); e.stopPropagation(); }
+  },true);
 
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.addEventListener('controllerchange',function(){
@@ -9821,7 +9925,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       if(reg.update) reg.update().catch(function(){});
       // Silent check on open, then hourly and when the app comes back to front.
       setTimeout(function(){ checkForUpdate(false); },4000);
-      setInterval(function(){ checkForUpdate(false); },60*60*1000);
+      setInterval(function(){ checkForUpdate(false); },15*60*1000);
       document.addEventListener('visibilitychange',function(){
         if(!document.hidden) checkForUpdate(false);
       });
@@ -9889,7 +9993,7 @@ setSessionUI().then(() => { if(pendingDenyMessage) authStatus.textContent = pend
 initPasskeyButtons();
 initVcSelects();
 
-// Night mode day-clear islands (v4.49): tag white/light inline
+// Night mode day-clear islands (v4.50): tag white/light inline
 // backgrounds and known paper/card classes so night mode keeps
 // day-mode dark text on them (see .day-island CSS). Inline style
 // only, so day-mode panels that turn dark at night are not tagged.
