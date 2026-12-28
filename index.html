@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.48">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.48">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.48">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.48">
+<link rel="manifest" href="manifest.webmanifest?v=4.49">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.49">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.49">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.49">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.48">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.49">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -649,6 +649,44 @@ body.dark footer{color:#e2e8f0}
 body.dark #rainBg{opacity:.75}
 }
 
+/* Night mode day-clear islands (Afia, 2026-12-28): white/light cards
+   (Daily Target card, Showroom box, report cards, sheet paper) keep
+   their day-mode dark text in night mode, instead of inheriting the
+   night-mode white text (white-on-white, contrast ~1.0 in her
+   screenshot; day mode was clear). A small script tags light inline
+   backgrounds + known paper/card classes with .day-island.
+   Screen only: print stays as before; share/save picture captures
+   the same readable day colours. Coloured headers/buttons/rows
+   keep their own inline colours. */
+@media screen{
+body.dark .day-island{color:#172033}
+body.dark .day-island :is(h1,h2,h3,h4){color:#172033}
+body.dark .day-island :is(.small,.empty,.lbl,label),body.dark .day-island:is(.small,.empty,.lbl,label){color:#475569!important}
+body.dark .day-island label[for="branch"]{color:#0f2a6b!important}
+body.dark .day-island :is(select,input,textarea),body.dark .day-island:is(select,input,textarea){background:#ffffff!important;color:#172033!important;border-color:#cbd5e1}
+body.dark .day-island :is(input,textarea)::placeholder{color:#64748b;opacity:1}
+body.dark .day-island table{color:inherit}
+body.dark .day-island table th{background:#f8fafc!important;color:#475569;border-color:#cbd5e1}
+body.dark .day-island th,body.dark .day-island td{border-color:#cbd5e1;color:inherit}
+body.dark .day-island table tbody tr{background:#ffffff}
+body.dark .day-island table tbody tr:nth-child(even){background:#f8fafc}
+body.dark .day-island table tbody tr:hover{background:#eff6ff}
+body.dark .day-island .bs-head{background:#f8fafc;border-color:#e2e8f0}
+body.dark .day-island :is(.bs-brand,.bs-model,.lsa-model){color:#172033}
+body.dark .day-island :is(.bs-sub,.bs-price,.bs-cols){color:#475569!important}
+body.dark .day-island :is(.preview,.prod-info,#salePreview,#splitBox,.vn-block-body,.dpe-line){background:#f1f5f9;color:#172033;border-color:#cbd5e1}
+body.dark .day-island .card .label{color:#334155!important}
+body.dark .day-island .card .value{color:#172033;text-shadow:none}
+body.dark .day-island a{color:#1d4ed8}
+body.dark .day-island :is(.low,.due){color:#b91c1c}
+body.dark .day-island :is(button.secondary,.chips button,.stepper button,.qty-stepper button){background:#ffffff;color:#172033;border-color:#cbd5e1}
+body.dark .day-island .cat-chip{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
+body.dark .day-island .pill{background:#dcfce7;color:#166534}
+body.dark .day-island .pill.admin{background:#dbeafe;color:#1e40af}
+body.dark .day-island .pill.branch{background:#fef3c7;color:#92400e}
+body.dark .day-island .pill.void{background:#fee2e2;color:#991b1b}
+}
+
 /* Winter theme (Afia demo v1 approved, 2026-12-26): snowfall background,
    snow caps on header/sidebar/cards/panels/login, Winter toggle,
    snow burst on tab click. No human figure. Print stays clean. */
@@ -672,7 +710,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#e0f2fe;border-color:#7dd3fc;color:#075985;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.48 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
+/* v4.49 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -687,7 +725,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 @media(prefers-reduced-motion:reduce){#sanguineSplash .sp-card,#sanguineSplash .sp-bar i{animation:none}}
 @media print{#sanguineSplash{display:none!important}}
 
-/* v4.48 update option: Check for Update + New version available banner */
+/* v4.49 update option: Check for Update + New version available banner */
 .side-update{margin-top:14px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px}
 .side-update .su-ver{color:#0f2a6b;font-weight:800;margin-bottom:8px}
 .side-update button{width:100%}
@@ -705,7 +743,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.48" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.49" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
 <script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:5500;var started=Date.now();function hide(){if(done)return;done=true;sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);setTimeout(hide,reduce?2000:7500);})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
@@ -963,10 +1001,10 @@ body.dark .side-update .su-ver{color:#f8fafc}
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.48" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.49" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.48</p>
+  <p>Brandshop Cafe Sales System · Version 4.49</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -990,7 +1028,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.48" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.49" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1016,7 +1054,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.48" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.48</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.49" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.49</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1036,7 +1074,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.48</div>
+   <div class="su-ver">Version 4.49</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1809,7 +1847,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.48 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.49 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -9657,11 +9695,11 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 });
 
 // ========== PWA (only hosted https works on the site) ==========
-// v4.48: Check for Update + "New version available" banner + Update Now.
+// v4.49: Check for Update + "New version available" banner + Update Now.
 // Reload happens only when the user taps Update Now; saved data (Supabase)
 // and the login session are not touched, so nothing is lost.
 (function(){
-  var CURRENT_VERSION='4.48';
+  var CURRENT_VERSION='4.49';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -9850,6 +9888,42 @@ setSessionUI().then(() => { if(pendingDenyMessage) authStatus.textContent = pend
   });
 initPasskeyButtons();
 initVcSelects();
+
+// Night mode day-clear islands (v4.49): tag white/light inline
+// backgrounds and known paper/card classes so night mode keeps
+// day-mode dark text on them (see .day-island CSS). Inline style
+// only, so day-mode panels that turn dark at night are not tagged.
+(function(){
+  var CLASSES=['sheet-paper','sr-group','vn-card','vn-item','login-card-new','pos-sticky','challan-paper','phone-screen'];
+  function lightInline(el){
+    if(!el.style) return false;
+    var bg=el.style.backgroundColor||'';
+    var m=bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    if(!m) return false;
+    if(m[4]!==undefined && parseFloat(m[4])<0.5) return false;
+    var f=function(c){c=Number(c)/255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);};
+    return (0.2126*f(m[1])+0.7152*f(m[2])+0.0722*f(m[3]))>0.5;
+  }
+  function tag(el){
+    if(!el || el.nodeType!==1 || !el.classList) return;
+    if(lightInline(el) || CLASSES.some(function(c){return el.classList.contains(c);})) el.classList.add('day-island');
+  }
+  function scan(root){
+    if(!root || root.nodeType!==1) return;
+    tag(root);
+    if(root.querySelectorAll) root.querySelectorAll('*').forEach(tag);
+  }
+  window.__tagDayIslands=scan;
+  scan(document.body);
+  if(window.MutationObserver){
+    new MutationObserver(function(muts){
+      muts.forEach(function(mu){
+        if(mu.type==='attributes') tag(mu.target);
+        else mu.addedNodes.forEach(scan);
+      });
+    }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+  }
+})();
 </script>
 </body>
 </html>
