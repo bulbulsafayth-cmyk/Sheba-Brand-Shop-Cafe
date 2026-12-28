@@ -1,11 +1,11 @@
-// Sheba Brand Shop Cafe — Service Worker v4.51
+// Sheba Brand Shop Cafe — Service Worker v4.52
 // পেজ (index.html) সবসময় আগে ইন্টারনেট থেকে আনে, তাই নতুন ভার্সন আপলোড করলেই ফোনে নতুনটা চলে আসে।
 // ইন্টারনেট না থাকলে শেষ ক্যাশ-করা পেজ দেখায়। ডেটা (Supabase) কখনো ক্যাশ হয় না।
-const CACHE = 'sanguine-shell-v4.51';
+const CACHE = 'sanguine-shell-v4.52';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './sanguine-icon.svg', './sanguine-icon-maskable.svg'];
 
 self.addEventListener('install', e => {
-  // v4.51 force update: do not take over automatically. The page shows
+  // v4.52 force update: do not take over automatically. The page shows
   // a blocking "New version available" screen and only sends
   // SKIP_WAITING when the user taps Update Now.
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
@@ -35,9 +35,9 @@ self.addEventListener('fetch', e => {
   const isCdnScript = /(^|\.)(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com)$/.test(url.hostname);
   if (!sameOrigin && !isCdnScript) return;
 
-  // v4.51 hang fix: update-check reads are network-only and never cached
+  // v4.52 hang fix: update-check reads are network-only and never cached
   // (each check used to cache another full copy of index.html).
-  if (url.searchParams.has('update-check')) { e.respondWith(fetch(req)); return; }
+  if (url.searchParams.has('update-check') || url.searchParams.has('v')) { e.respondWith(fetch(req)); return; }
   const isPage = req.mode === 'navigate' || /\/index\.html$/.test(url.pathname) || url.pathname.endsWith('/');
   if (!isPage) {
     // Icons, manifest and CDN libraries: cache-first (they only change

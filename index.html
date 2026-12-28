@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.51">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.51">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.51">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.51">
+<link rel="manifest" href="manifest.webmanifest?v=4.52">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.52">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.52">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.52">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.51">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.52">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -710,7 +710,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#e0f2fe;border-color:#7dd3fc;color:#075985;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.51 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
+/* v4.52 splash: Tally Prime style white splash, big center Sanguine logo, 5-6s; reduced-motion shorter; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -724,14 +724,28 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 @keyframes spLoad{0%{transform:translateX(-110%)}100%{transform:translateX(410%)}}
 @media(prefers-reduced-motion:reduce){#sanguineSplash .sp-card,#sanguineSplash .sp-bar i{animation:none}}
 @media print{#sanguineSplash{display:none!important}}
-/* v4.51 hang fix: nothing heavy renders under the opaque white splash,
+/* v4.52 hang fix: nothing heavy renders under the opaque white splash,
    and a CSS fallback hides the splash even if JS timers are starved. */
 html.splashing #bgArt,html.splashing #rainBg,html.splashing #snowBurst,html.splashing #bgNames{display:none!important}
 html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #sanguineSplash{animation:spAutoHide .5s ease 7.2s forwards}
 @keyframes spAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
 
-/* v4.51 update option: Check for Update + New version available banner */
+/* v4.52 PC-light: Afia's PC browser hung on splash while mobile entered.
+   On wide screens remove full-screen canvas/blur/shadow/animation work;
+   mobile keeps the winter look. App content does not render under splash. */
+html.splashing header,html.splashing #authPanel,html.splashing #appMain,html.splashing footer{content-visibility:hidden}
+#sanguineSplash{animation:spAutoHide .4s ease 6s forwards}
+@media(min-width:901px){
+ #bgArt,#bgNames,#rainBg,#snowBurst{display:none!important}
+ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,33,61,.97)}
+ body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}
+ .card,.panel,.sidebar,.toolbar,.modal,.login-card-new{box-shadow:0 2px 8px rgba(15,23,42,.10)!important}
+ .card:hover,.sell-card:hover,button:not(:disabled):hover{transform:none!important}
+ .tabcontent,.modal,.modal-overlay,.toast{animation:none!important}
+ button,.card,.panel,.sidebar,.toolbar,.sell-card{transition:none!important}
+}
+/* v4.52 update option: Check for Update + New version available banner */
 .side-update{margin-top:14px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px}
 .side-update .su-ver{color:#0f2a6b;font-weight:800;margin-bottom:8px}
 .side-update button{width:100%}
@@ -744,7 +758,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 #updateBanner button{flex:0 0 auto}
 #updateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:800}
 @media print{#updateBanner,.side-update,#checkUpdateBtn{display:none!important}}
-/* v4.51 force update: blocking screen until Update Now (Afia approved) */
+/* v4.52 force update: blocking screen until Update Now (Afia approved) */
 #forceUpdate{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:#ffffff;padding:20px;box-sizing:border-box}
 #forceUpdate.hidden{display:none!important}
 #forceUpdate .fu-card{text-align:center;max-width:430px;width:100%;animation:spIn .5s cubic-bezier(.2,.9,.3,1.15) both}
@@ -764,12 +778,10 @@ body.dark .side-update .su-ver{color:#f8fafc}
 body.force-update-open{overflow:hidden!important}
 @media print{#forceUpdate{display:none!important}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.51" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
-<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:5500;var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);setTimeout(hide,reduce?2000:7500);})();</script>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.52" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=reduce?1200:5500;var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},500);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,reduce?2000:6200);})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
  <defs>
@@ -837,7 +849,7 @@ body.force-update-open{overflow:hidden!important}
    black. If the weather fetch fails, the time-of-day sky with
    light rain stays (previous behaviour). Canvas behind all. */
 (function(){
-  var cv=document.getElementById('rainBg'); if(!cv) return;
+  var cv=document.getElementById('rainBg'); if(!cv) return; var pcLight=window.innerWidth>=901;
   var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
   var kind='rain', temp=null;
   var winter=true; try{winter=localStorage.getItem('shebaWinter')!=='0';}catch(e){}
@@ -917,10 +929,11 @@ body.force-update-open{overflow:hidden!important}
     });
   });
   setInterval(function(){sky(); fetchWeather();},30*60*1000);
-  if(!ctx) return;
+  if(!ctx||pcLight) return;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var W=0,H=0,parts=[];
   function build(){
+    if(pcLight) return;
     W=cv.width=window.innerWidth; H=cv.height=window.innerHeight;
     var n, i;
     var ek=effKind();
@@ -984,7 +997,7 @@ body.force-update-open{overflow:hidden!important}
    from the clicked tab; capped particles, pauses when tab hidden,
    off with reduced motion or Winter off. */
 (function(){
-  var cv=document.getElementById('snowBurst'); if(!cv) return;
+  var cv=document.getElementById('snowBurst'); if(!cv) return; if(window.innerWidth>=901){window.__snowBurst=function(){return 0;};return;}
   var ctx=null; try{ if(window.CanvasRenderingContext2D) ctx=cv.getContext('2d'); }catch(e){}
   var parts=[], raf=0;
   if(!ctx||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
@@ -1029,10 +1042,10 @@ body.force-update-open{overflow:hidden!important}
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.51" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.52" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.51</p>
+  <p>Brandshop Cafe Sales System · Version 4.52</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1054,7 +1067,7 @@ body.force-update-open{overflow:hidden!important}
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.51" alt="Sanguine Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.52" alt="Sanguine Brandshop Cafe logo">
   <div class="fu-name">Sanguine Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
@@ -1071,7 +1084,7 @@ body.force-update-open{overflow:hidden!important}
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.51" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.52" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1097,7 +1110,7 @@ body.force-update-open{overflow:hidden!important}
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.51" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.51</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.52" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.52</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1117,7 +1130,7 @@ body.force-update-open{overflow:hidden!important}
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.51</div>
+   <div class="su-ver">Version 4.52</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1890,8 +1903,9 @@ body.force-update-open{overflow:hidden!important}
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.51 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
-
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.52 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 // ========== SUPABASE CONFIG ==========
 const SUPABASE_URL = 'https://mzmzpijqxxqkfwkthopt.supabase.co';
@@ -1929,6 +1943,7 @@ const pad2 = n => String(n).padStart(2,'0');
 // Intro: "Sanguine Brandshop Cafe Sales System" drops from the top, explodes like a bomb, and the branch names fly out from the blast
 let bgToken = 0, bgShownKey = null;
 function renderBgNames(names){
+  if(window.innerWidth>=901) return; // PC-light: no bubble/bomb animation
   const list = (names || []).filter(Boolean);
   const key = JSON.stringify(list);
   if(key === bgShownKey) return;          // same names already shown, don't replay
@@ -5849,7 +5864,7 @@ function fillModelSelects(){
     if(acc){ acc.style.display = cur === 'Accessories' ? 'block' : 'none'; const ao = acc.nextElementSibling; if(ao) ao.style.display = (cur === 'Accessories' && acc.value === '__other') ? 'block' : 'none'; }
   });
 }
-setInterval(fillModelSelects, 1500);
+setInterval(fillModelSelects, window.innerWidth>=901?6000:1500);
 let _filterSig='';
 function filterSellModels(){
   const sec=document.getElementById('sellshowroom');
@@ -5865,7 +5880,7 @@ function filterSellModels(){
   if(sig===_filterSig) return; _filterSig=sig;
   list.innerHTML = models.map(m => '<option value="' + m + '"></option>').join('');
 }
-setInterval(filterSellModels, 1000);
+setInterval(filterSellModels, window.innerWidth>=901?6000:1000);
 document.getElementById('sellBrand').value = brand || '';
   renderSellShowroom();
 };
@@ -8079,7 +8094,7 @@ function syncManagerReports(){
     btn.style.display = (!isAdmin() && !managerReports.includes(btn.dataset.rep)) ? 'none' : '';
   });
 }
-setInterval(syncManagerReports, 2000); setTimeout(syncManagerReports, 1000);
+setInterval(syncManagerReports, window.innerWidth>=901?10000:2000); setTimeout(syncManagerReports, 1000);
 document.querySelectorAll('.rep-card').forEach(btn => btn.addEventListener('click', () => {
   const t = btn.dataset.rep;
   setReportTab(t);
@@ -9754,7 +9769,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 });
 
 // ========== PWA (only hosted https works on the site) ==========
-// v4.51: FORCE UPDATE (Afia approved). When a newer version is positively
+// v4.52: FORCE UPDATE (Afia approved). When a newer version is positively
 // confirmed (live version label higher, or a new service worker waiting),
 // a blocking "New version available" screen covers the whole app and the
 // app cannot be used until Update Now reloads it. No false block: offline
@@ -9762,7 +9777,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.51';
+  var CURRENT_VERSION='4.52';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -9896,7 +9911,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     if(btn){ btn.disabled=true; btn.textContent='Updating…'; }
     if(forceNowBtn && forceNowBtn!==btn){ forceNowBtn.disabled=true; forceNowBtn.textContent='Updating…'; }
     var worker=waitingWorker || (swReg && swReg.waiting);
-    function go(){ location.reload(); }
+    function go(){ location.replace(location.pathname+'?v='+CURRENT_VERSION); }
     if(worker){
       // New service worker takes over, then controllerchange reloads once.
       try{ worker.postMessage({type:'SKIP_WAITING'}); }catch(e){}
@@ -9932,9 +9947,9 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.addEventListener('controllerchange',function(){
-      if(reloading) location.reload();
+      if(reloading) location.replace(location.pathname+'?v='+CURRENT_VERSION);
     });
-    navigator.serviceWorker.register('sw.js').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.52').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
@@ -10011,8 +10026,8 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 (function(){
   let names = [];
   try { names = JSON.parse(localStorage.getItem('shebaBranchNames') || '[]'); } catch(e){}
-  // v4.51 hang fix: background intro starts after the splash, not under it.
-  setTimeout(() => renderBgNames(Array.isArray(names) ? names : []), 6500);
+  // v4.52 hang fix: background intro starts after the splash, not under it.
+  if(window.innerWidth<901) setTimeout(() => renderBgNames(Array.isArray(names) ? names : []), 6500);
 })();
 setSessionUI().then(() => { if(pendingDenyMessage) authStatus.textContent = pendingDenyMessage; })
   .catch(err => {
@@ -10022,7 +10037,7 @@ setSessionUI().then(() => { if(pendingDenyMessage) authStatus.textContent = pend
 initPasskeyButtons();
 initVcSelects();
 
-// Night mode day-clear islands (v4.51): tag white/light inline
+// Night mode day-clear islands (v4.52): tag white/light inline
 // backgrounds and known paper/card classes so night mode keeps
 // day-mode dark text on them (see .day-island CSS). Inline style
 // only, so day-mode panels that turn dark at night are not tagged.
@@ -10047,15 +10062,19 @@ initVcSelects();
     if(root.querySelectorAll) root.querySelectorAll('*').forEach(tag);
   }
   window.__tagDayIslands=scan;
-  scan(document.body);
+  var pcLight=window.innerWidth>=901;
+  if(pcLight){ setTimeout(function(){scan(document.body);},6500); } else scan(document.body);
   if(window.MutationObserver){
+    var queue=[],timer=0;
+    function flush(){timer=0;var nodes=queue;queue=[];nodes.forEach(scan);}
     new MutationObserver(function(muts){
       muts.forEach(function(mu){
         if(mu.target && mu.target.closest && mu.target.closest('#bgNames,#rainBg,#snowBurst,#bgArt')) return;
         if(mu.type==='attributes') tag(mu.target);
-        else mu.addedNodes.forEach(scan);
+        else mu.addedNodes.forEach(function(n){queue.push(n);});
       });
-    }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+      if(queue.length&&!timer) timer=setTimeout(flush,pcLight?300:50);
+    }).observe(document.body,pcLight?{childList:true,subtree:true}:{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
   }
 })();
 </script>
