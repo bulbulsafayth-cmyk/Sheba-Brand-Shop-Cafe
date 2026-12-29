@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#5b103f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.63">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.63">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.63">
-<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.63">
+<link rel="manifest" href="manifest.webmanifest?v=4.64">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.64">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.64">
+<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.64">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.63">
+<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.64">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -200,6 +200,7 @@ body.dark .cat-chip{border-color:#c2410c;background:#33142b;color:#fed7aa}
 .cat-tab.acc{border-color:#f59e0b}
 .cat-tab.acc:hover{background:#fffbeb}
 .cat-tab.acc.active{background:#d97706;color:#fff}
+.cat-tab.accdemo{border-color:#db2777}.cat-tab.accdemo:hover{background:#fdf2f8}.cat-tab.accdemo.active{background:#db2777;color:#fff}.cat-tab.accdemo .cnt{background:#fce7f3;color:#9d174d}.cat-tab.accdemo.active .cnt{background:rgba(255,255,255,.28);color:#fff}body.dark .cat-tab.accdemo.active{background:#db2777;color:#fff}
 .cat-tab.demo{border-color:#7c3aed}.cat-tab.demo:hover{background:#f5f3ff}.cat-tab.demo.active{background:#7c3aed;color:#fff}.cat-tab.demo .cnt{background:#ede9fe;color:#5b21b6}.cat-tab.demo.active .cnt{background:rgba(255,255,255,.28);color:#fff}body.dark .cat-tab.demo.active{background:#7c3aed;color:#fff}
 .cat-tab .cnt{background:#ffedd5;color:#701a4d;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800}
 .cat-tab.acc .cnt{background:#fef3c7;color:#92400e}
@@ -711,7 +712,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#ffedd5;border-color:#fdba74;color:#7c2d12;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.63 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
+/* v4.64 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -729,7 +730,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
    and a CSS fallback hides the splash even if JS timers are starved. */
 html.splashing #bgArt,html.splashing #rainBg,html.splashing #snowBurst,html.splashing #bgNames{display:none!important}
 html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.63 CSS fallback: gone at 2s even if JS timers starved */
+#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.64 CSS fallback: gone at 2s even if JS timers starved */
 @keyframes spAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
 
 /* v4.53 PC-light: Afia's PC browser hung on splash while mobile entered.
@@ -795,7 +796,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 body.force-update-open{overflow:hidden!important}
 @media print{#forceUpdate{display:none!important}}
 
-/* v4.63 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
+/* v4.64 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
 :root{--navy:#3d0f31;--blue:#c2410c;--bg:#fff7ed;--muted:#7a5a6b;--orange:#c2410c;--plum:#701a4d;--plum-dark:#3d0a2e}
 body{color:#33101f}
 header{background:rgba(61,15,49,.94)!important;color:#fff}
@@ -843,8 +844,8 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </style>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
-<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.63: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.63 hard fallback, no hang */})();</script>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.64" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.64: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.64 hard fallback, no hang */})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
  <defs>
@@ -1105,10 +1106,10 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.64" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.63</p>
+  <p>Brandshop Cafe Sales System · Version 4.64</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1125,20 +1126,20 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <a id="updateNowBtn" href="./?v=4.63">Update Now</a>
+ <a id="updateNowBtn" href="./?v=4.64">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.64" alt="Sanguine Brandshop Cafe logo">
   <div class="fu-name">Sanguine Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <a id="forceUpdateNowBtn" href="./?v=4.63">Update Now</a>
-   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.63">Tap here if Update Now does not work</a>
+   <a id="forceUpdateNowBtn" href="./?v=4.64">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.64">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
@@ -1148,7 +1149,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.64" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1174,7 +1175,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.63</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.64" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.64</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1193,7 +1194,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.63</div>
+   <div class="su-ver">Version 4.64</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1266,7 +1267,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
      <input id="prodBrand" name="brand" placeholder="Brand">
      <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="prodVariant"></select><input id="prodVariant" name="variant" class="vc-other hidden" placeholder="Type varient — varient"></div>
      <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="prodColor"></select><input id="prodColor" name="color" class="vc-other hidden" placeholder="Type colour name"></div>
-     <select name="category"><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Other</option></select>
+     <select name="category"><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Accessories (Live Demo)</option><option>Other</option></select>
      <input name="imei" placeholder="IMEI (for a single phone, quantity must be 1)">
      <input required name="cost" type="number" min="0" step="0.01" placeholder="Purchase price (৳)">
      <input required name="price" type="number" min="0" step="0.01" placeholder="Sale price (৳)">
@@ -1299,7 +1300,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
    <div>
     <strong>Import from Excel / CSV:</strong>
-    <p class="small">Columns: Branch Name (optional), Product Name, Product Varient, Product Color, IMEI No. (optional — one phone per row, Quantity must be 1), Brand Name, Purchase Price, Sale Price, Quantity, Product Category. Varient and Color are stored as separate fields in the app. If a file has the same name+brand in multiple rows, Quantity is summed into one row. Rows with an IMEI, Varient or Color are added as separate products and are never merged with plain rows. Product Category can be Mobile, Accessories, Mobile (Live Demo) or Other.</p>
+    <p class="small">Columns: Branch Name (optional), Product Name, Product Varient, Product Color, IMEI No. (optional — one phone per row, Quantity must be 1), Brand Name, Purchase Price, Sale Price, Quantity, Product Category. Varient and Color are stored as separate fields in the app. If a file has the same name+brand in multiple rows, Quantity is summed into one row. Rows with an IMEI, Varient or Color are added as separate products and are never merged with plain rows. Product Category can be Mobile, Accessories, Mobile (Live Demo), Accessories (Live Demo) or Other.</p>
     <div class="formgrid">
      <input id="excelFile" type="file" accept=".xlsx,.xls,.csv">
      <select id="importMode">
@@ -1373,7 +1374,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
          <input id="manualBrand" placeholder="Brand">
          <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="manualVariant"></select><input id="manualVariant" class="vc-other hidden" placeholder="Type varient — varient"></div>
          <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="manualColor"></select><input id="manualColor" class="vc-other hidden" placeholder="Type colour name"></div>
-         <select id="manualCategory"><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Other</option></select>
+         <select id="manualCategory"><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Accessories (Live Demo)</option><option>Other</option></select>
          <input id="manualImei" placeholder="IMEI (for a single phone, quantity must be 1)">
          <input id="manualCost" type="number" min="0" step="0.01" placeholder="Purchase price (৳)">
          <input id="manualPrice" type="number" min="0" step="0.01" placeholder="Sale price (৳)">
@@ -1540,7 +1541,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
        <div style="display:flex;gap:8px;grid-column:1/-1">
         <input id="sellImei" placeholder="IMEI No. (for a single phone)" style="flex:1;min-width:0">
         <button type="button" class="secondary" id="sellScanBtn">📷 Scan</button>
-        <select id="sellCategory"><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Other</option></select>
+        <select id="sellCategory"><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Accessories (Live Demo)</option><option>Other</option></select>
        </div>
        <select id="sellBrand"><option value="">— Select brand —</option><option>Vivo</option><option>Oppo</option><option>Realme</option><option>Honor</option><option>Samsung</option><option>Nokia</option><option>Extra</option><option>HTC</option><option>ZTE</option></select>
        <select id="sellName" style="width:100%"><option value="">— Select model —</option><option>vivo Y05e</option><option>vivo Y05</option><option>vivo Y11d</option><option>vivo Y21d</option><option>vivo Y31d</option><option>vivo Y32</option><option>vivo Y500</option><option>VIVO V70 FE</option><option>VIVO V70</option><option>VIVO V80 Lite</option><option>VIVO V80</option><option>OPPO A6 C</option><option>OPPO A6 X</option><option>OPPO A6 k</option><option>OPPO A6</option><option>OPPO A6pro</option><option>OPPO A6s pro</option><option>OPPO Reno12 F 5G</option><option>OPPO Reno14 F</option><option>OPPO Reno14</option><option>OPPO Reno15 F</option><option>OPPO Pad SE</option><option>OPPO Pad 3</option><option>Samsung Tab A11 Wifi</option><option>Samsung Tab A11 LTE</option><option>Samsung A07</option><option>Samsung A08</option><option>Samsung M06</option><option>Samsung A17 5G</option><option>Samsung A18 5G</option><option>Samsung A26</option><option>Samsung A27 5G</option><option>Samsung A36 5G</option><option>Samsung A37 5G</option><option>Samsung A56 5G</option><option>Samsung A57 5G</option><option>Samsung S25 FE</option><option>Samsung M14 LTE</option><option>Samsung S26</option><option>Samsung S26 Ultra</option><option>ZTE Blade A35e</option><option>ZTE Blade A37e</option><option>ZTE Blade A36</option><option>ZTE Nubia A57</option><option>ZTE Nubia V 80 Max</option><option>ZTE Nubia V 80 Design</option><option>ZTE Nubia V 80pro</option><option>ZTE Nubia NEO3 5G</option><option>ZTE Nubia Neo 5 GT</option><option>Nokia 105 DS 2026 New</option><option>Nokia 106 DS 2023 New</option><option>Nokia 108 DS 2025 New</option><option>Nokia 110 power 2026 New</option><option>Nokia 130 DS 2023</option><option>Nokia 130 DS 2026 New</option><option>Nokia 130 Music</option><option>Nokia 150 DS 2023 New</option><option>Nokia 225 New</option><option>Nokia 3210 New</option><option>XTRA X40</option><option>XTRA X30</option><option>XTRA X20</option><option>XTRA X10</option><option>XTRA X24</option><option>XTRA R24</option><option>XTRA X1</option><option>HMD 101</option><option>HTC Wildfire E7 Life</option><option>HTC Wildfire E5 Elite</option><option>Nokia C2</option><option>Nokia C22</option><option>Nokia C32</option><option>Realme C85</option><option>Realme C85pro</option><option>Realme C75x</option><option>Realme C100x</option><option>Realme Note 80</option><option>Realme 14</option><option>Realme 14 T</option><option>Realme 15T</option><option>Realme 15</option><option>Realme 15pro</option><option>Realme C71</option><option>Realme C75</option><option>Realme 12</option><option>Realme C100</option><option>Realme Note 70</option><option>Realme Note 60x</option><option>realme C100i</option><option>Honor T10</option><option>Honor X5c</option><option>Honor X5c Plus</option><option>Honor X6e</option><option>Honor X6c</option><option>Honor X6d (5g)</option><option>Honor X7d</option><option>Honor X7e</option><option>Honor 600 Lite</option><option>Honor 600</option><option>Honor 600 Pro</option><option>Honor X8d</option><option>Honor 600s</option><option>Honor X9d</option><option>Honor 400</option><option>Honor 400 Pro</option><option>Honor Pad X7 Wifi</option><option>Honor Pad X7 LTE</option><option>Honor Pad X8a Wifi</option><option>Honor Pad X8a LTE</option><option>Honor Pad X9 LTE</option><option>Accessories</option></select>
@@ -1692,7 +1693,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
     <input id="editBrand" name="brand" placeholder="Brand">
     <div class="vc-wrap"><select class="vc-select" data-kind="variant" data-target="editVariant"></select><input id="editVariant" name="variant" class="vc-other hidden" placeholder="Type varient — varient"></div>
     <div class="vc-wrap"><select class="vc-select" data-kind="color" data-target="editColor"></select><input id="editColor" name="color" class="vc-other hidden" placeholder="Type colour name"></div>
-    <select name="category"><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Other</option></select>
+    <select name="category"><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Accessories (Live Demo)</option><option>Other</option></select>
     <input name="imei" placeholder="IMEI">
     <input required name="cost" type="number" min="0" step="0.01" placeholder="Purchase price (৳)">
     <input required name="price" type="number" min="0" step="0.01" placeholder="Sale price (৳)">
@@ -1894,7 +1895,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.63 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.64 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -2127,18 +2128,20 @@ let branchRows = [];
 function branch(){ return document.getElementById('branch').value; }
 function currentBranchRow(){ return branchRows.find(x => x.name === branch()); }
 function currentProducts(){ return state.products.filter(p => p.branch === branch()); }
-// Category tabs (Afia, 2026-12-27 + Mobile (Live Demo) 2026-12-29):
-// every showroom (incl. Warehouse and Sheba Smartphone Cafe), Admin +
-// manager — Mobile / Accessories / Mobile (Live Demo) are separate
-// partitions (Accessory/Accessories/Other fold into Accessories, so
-// nothing is lost), always arranged price low to high.
+// Category tabs (Afia, 2026-12-27 + Mobile (Live Demo) 2026-12-29 +
+// Accessories (Live Demo) 2026-12-29): every showroom (incl. Warehouse
+// and Sheba Smartphone Cafe), Admin + manager — Mobile / Accessories /
+// Mobile (Live Demo) / Accessories (Live Demo) are separate partitions
+// (Accessory/Other fold into Accessories, so nothing is lost), always
+// arranged price low to high.
 const LIVE_DEMO_CATEGORY = 'Mobile (Live Demo)';
-const CATEGORY_TABS = ['Mobile','Accessories',LIVE_DEMO_CATEGORY];
+const ACC_LIVE_DEMO_CATEGORY = 'Accessories (Live Demo)';
+const CATEGORY_TABS = ['Mobile','Accessories',LIVE_DEMO_CATEGORY,ACC_LIVE_DEMO_CATEGORY];
 let saleCategoryTab = 'Mobile';
 let productCategoryTab = 'Mobile';
 function categoryTabOf(p){
   const c = normCategory(p && p.category);
-  return c === 'Mobile' || c === LIVE_DEMO_CATEGORY ? c : 'Accessories';
+  return CATEGORY_TABS.includes(c) ? c : 'Accessories';
 }
 function otherCategoryTabs(active){ return CATEGORY_TABS.filter(c => c !== active).join(' / '); }
 function priceAsc(a, b){
@@ -2148,12 +2151,12 @@ function priceAsc(a, b){
 }
 function catTabsHtml(active, counts, fn){
   return CATEGORY_TABS.map(c =>
-    '<button type="button" class="cat-tab' + (c === 'Accessories' ? ' acc' : c === LIVE_DEMO_CATEGORY ? ' demo' : '') + (active === c ? ' active' : '') +
-    '" onclick="' + fn + '(\'' + c + '\')">' + (c === 'Mobile' ? '📱' : c === LIVE_DEMO_CATEGORY ? '✨' : '🎧') + ' ' + c +
+    '<button type="button" class="cat-tab' + (c === 'Accessories' ? ' acc' : c === LIVE_DEMO_CATEGORY ? ' demo' : c === ACC_LIVE_DEMO_CATEGORY ? ' accdemo' : '') + (active === c ? ' active' : '') +
+    '" onclick="' + fn + '(\'' + c + '\')">' + (c === 'Mobile' ? '📱' : c === LIVE_DEMO_CATEGORY ? '✨' : c === ACC_LIVE_DEMO_CATEGORY ? '🎧✨' : '🎧') + ' ' + c +
     '<span class="cnt">' + (counts[c] || 0) + ' pcs</span></button>').join('');
 }
 function categoryCounts(ps){
-  const counts = { Mobile: 0, Accessories: 0, [LIVE_DEMO_CATEGORY]: 0 };
+  const counts = { Mobile: 0, Accessories: 0, [LIVE_DEMO_CATEGORY]: 0, [ACC_LIVE_DEMO_CATEGORY]: 0 };
   ps.forEach(p => { counts[categoryTabOf(p)] += Number(p.qty || 0); });
   return counts;
 }
@@ -2837,20 +2840,25 @@ function activeSales(){ return state.sales.filter(s => s.branch === branch() && 
 function activePurchases(){ return state.purchases.filter(s => s.branch === branch() && !s.voided); }
 
 // Product category, normalized for grouping: Mobile / Accessories /
-// Mobile (Live Demo) / Other (the import file says "Accessories", the
-// product form "Accessory"). Live Demo is its own partition everywhere,
-// never folded into Mobile or Accessories.
+// Mobile (Live Demo) / Accessories (Live Demo) / Other (the import
+// file says "Accessories", the product form "Accessory"). Each Live
+// Demo category is its own partition everywhere, never folded into
+// Mobile or Accessories.
 function normCategory(c){
   const k = String(c || '').trim().toLowerCase().replace(/\s+/g, ' ');
   if(k === 'mobile') return 'Mobile';
   if(k === 'mobile (live demo)' || k === 'mobile live demo' || k === 'live demo' || k === 'demo mobile') return LIVE_DEMO_CATEGORY;
+  if(k === 'accessories (live demo)' || k === 'accessories live demo' || k === 'accessory (live demo)' || k === 'accessory live demo' || k === 'demo accessories' || k === 'demo accessory' || k === 'live demo accessories') return ACC_LIVE_DEMO_CATEGORY;
   if(k === 'accessory' || k === 'accessories') return 'Accessories';
   if(k === '' || k === 'other') return 'Other';
   return String(c).trim();
 }
-function isLiveDemoCategory(c){ return normCategory(c) === LIVE_DEMO_CATEGORY; }
+function isMobileLiveDemoCategory(c){ return normCategory(c) === LIVE_DEMO_CATEGORY; }
+function isAccLiveDemoCategory(c){ return normCategory(c) === ACC_LIVE_DEMO_CATEGORY; }
+// Either Live Demo category (sheet "(Live Demo)" suffix, import no-merge).
+function isLiveDemoCategory(c){ return isMobileLiveDemoCategory(c) || isAccLiveDemoCategory(c); }
 function isPhoneCategory(c){ const n = normCategory(c); return n === 'Mobile' || n === LIVE_DEMO_CATEGORY; }
-const CATEGORY_ORDER = ['Mobile','Accessories',LIVE_DEMO_CATEGORY,'Other'];
+const CATEGORY_ORDER = ['Mobile','Accessories',LIVE_DEMO_CATEGORY,ACC_LIVE_DEMO_CATEGORY,'Other'];
 function categoryRank(name){ const i = CATEGORY_ORDER.indexOf(name); return i === -1 ? CATEGORY_ORDER.length : i; }
 
 // Each brand's own colour, used in the stock summary group headers.
@@ -3018,6 +3026,7 @@ function colourOtherBlank(inputId){
 function categoryIcon(cat){
   if(cat === 'Mobile') return '📱';
   if(cat === LIVE_DEMO_CATEGORY) return '✨';
+  if(cat === ACC_LIVE_DEMO_CATEGORY) return '🎧✨';
   if(cat === 'Accessories') return '🎧';
   return '📦';
 }
@@ -3122,7 +3131,7 @@ function render(){
     lowModels.set(k, g);
   });
   const low = [...lowModels.values()].filter(g => g.qty > 0 && g.qty <= 5).length;
-  // Category split (Mobile / Accessories / Mobile (Live Demo) / Other) for the dashboard cards
+  // Category split (Mobile / Accessories / Mobile (Live Demo) / Accessories (Live Demo) / Other) for the dashboard cards
   // and the chips above the stock summary.
   const catUnits = {}, catLow = {};
   ps.forEach(p => { const c = normCategory(p.category); catUnits[c] = (catUnits[c] || 0) + p.qty; });
@@ -3306,6 +3315,7 @@ function addBulkRow(data = {}){
         <option ${data.category==='Mobile'?'selected':''}>Mobile</option>
         <option ${data.category==='Accessory'?'selected':''}>Accessory</option>
         <option ${data.category==='Mobile (Live Demo)'?'selected':''}>Mobile (Live Demo)</option>
+        <option ${data.category==='Accessories (Live Demo)'?'selected':''}>Accessories (Live Demo)</option>
         <option ${data.category==='Other'?'selected':''}>Other</option></select></td>
     <td><input name="bcost" type="number" min="0" step="0.01" value="${data.cost??''}" placeholder="0"></td>
     <td><input name="bprice" type="number" min="0" step="0.01" value="${data.price??''}" placeholder="0"></td>
@@ -3325,7 +3335,7 @@ window.bulkEditProducts = () => {
     + '<input id="beVariant" placeholder="New variant (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
     + '<select id="beColorSel" onchange="var i=document.getElementById(\'beColor\');if(this.value===\'__other\'){i.style.display=\'block\';i.value=\'\';i.focus()}else{i.style.display=\'none\';i.value=this.value}" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px"><option value="">New colour (blank = no change)</option>' + allColourOptions().map(c=>'<option>'+esc(c)+'</option>').join('') + '<option value="__other">Other</option></select>'
     + '<input id="beColor" placeholder="Type colour name" style="display:none;width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
-    + '<select id="beCategory" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px"><option value="">New category (blank = no change)</option><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Other</option></select>'
+    + '<select id="beCategory" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px"><option value="">New category (blank = no change)</option><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Accessories (Live Demo)</option><option>Other</option></select>'
     + '<input id="bePrice" type="number" placeholder="New sale price (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
     + '<button type="button" class="royal" style="margin-top:12px" onclick="saveBulkEdit()">Save all</button></div>';
   window._bulkIds = ids;
@@ -3575,6 +3585,7 @@ function buildSampleWorkbook(){
     ['', 'Redmi Note 13', '8/128GB', 'Blue', '861234567890123', 'Xiaomi', 22000, 25500, 1, 'Mobile'],
     ['', 'AirPods Pro 2', '', '', '', 'Apple', 19500, 23500, 5, 'Accessories'],
     ['', 'Samsung Galaxy A15', '8/256GB', 'Black', '356789012345679', 'Samsung', 18500, 21500, 1, 'Mobile (Live Demo)'],
+    ['', 'AirPods Pro 2', '', '', '', 'Apple', 19500, 23500, 2, 'Accessories (Live Demo)'],
   ]);
   products['!cols'] = [{ wch: 14 }, { wch: 22 }, { wch: 14 }, { wch: 13 }, { wch: 17 }, { wch: 12 }, { wch: 15 }, { wch: 12 }, { wch: 10 }, { wch: 17 }];
   XLSX.utils.book_append_sheet(wb, products, 'Products');
@@ -3583,7 +3594,7 @@ function buildSampleWorkbook(){
     ['1. Fill in your products in the Products sheet — one product per row.'],
     ['2. Keep the first row (headers) exactly as it is.'],
     ['3. Branch Name is optional — leave it blank to import into the branch selected in the app. If you fill it, it must match the selected branch name.'],
-    ['4. Product Name, Purchase Price, Sale Price, Quantity and Product Category are required. Category: Mobile, Accessories, Mobile (Live Demo) or Other.'],
+    ['4. Product Name, Purchase Price, Sale Price, Quantity and Product Category are required. Category: Mobile, Accessories, Mobile (Live Demo), Accessories (Live Demo) or Other.'],
     ['5. If the same Product Name + Brand appears in more than one row, the quantities are added together.'],
     ['6. Product Varient and Product Color are stored as separate fields in the app and shown in the product list. Rows that differ only by Varient or Color are separate products. Leave them blank for accessories.'],
     ['7. IMEI No. is optional — write it only for a single phone: one phone per row and Quantity must be 1. Each IMEI must be unique in the whole shop; a row whose IMEI already exists is skipped. Rows with an IMEI are added as separate phones and are never merged with other rows of the same name.'],
@@ -3806,8 +3817,8 @@ window.removeFromCart = i => { cart.splice(i, 1); renderCart(); };
 
 // IMEI required for manager mobile sale (Afia, 2026-12-22): a showroom
 // manager cannot sell a mobile — including Mobile (Live Demo), a real
-// phone — without IMEI. Accessories have no IMEI, so they stay
-// sellable; Admin is not blocked.
+// phone — without IMEI. Accessories and Accessories (Live Demo) have
+// no IMEI, so they stay sellable; Admin is not blocked.
 function imeiRequiredBlock(p){
   return !isAdmin() && !!p && isPhoneCategory(p.category) && !String(p.imei || '').trim();
 }
@@ -6316,7 +6327,7 @@ function sellBulkRowHtml(){
     <td><select class="sb-name" onchange="var a=this.nextElementSibling;a.style.display=this.value==='Accessories'?'block':'none';if(this.value!=='Accessories')a.nextElementSibling.style.display='none';if(this.value==='Accessories')a.focus();syncSellBulkVariant(this);applySellBulkPrice(this)"><option value="">— Select model —</option></select><select class="sb-acc-type" style="display:none;margin-top:4px" onchange="this.nextElementSibling.style.display=this.value==='__other'?'block':'none';if(this.value==='__other')this.nextElementSibling.focus();applySellBulkPrice(this)"><option value="">— Select accessory —</option>${ACCESSORY_OPTIONS.map(o => `<option>${o}</option>`).join('')}<option value="__other">Other (type)</option></select><input class="sb-acc-other" placeholder="Type accessory name" style="display:none;margin-top:4px" oninput="applySellBulkPrice(this)"></td>
     <td><select class="sb-variant" onchange="var a=this.nextElementSibling;a.style.display=this.value==='Other'?'block':'none';if(this.value!=='Other')a.nextElementSibling.style.display='none';if(this.value==='Other')a.focus();applySellBulkPrice(this)">${variants.map(v => `<option>${v}</option>`).join('')}<option>Other</option></select><select class="sb-variant-other" style="display:none;margin-top:4px" onchange="this.nextElementSibling.style.display=this.value==='__other'?'block':'none';if(this.value==='__other')this.nextElementSibling.focus()"><option value="">— Select type —</option>${ACCESSORY_TYPE_OPTIONS.map(o => `<option>${o}</option>`).join('')}<option value="__other">Other (type)</option></select><input class="sb-variant-type" placeholder="Type varient" style="display:none;margin-top:4px"></td>
     <td><select class="sb-color" onchange="var i=this.nextElementSibling;i.style.display=this.value==='Other'?'block':'none';if(this.value==='Other')i.focus()"><option value="">— Colour —</option>${[...colourListFor(SELL_BULK_COLORS), 'Other'].map(c => `<option>${esc(c)}</option>`).join('')}</select><input class="sb-color-other" placeholder="Type colour name" style="display:none;margin-top:4px"></td>
-    <td><select class="sb-category"><option>Mobile</option><option>Mobile (Live Demo)</option></select></td>
+    <td><select class="sb-category"><option>Mobile</option><option>Accessory</option><option>Mobile (Live Demo)</option><option>Accessories (Live Demo)</option></select></td>
     <td><input class="sb-imei" placeholder="IMEI"></td>
     <td><input class="sb-purchase" oninput="delete this.dataset.autoPrice" type="number" min="0" step="0.01" placeholder="Purchase ৳"></td>
     <td><input class="sb-sale" type="number" min="0" step="0.01" placeholder="Sale ৳"></td>
@@ -6341,7 +6352,7 @@ window.addAllSellBulk = () => {
       r.querySelector('.sb-color-other').focus();
       return;
     }
-    if(r.querySelector('.sb-name').value && r.querySelector('.sb-name').value !== 'Accessories' && !r.querySelector('.sb-imei').value.trim()){
+    if(r.querySelector('.sb-name').value && r.querySelector('.sb-name').value !== 'Accessories' && isPhoneCategory(r.querySelector('.sb-category')?.value || 'Mobile') && !r.querySelector('.sb-imei').value.trim()){
       alert(DELIVERY_IMEI_MSG);
       r.querySelector('.sb-imei').focus();
       return;
@@ -6362,7 +6373,8 @@ window.addAllSellBulk = () => {
     if(![...nameSel.options].some(o => o.value === name)) nameSel.add(new Option(name, name));
     nameSel.value = name;
     document.getElementById('sellBrand').value = brand;
-    document.getElementById('sellCategory').value = isAcc ? 'Accessory' : (r.querySelector('.sb-category')?.value || 'Mobile');
+    const chosenCat = r.querySelector('.sb-category')?.value || 'Mobile';
+    document.getElementById('sellCategory').value = isAcc ? (chosenCat === ACC_LIVE_DEMO_CATEGORY ? chosenCat : 'Accessory') : chosenCat;
     setVcValue('sellVariant', variantOf(r));
     const sbCol = r.querySelector('.sb-color').value; setVcValue('sellColor', sbCol === 'Other' ? r.querySelector('.sb-color-other').value.trim() : sbCol);
     document.getElementById('sellImei').value = r.querySelector('.sb-imei').value.trim();
@@ -6686,7 +6698,7 @@ function setReportTab(t){
   if(pb) pb.textContent = labels[reportTab];
 }
 // Stock Report — current stock in the selected branch, grouped by
-// category (Mobile / Accessories / Mobile (Live Demo) / Other) with a subtotal per category;
+// category (Mobile / Accessories / Mobile (Live Demo) / Accessories (Live Demo) / Other) with a subtotal per category;
 // one row per product with stock, 0-qty rows left out.
 window.setStockBrand = key => { stockBrandFilter = key || ''; renderReport(); };
 function stockReportHtml(){
@@ -6695,15 +6707,17 @@ function stockReportHtml(){
   // across IMEI rows, per-group pcs/value and a grand total.
   // Brand chips with logos on top (Afia, 2026-12-20): Mobile stock
   // is counted by brand; Accessories get their own separate chip and
-  // qty, never mixed into a brand count. Mobile (Live Demo) gets its own
-  // chip too. All = Mobile + Accessories + Mobile (Live Demo).
+  // qty, never mixed into a brand count. Mobile (Live Demo) and
+  // Accessories (Live Demo) get their own chips too, never mixed into
+  // Accessories. All = every category together.
   // Tap a chip to filter, All shows everything.
   const allItems = currentProducts().filter(p => Number(p.qty || 0) > 0);
   const ORDER = ['Vivo','Oppo','Realme','Honor','Samsung','Nokia','Extra','HTC','ZTE'];
   const brandKey = p => String(p.brand || '').trim().toLowerCase() || 'other';
   const isMobile = p => normCategory(p.category) === 'Mobile';
-  const isLiveDemo = p => isLiveDemoCategory(p.category);
-  const isAccessory = p => !isMobile(p) && !isLiveDemo(p);
+  const isLiveDemo = p => isMobileLiveDemoCategory(p.category);
+  const isAccLiveDemo = p => isAccLiveDemoCategory(p.category);
+  const isAccessory = p => !isMobile(p) && !isLiveDemo(p) && !isAccLiveDemo(p);
   const brandCounts = new Map();
   allItems.filter(isMobile).forEach(p => {
     const k = brandKey(p);
@@ -6713,16 +6727,18 @@ function stockReportHtml(){
   });
   const accessoriesQty = allItems.filter(isAccessory).reduce((a, p) => a + Number(p.qty || 0), 0);
   const liveDemoQty = allItems.filter(isLiveDemo).reduce((a, p) => a + Number(p.qty || 0), 0);
-  if(stockBrandFilter && stockBrandFilter !== '__accessories' && stockBrandFilter !== '__livedemo' && !brandCounts.has(stockBrandFilter)) stockBrandFilter = '';
+  const accLiveDemoQty = allItems.filter(isAccLiveDemo).reduce((a, p) => a + Number(p.qty || 0), 0);
+  if(stockBrandFilter && stockBrandFilter !== '__accessories' && stockBrandFilter !== '__livedemo' && stockBrandFilter !== '__acclivedemo' && !brandCounts.has(stockBrandFilter)) stockBrandFilter = '';
   if(stockBrandFilter === '__accessories' && !accessoriesQty) stockBrandFilter = '';
   if(stockBrandFilter === '__livedemo' && !liveDemoQty) stockBrandFilter = '';
-  let items = stockBrandFilter ? allItems.filter(p => stockBrandFilter === '__accessories' ? isAccessory(p) : stockBrandFilter === '__livedemo' ? isLiveDemo(p) : isMobile(p) && brandKey(p) === stockBrandFilter) : allItems;
+  if(stockBrandFilter === '__acclivedemo' && !accLiveDemoQty) stockBrandFilter = '';
+  let items = stockBrandFilter ? allItems.filter(p => stockBrandFilter === '__accessories' ? isAccessory(p) : stockBrandFilter === '__livedemo' ? isLiveDemo(p) : stockBrandFilter === '__acclivedemo' ? isAccLiveDemo(p) : isMobile(p) && brandKey(p) === stockBrandFilter) : allItems;
   const chipRank = name => { const i = ORDER.findIndex(o => o.toLowerCase() === name.toLowerCase()); return i === -1 ? ORDER.length : i; };
   // Sheba Smartphone Cafe is the multi-brand showroom — all brand
   // chips there (and Warehouse). A single-brand showroom shows only
   // its own brand chip (Afia, 2026-12-20).
   const branchBrand = /smartphone cafe/i.test(branch()) ? '' : (ORDER.find(b => branch().toLowerCase().includes(b.toLowerCase())) || '');
-  if(branchBrand && stockBrandFilter && stockBrandFilter !== '__accessories' && stockBrandFilter !== '__livedemo' && stockBrandFilter !== branchBrand.toLowerCase()){ stockBrandFilter = ''; items = allItems; }
+  if(branchBrand && stockBrandFilter && stockBrandFilter !== '__accessories' && stockBrandFilter !== '__livedemo' && stockBrandFilter !== '__acclivedemo' && stockBrandFilter !== branchBrand.toLowerCase()){ stockBrandFilter = ''; items = allItems; }
   const chipEntries = [...brandCounts.entries()].filter(([k]) => !branchBrand || k === branchBrand.toLowerCase());
   const totalAllQty = allItems.reduce((a, p) => a + Number(p.qty || 0), 0);
   const chipsHtml = `<div class="sr-chips no-print">
@@ -6731,6 +6747,7 @@ function stockReportHtml(){
       `<button type="button" class="sr-chip${stockBrandFilter === k ? ' active' : ''}" data-brand="${esc(k)}" onclick="setStockBrand(this.dataset.brand)">${brandLogoHtml(e.brand)}<span class="cnt">${e.qty}</span></button>`).join('')}
     ${accessoriesQty ? `<button type="button" class="sr-chip acc${stockBrandFilter === '__accessories' ? ' active' : ''}" data-brand="__accessories" onclick="setStockBrand(this.dataset.brand)">Accessories<span class="cnt">${accessoriesQty}</span></button>` : ''}
     ${liveDemoQty ? `<button type="button" class="sr-chip acc${stockBrandFilter === '__livedemo' ? ' active' : ''}" data-brand="__livedemo" onclick="setStockBrand(this.dataset.brand)">Mobile (Live Demo)<span class="cnt">${liveDemoQty}</span></button>` : ''}
+    ${accLiveDemoQty ? `<button type="button" class="sr-chip acc${stockBrandFilter === '__acclivedemo' ? ' active' : ''}" data-brand="__acclivedemo" onclick="setStockBrand(this.dataset.brand)">Accessories (Live Demo)<span class="cnt">${accLiveDemoQty}</span></button>` : ''}
   </div>`;
   const groups = new Map();
   items.forEach(p => {
@@ -6771,11 +6788,11 @@ function stockReportHtml(){
   <div class="sheet-paper">
     <div class="sheet-head">
       <h3>${esc(branch())}</h3>
-      <span class="sheet-title">Stock Report — Brand Wise${stockBrandFilter ? ' (' + esc(stockBrandFilter === '__accessories' ? 'Accessories' : stockBrandFilter === '__livedemo' ? 'Mobile (Live Demo)' : (brandCounts.get(stockBrandFilter) || {}).brand || '') + ')' : ''}</span>
+      <span class="sheet-title">Stock Report — Brand Wise${stockBrandFilter ? ' (' + esc(stockBrandFilter === '__accessories' ? 'Accessories' : stockBrandFilter === '__livedemo' ? 'Mobile (Live Demo)' : stockBrandFilter === '__acclivedemo' ? 'Accessories (Live Demo)' : (brandCounts.get(stockBrandFilter) || {}).brand || '') + ')' : ''}</span>
     </div>
     ${chipsHtml}
     ${groupsHtml || '<div class="empty">No stock in this branch.</div>'}
-    <div class="sr-grand"><span>${stockBrandFilter ? esc(stockBrandFilter === '__accessories' ? 'Accessories' : stockBrandFilter === '__livedemo' ? 'Mobile (Live Demo)' : (brandCounts.get(stockBrandFilter) || {}).brand || '') + ' Total' : 'Grand Total'}</span><span>${totalQty} pcs · ${money(totalValue)}</span></div>
+    <div class="sr-grand"><span>${stockBrandFilter ? esc(stockBrandFilter === '__accessories' ? 'Accessories' : stockBrandFilter === '__livedemo' ? 'Mobile (Live Demo)' : stockBrandFilter === '__acclivedemo' ? 'Accessories (Live Demo)' : (brandCounts.get(stockBrandFilter) || {}).brand || '') + ' Total' : 'Grand Total'}</span><span>${totalQty} pcs · ${money(totalValue)}</span></div>
     <p class="small no-print">Stock value at cost price. Only products with stock are listed.</p>
   </div>`;
 }
@@ -8826,7 +8843,7 @@ window.saveTallyMappings = async () => {
   await loadTallyExport();
 };
 
-// Day-End Send pilot (Afia approved, v4.63): Admin sends ONE showroom's
+// Day-End Send pilot (Afia approved, v4.64): Admin sends ONE showroom's
 // ONE day of sales vouchers (same tallyBuildVouchers data as Tally
 // Export: Sales at full MRP, Promo/Discount/EMI ledgers, Tally stock
 // names) to Sanguine Accounting Software. Rows go to apex_sync_vouchers in the
@@ -9069,7 +9086,7 @@ window.cafeDayEndSend = async () => {
 window.loadTallyExport = async () => {
   const box = document.getElementById('dailyTallyWrap');
   if(!box) return;
-  // v4.63 (Afia): Tally Export removed; only Send to Sanguine Accounting Software stays.
+  // v4.64 (Afia): Tally Export removed; only Send to Sanguine Accounting Software stays.
   if(!isAdmin()){ box.innerHTML = '<div class="empty">Send to Sanguine Accounting Software is for Admin only.</div>'; return; }
   box.innerHTML = cafeDayEndPanelHtml();
   return;
@@ -10101,7 +10118,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.63';
+  var CURRENT_VERSION='4.64';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -10117,7 +10134,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   function setUpdateHrefs(){
     // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
     // even if the JS handler is dead; JS only improves it (cache clear).
-    var href=location.pathname+'?v='+(remoteVersion||'4.63')+'-'+Date.now();
+    var href=location.pathname+'?v='+(remoteVersion||'4.64')+'-'+Date.now();
     [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
   }
   var sideStatus=document.getElementById('updateStatusSide');
@@ -10206,7 +10223,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   }
 
   function fetchRemoteVersion(){
-    // v4.63 phone fix: read the tiny version.json first (a few bytes, fast
+    // v4.64 phone fix: read the tiny version.json first (a few bytes, fast
     // on mobile data) instead of downloading the whole page. The old
     // full-page check was slow on phones and often never finished before
     // the app was closed, so "New version available" never appeared.
@@ -10233,7 +10250,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 
   function checkForUpdate(manual){
     var now=Date.now();
-    if(!manual && now-lastCheck<60*1000) return Promise.resolve(false); // v4.63: 1-min throttle so phone foreground checks actually run
+    if(!manual && now-lastCheck<60*1000) return Promise.resolve(false); // v4.64: 1-min throttle so phone foreground checks actually run
     if(!manual && navigator.onLine===false) return Promise.resolve(false); // offline: no false block
     lastCheck=now;
     if(manual) setChecking(true);
@@ -10331,7 +10348,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.63').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.64').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
@@ -10349,7 +10366,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       });
       if(reg.update) reg.update().catch(function(){});
       // Silent check on open, then hourly and when the app comes back to front.
-      setTimeout(function(){ checkForUpdate(false); },3000); // v4.63: right after the 2s splash; version.json is tiny so entry is not slowed
+      setTimeout(function(){ checkForUpdate(false); },3000); // v4.64: right after the 2s splash; version.json is tiny so entry is not slowed
       setInterval(function(){ checkForUpdate(false); },15*60*1000);
       document.addEventListener('visibilitychange',function(){
         if(!document.hidden){ if(reg.update) reg.update().catch(function(){}); checkForUpdate(false); }
@@ -10358,7 +10375,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       window.addEventListener('focus',function(){ checkForUpdate(false); });
     }).catch(function(){
       // No service worker (e.g. file://) — the button still checks the live version.
-      setTimeout(function(){ checkForUpdate(false); },3000); // v4.63: right after the 2s splash; version.json is tiny so entry is not slowed
+      setTimeout(function(){ checkForUpdate(false); },3000); // v4.64: right after the 2s splash; version.json is tiny so entry is not slowed
     });
   }
 })();

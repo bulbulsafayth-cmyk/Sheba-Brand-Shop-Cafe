@@ -16,29 +16,29 @@
  "theme_color": "#5b103f",
  "icons": [
   {
-   "src": "brandshop-icon.svg?v=4.63",
+   "src": "brandshop-icon.svg?v=4.64",
    "sizes": "192x192",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "brandshop-icon.svg?v=4.63",
+   "src": "brandshop-icon.svg?v=4.64",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "brandshop-icon-maskable.svg?v=4.63",
+   "src": "brandshop-icon-maskable.svg?v=4.64",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "maskable"
   },
   {
-   "src": "brandshop-icon.svg?v=4.63",
+   "src": "brandshop-icon.svg?v=4.64",
    "sizes": "any",
    "type": "image/svg+xml",
    "purpose": "any"
   }
  ],
- "version": "4.63"
+ "version": "4.64"
 }
