@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#5b103f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.57">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.57">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.57">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.57">
+<link rel="manifest" href="manifest.webmanifest?v=4.58">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.58">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.58">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.58">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.57">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.58">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -710,7 +710,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#ffedd5;border-color:#fdba74;color:#7c2d12;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.57 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
+/* v4.58 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -728,7 +728,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
    and a CSS fallback hides the splash even if JS timers are starved. */
 html.splashing #bgArt,html.splashing #rainBg,html.splashing #snowBurst,html.splashing #bgNames{display:none!important}
 html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.57 CSS fallback: gone at 2s even if JS timers starved */
+#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.58 CSS fallback: gone at 2s even if JS timers starved */
 @keyframes spAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
 
 /* v4.53 PC-light: Afia's PC browser hung on splash while mobile entered.
@@ -794,7 +794,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 body.force-update-open{overflow:hidden!important}
 @media print{#forceUpdate{display:none!important}}
 
-/* v4.57 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
+/* v4.58 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
 :root{--navy:#3d0f31;--blue:#c2410c;--bg:#fff7ed;--muted:#7a5a6b;--orange:#c2410c;--plum:#701a4d;--plum-dark:#3d0a2e}
 body{color:#33101f}
 header{background:rgba(61,15,49,.94)!important;color:#fff}
@@ -842,8 +842,8 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </style>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
-<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.57: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.57 hard fallback, no hang */})();</script>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.58" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.58: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.58 hard fallback, no hang */})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
  <defs>
@@ -1104,10 +1104,10 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.58" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.57</p>
+  <p>Brandshop Cafe Sales System · Version 4.58</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1124,20 +1124,20 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <a id="updateNowBtn" href="./?v=4.57">Update Now</a>
+ <a id="updateNowBtn" href="./?v=4.58">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.58" alt="Sanguine Brandshop Cafe logo">
   <div class="fu-name">Sanguine Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <a id="forceUpdateNowBtn" href="./?v=4.57">Update Now</a>
-   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.57">Tap here if Update Now does not work</a>
+   <a id="forceUpdateNowBtn" href="./?v=4.58">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.58">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
@@ -1147,7 +1147,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.58" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1173,7 +1173,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.57</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.58" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.58</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1193,7 +1193,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.57</div>
+   <div class="su-ver">Version 4.58</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1966,7 +1966,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.57 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.58 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -8867,6 +8867,242 @@ window.saveTallyMappings = async () => {
         + 'Supabase SQL Editor once to save on all devices.'));
   await loadTallyExport();
 };
+
+// Day-End Send pilot (Afia approved, v4.58): Admin sends ONE showroom's
+// ONE day of sales vouchers (same tallyBuildVouchers data as Tally
+// Export: Sales at full MRP, Promo/Discount/EMI ledgers, Tally stock
+// names) to Sanguine Accounting. Rows go to apex_sync_vouchers in the
+// Accounting (Tally) Supabase project as status 'pending', office
+// 'cafe-<showroom slug>', company 'Showroom: <showroom name>'.
+// Duplicate guard is server-side: unique(voucher_date, office,
+// voucher_no) + PostgREST ignore-duplicates, so sending the same day
+// again never creates a second copy. Accounting email/password are
+// typed for each send and are never saved anywhere.
+const CAFE_DAYEND_SUPABASE_URL = 'https://pdemcgpewxzwebukrato.supabase.co';
+const CAFE_DAYEND_SUPABASE_KEY = 'sb_publishable_6NkCjDFLUzy00g1HC1O3Xg_GHQ6Xrco';
+let cafeDayEndPreview = null; // { branchId, showroomName, date, vouchers, totals }
+let cafeDayEndSel = { branchId: '', date: '' }; // selection only, never credentials
+function cafeDayEndSlug(name){
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+function cafeDayEndOffice(showroomName){
+  return 'cafe-' + cafeDayEndSlug(showroomName);
+}
+function cafeDayEndVoucherNo(v, i){
+  return 'CAFE-' + (v.invoiceNo || (v.invoiceId ? String(v.invoiceId).slice(0, 8) : (i + 1)));
+}
+function cafeDayEndNarration(v, showroomName, voucherNo){
+  return 'Sanguine Brandshop Cafe Sales System | ' + showroomName
+    + ' | Invoice ' + (v.invoiceNo || voucherNo)
+    + (v.memoNo ? ' | Memo ' + v.memoNo : '')
+    + (v.customer ? ' | ' + v.customer : '')
+    + ' | ' + (v.payment || 'Cash');
+}
+function cafeDayEndRows(showroomName, date, vouchers){
+  return (vouchers || []).map((v, i) => {
+    const voucherNo = cafeDayEndVoucherNo(v, i);
+    return {
+      office: cafeDayEndOffice(showroomName),
+      voucher_date: date,
+      voucher_no: voucherNo,
+      status: 'pending',
+      voucher: {
+        source: 'cafe',
+        showroom: showroomName,
+        company: 'Showroom: ' + showroomName,
+        type: 'Sales',
+        amount: v.mrp,
+        party: v.party,
+        narration: cafeDayEndNarration(v, showroomName, voucherNo),
+        lines: (v.ledgers || []).map(l => ({ ledger: l.name, amount: l.amount })),
+        items: (v.lines || []).map(l => ({ stock_item: l.name, quantity: l.qty, rate: l.rate, amount: l.amount }))
+      }
+    };
+  });
+}
+function cafeDayEndPanelHtml(){
+  const selBranch = cafeDayEndPreview ? cafeDayEndPreview.branchId : cafeDayEndSel.branchId;
+  const selDate = cafeDayEndPreview ? cafeDayEndPreview.date : (cafeDayEndSel.date || today());
+  const opts = '<option value="">Select one showroom (pilot)</option>'
+    + tallyShowrooms().map(b => '<option value="' + esc(b.id) + '"'
+      + (b.id === selBranch ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('');
+  const canSend = !!(cafeDayEndPreview && cafeDayEndPreview.vouchers.length);
+  return '<div class="no-print" style="margin:0 14px 14px;border:2px solid #0f766e;border-radius:12px;padding:14px;background:#f0fdfa">'
+    + '<h3 style="margin:0 0 4px">Day-End Send to Accounting (Pilot)</h3>'
+    + '<p class="small" style="margin:0 0 10px">Send one showroom\'s one day of sales vouchers to '
+    + 'Sanguine Accounting. Preview first, check the totals, then Send. Vouchers already sent are '
+    + 'skipped automatically — sending the same day again will not duplicate them. '
+    + 'Your Accounting email and password are not saved.</p>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">'
+    + '<label>Showroom<br><select id="cafeDayEndBranch" required onchange="cafeDayEndChanged()" '
+    + 'style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px">' + opts + '</select></label>'
+    + '<label>Date<br><input type="date" id="cafeDayEndDate" required value="' + esc(selDate) + '" '
+    + 'onchange="cafeDayEndChanged()" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px"></label>'
+    + '<label>Accounting Email<br><input type="email" id="cafeDayEndEmail" autocomplete="off" '
+    + 'placeholder="Accounting email" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px;min-width:210px"></label>'
+    + '<label>Accounting Password<br><input type="password" id="cafeDayEndPassword" autocomplete="new-password" '
+    + 'placeholder="Accounting password" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px;min-width:190px"></label>'
+    + '<button type="button" id="cafeDayEndPreviewBtn" onclick="cafeDayEndPreviewLoad()" '
+    + 'style="background:#0f766e;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700">Preview</button>'
+    + '<button type="button" id="cafeDayEndSendBtn" onclick="cafeDayEndSend()"'
+    + (canSend ? '' : ' disabled')
+    + ' style="background:#b45309;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700'
+    + (canSend ? '' : ';opacity:.45') + '">Send to Accounting</button>'
+    + '</div>'
+    + '<div id="cafeDayEndResult" style="margin-top:12px">'
+    + (cafeDayEndPreview ? cafeDayEndPreviewHtml(cafeDayEndPreview) : '')
+    + '</div></div>';
+}
+function cafeDayEndPreviewHtml(pv){
+  const t = pv.totals;
+  const rows = pv.vouchers.map((v, i) =>
+    '<tr><td style="padding:6px">' + esc(cafeDayEndVoucherNo(v, i)) + '</td>'
+    + '<td style="padding:6px">' + esc(v.invoiceNo || '') + '</td>'
+    + '<td style="padding:6px">' + esc(v.customer || v.party || '') + '</td>'
+    + '<td style="padding:6px">' + esc(v.lines.map(l => l.name + ' x' + l.qty).join(', ')) + '</td>'
+    + '<td style="padding:6px;text-align:right">' + v.pcs + '</td>'
+    + '<td style="padding:6px;text-align:right">' + money(v.mrp) + '</td>'
+    + '<td style="padding:6px;text-align:right">' + money(v.payable) + '</td>'
+    + '<td style="padding:6px;text-align:right">' + money(v.received) + '</td></tr>').join('');
+  return '<div style="background:#fff;border:1px solid #99f6e4;border-radius:10px;padding:12px">'
+    + '<b>' + esc(pv.showroomName) + ' — ' + esc(pv.date) + '</b>'
+    + ' <span class="small">(office: ' + esc(cafeDayEndOffice(pv.showroomName)) + ')</span><br>'
+    + '<b>' + t.vouchers + '</b> voucher(s) · <b>' + t.pcs + '</b> pcs · MRP <b>' + money(t.mrp)
+    + '</b> · Payable <b>' + money(t.payable) + '</b> · Received <b>' + money(t.received) + '</b>'
+    + (pv.vouchers.length
+      ? '<div style="overflow:auto;margin-top:10px"><table style="width:100%;border-collapse:collapse">'
+        + '<thead><tr><th style="text-align:left;padding:6px">Voucher No</th>'
+        + '<th style="text-align:left;padding:6px">Invoice</th>'
+        + '<th style="text-align:left;padding:6px">Customer / Party</th>'
+        + '<th style="text-align:left;padding:6px">Items</th>'
+        + '<th style="text-align:right;padding:6px">Pcs</th>'
+        + '<th style="text-align:right;padding:6px">MRP</th>'
+        + '<th style="text-align:right;padding:6px">Payable</th>'
+        + '<th style="text-align:right;padding:6px">Received</th></tr></thead>'
+        + '<tbody>' + rows + '</tbody></table></div>'
+        + '<p class="small" style="margin:8px 0 0">Check these vouchers, then tap Send to Accounting. '
+        + 'Already-sent vouchers will be skipped, never duplicated.</p>'
+      : '<p class="small" style="margin:8px 0 0">No sales vouchers for this showroom on this date. Nothing to send.</p>')
+    + '</div>';
+}
+window.cafeDayEndChanged = () => {
+  cafeDayEndSel = {
+    branchId: (document.getElementById('cafeDayEndBranch') || {}).value || '',
+    date: (document.getElementById('cafeDayEndDate') || {}).value || ''
+  };
+  cafeDayEndPreview = null;
+  const sendBtn = document.getElementById('cafeDayEndSendBtn');
+  if(sendBtn){ sendBtn.disabled = true; sendBtn.style.opacity = '.45'; }
+  const box = document.getElementById('cafeDayEndResult');
+  if(box) box.innerHTML = '<p class="small" style="margin:0">Selection changed. Tap Preview again before sending.</p>';
+};
+window.cafeDayEndPreviewLoad = async () => {
+  if(!isAdmin()){ alert('Day-End Send is for Admin only.'); return; }
+  const branchId = (document.getElementById('cafeDayEndBranch') || {}).value || '';
+  const date = (document.getElementById('cafeDayEndDate') || {}).value || '';
+  const box = document.getElementById('cafeDayEndResult');
+  const sendBtn = document.getElementById('cafeDayEndSendBtn');
+  const previewBtn = document.getElementById('cafeDayEndPreviewBtn');
+  if(!branchId){ alert('Select one showroom first (pilot).'); return; }
+  if(!date){ alert('Select a date first.'); return; }
+  cafeDayEndSel = { branchId, date };
+  cafeDayEndPreview = null;
+  if(sendBtn){ sendBtn.disabled = true; sendBtn.style.opacity = '.45'; }
+  if(previewBtn) previewBtn.disabled = true;
+  if(box) box.innerHTML = '<p class="small" style="margin:0">Loading sales vouchers…</p>';
+  try {
+    const { showrooms, groups } = await tallyFetch(date, date, branchId);
+    const showroom = (showrooms || []).find(b => b.id === branchId) || (showrooms || [])[0];
+    if(!showroom) throw new Error('Showroom not found.');
+    const vouchers = groups.get(branchId) || [];
+    cafeDayEndPreview = { branchId, showroomName: showroom.name, date,
+      vouchers, totals: tallyTotals(vouchers) };
+    if(box) box.innerHTML = cafeDayEndPreviewHtml(cafeDayEndPreview);
+    if(sendBtn && vouchers.length){ sendBtn.disabled = false; sendBtn.style.opacity = ''; }
+  } catch(e){
+    cafeDayEndPreview = null;
+    if(box) box.innerHTML = '<div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:12px">'
+      + '<b>Preview failed:</b> ' + esc(friendlyError(e)) + '</div>';
+  } finally {
+    if(previewBtn) previewBtn.disabled = false;
+  }
+};
+window.cafeDayEndSend = async () => {
+  if(!isAdmin()){ alert('Day-End Send is for Admin only.'); return; }
+  const branchId = (document.getElementById('cafeDayEndBranch') || {}).value || '';
+  const date = (document.getElementById('cafeDayEndDate') || {}).value || '';
+  const emailEl = document.getElementById('cafeDayEndEmail');
+  const passEl = document.getElementById('cafeDayEndPassword');
+  const box = document.getElementById('cafeDayEndResult');
+  const sendBtn = document.getElementById('cafeDayEndSendBtn');
+  const pv = cafeDayEndPreview;
+  if(!pv || pv.branchId !== branchId || pv.date !== date || !pv.vouchers.length){
+    alert('Tap Preview first and check the vouchers, then Send.');
+    return;
+  }
+  const email = String((emailEl || {}).value || '').trim();
+  const password = String((passEl || {}).value || '');
+  if(!email || !password){
+    alert('Write your Accounting email and password first. They are not saved.');
+    return;
+  }
+  const t = pv.totals;
+  if(!confirm('Send Day-End vouchers to Sanguine Accounting?\n\n'
+    + pv.showroomName + ' — ' + pv.date + '\n'
+    + t.vouchers + ' voucher(s) · ' + t.pcs + ' pcs\n'
+    + 'MRP ' + money(t.mrp) + ' · Payable ' + money(t.payable) + ' · Received ' + money(t.received) + '\n'
+    + 'Office: ' + cafeDayEndOffice(pv.showroomName) + '\n\n'
+    + 'Vouchers already sent before will be skipped — nothing will be duplicated.')) return;
+  const rows = cafeDayEndRows(pv.showroomName, pv.date, pv.vouchers);
+  if(sendBtn){ sendBtn.disabled = true; sendBtn.style.opacity = '.45'; }
+  if(box) box.innerHTML = cafeDayEndPreviewHtml(pv)
+    + '<p class="small" style="margin:10px 0 0"><b>Sending to Accounting…</b></p>';
+  try {
+    const loginRes = await fetch(CAFE_DAYEND_SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'apikey': CAFE_DAYEND_SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const loginData = await loginRes.json().catch(() => ({}));
+    if(!loginRes.ok || !loginData.access_token)
+      throw new Error(loginData.error_description || loginData.msg || loginData.message
+        || ('Accounting login failed (HTTP ' + loginRes.status + '). Check email and password.'));
+    const insertRes = await fetch(CAFE_DAYEND_SUPABASE_URL
+      + '/rest/v1/apex_sync_vouchers?on_conflict=voucher_date,office,voucher_no', {
+      method: 'POST',
+      headers: {
+        'apikey': CAFE_DAYEND_SUPABASE_KEY,
+        'Authorization': 'Bearer ' + loginData.access_token,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=ignore-duplicates,return=representation'
+      },
+      body: JSON.stringify(rows)
+    });
+    const insertData = await insertRes.json().catch(() => null);
+    if(!insertRes.ok)
+      throw new Error((insertData && (insertData.message || insertData.details || insertData.hint))
+        || ('Send failed (HTTP ' + insertRes.status + ').'));
+    const inserted = Array.isArray(insertData) ? insertData.length : 0;
+    const already = rows.length - inserted;
+    if(box) box.innerHTML = cafeDayEndPreviewHtml(pv)
+      + '<div style="margin-top:10px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:12px">'
+      + '<b>Day-End Send complete:</b> ' + inserted + ' new voucher(s) sent to Accounting, '
+      + already + ' already sent before (skipped, no duplicate). Total ' + rows.length + ' voucher(s) for '
+      + esc(pv.showroomName) + ' on ' + esc(pv.date) + '.'
+      + '<br><span class="small">Now open Sanguine Accounting and Accept the pending vouchers there. '
+      + 'Tap Preview again if you need to send this day once more.</span></div>';
+    // Send stays disabled after a successful send; Preview re-enables it.
+  } catch(e){
+    if(box) box.innerHTML = cafeDayEndPreviewHtml(pv)
+      + '<div style="margin-top:10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:12px">'
+      + '<b>Send failed:</b> ' + esc(friendlyError(e))
+      + '<br><span class="small">Nothing was duplicated. Check the Accounting email/password and internet, then try Send again.</span></div>';
+    if(sendBtn){ sendBtn.disabled = false; sendBtn.style.opacity = ''; }
+  } finally {
+    if(passEl) passEl.value = ''; // password is never saved
+  }
+};
+
 window.loadTallyExport = async () => {
   const box = document.getElementById('dailyTallyWrap');
   if(!box) return;
@@ -8895,7 +9131,7 @@ window.loadTallyExport = async () => {
     + '<b>⚠️ Duplicate warning:</b> import each XML file into that showroom\'s own Tally company '
     + '(Gateway of Tally → Import Data → Vouchers) <b>ONCE only</b>. Importing the same file or the same '
     + 'date range again will duplicate entries in Tally. Check the Excel file first.</div>';
-  if(from > to){ box.innerHTML = head + '<div class="empty">From date is after To date.</div></div>'; return; }
+  if(from > to){ box.innerHTML = head + '<div class="empty">From date is after To date.</div>' + cafeDayEndPanelHtml() + '</div>'; return; }
   box.innerHTML = head + '<div class="empty">Loading sales…</div></div>';
   try {
     const { showrooms, groups } = await tallyFetch(from, to, branchId);
@@ -8923,11 +9159,12 @@ window.loadTallyExport = async () => {
       + '<p class="small">Sales go to Tally at full MRP; Promo goes to Promo Receivable (company), '
       + 'Discount to Discount Allowed, and Cash / Bkash / Nagad / Bank / Card / Bangla QR / Installment '
       + 'to their own ledgers. Warehouse deliveries are not included.</p></div>'
+      + cafeDayEndPanelHtml()
       + tallyMappingEditorHtml(showrooms, groups) + '</div>'
       + '<p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
   } catch(e){
     tallyState = null;
-    box.innerHTML = head + '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div></div>';
+    box.innerHTML = head + '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>' + cafeDayEndPanelHtml() + '</div>';
   }
 };
 window.tallyExportDownload = async (kind) => {
@@ -8964,7 +9201,7 @@ window.tallyExportDownload = async (kind) => {
     'tally-' + (kind === 'xml' ? 'xml' : 'excel') + '-all-showrooms-' + from + '-to-' + to + '.zip');
   try { localStorage.setItem('cafeTallyLastExport', sig); } catch(e){}
 };
-window.__tally = { tallyPaymentParts, tallyBuildVouchers, tallyXml, tallyExcelHtml, tallyTotals, tallyZipBlob, tallyLedgerName, tallyNameFor, tallyMapKey, TALLY_DEFAULT_MAPPINGS, tallyMappingEditorHtml };
+window.__tally = { tallyPaymentParts, tallyBuildVouchers, tallyXml, tallyExcelHtml, tallyTotals, tallyZipBlob, tallyLedgerName, tallyNameFor, tallyMapKey, TALLY_DEFAULT_MAPPINGS, tallyMappingEditorHtml, cafeDayEndSlug, cafeDayEndOffice, cafeDayEndVoucherNo, cafeDayEndRows, cafeDayEndPanelHtml };
 
 // Expense Report date range (Afia, 2026-12-20): From-To range, rows by
 // date + showroom, Expense / Promo / Discount in separate columns with
@@ -9898,7 +10135,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.57';
+  var CURRENT_VERSION='4.58';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -9914,7 +10151,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   function setUpdateHrefs(){
     // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
     // even if the JS handler is dead; JS only improves it (cache clear).
-    var href=location.pathname+'?v='+(remoteVersion||'4.57')+'-'+Date.now();
+    var href=location.pathname+'?v='+(remoteVersion||'4.58')+'-'+Date.now();
     [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
   }
   var sideStatus=document.getElementById('updateStatusSide');
@@ -10115,7 +10352,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.57').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.58').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
