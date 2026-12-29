@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#5b103f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.62">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.62">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.62">
-<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.62">
+<link rel="manifest" href="manifest.webmanifest?v=4.63">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.63">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.63">
+<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.63">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.62">
+<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.63">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -711,7 +711,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#ffedd5;border-color:#fdba74;color:#7c2d12;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.62 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
+/* v4.63 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -729,7 +729,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
    and a CSS fallback hides the splash even if JS timers are starved. */
 html.splashing #bgArt,html.splashing #rainBg,html.splashing #snowBurst,html.splashing #bgNames{display:none!important}
 html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.62 CSS fallback: gone at 2s even if JS timers starved */
+#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.63 CSS fallback: gone at 2s even if JS timers starved */
 @keyframes spAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
 
 /* v4.53 PC-light: Afia's PC browser hung on splash while mobile entered.
@@ -795,7 +795,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 body.force-update-open{overflow:hidden!important}
 @media print{#forceUpdate{display:none!important}}
 
-/* v4.62 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
+/* v4.63 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
 :root{--navy:#3d0f31;--blue:#c2410c;--bg:#fff7ed;--muted:#7a5a6b;--orange:#c2410c;--plum:#701a4d;--plum-dark:#3d0a2e}
 body{color:#33101f}
 header{background:rgba(61,15,49,.94)!important;color:#fff}
@@ -843,8 +843,8 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </style>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
-<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.62: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.62 hard fallback, no hang */})();</script>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.63: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.63 hard fallback, no hang */})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
  <defs>
@@ -1105,10 +1105,10 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.62</p>
+  <p>Brandshop Cafe Sales System · Version 4.63</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1125,20 +1125,20 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <a id="updateNowBtn" href="./?v=4.62">Update Now</a>
+ <a id="updateNowBtn" href="./?v=4.63">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo">
   <div class="fu-name">Sanguine Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <a id="forceUpdateNowBtn" href="./?v=4.62">Update Now</a>
-   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.62">Tap here if Update Now does not work</a>
+   <a id="forceUpdateNowBtn" href="./?v=4.63">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.63">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
@@ -1148,7 +1148,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1174,7 +1174,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.62</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.63" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.63</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1193,7 +1193,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.62</div>
+   <div class="su-ver">Version 4.63</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1624,7 +1624,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
     <button type="button" class="rep-card" data-rep="pricehistory" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">💰 Price History</button>
     <button type="button" class="rep-card" data-rep="expense" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Expense Report</button>
     <button type="button" class="rep-card" data-rep="stockcount" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔢 Stock Count Check</button>
-    <button type="button" class="rep-card" data-rep="tally" style="background:#b45309;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">📤 Send to Accounting</button>
+    <button type="button" class="rep-card" data-rep="tally" style="background:#b45309;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">📤 Send to Sanguine Accounting Software</button>
    </div>
    <div class="no-print hidden" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
     <button class="secondary sm rep-tab active" id="repTabReport">Daily Sales Report</button>
@@ -1894,7 +1894,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.62 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.63 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -8826,15 +8826,15 @@ window.saveTallyMappings = async () => {
   await loadTallyExport();
 };
 
-// Day-End Send pilot (Afia approved, v4.62): Admin sends ONE showroom's
+// Day-End Send pilot (Afia approved, v4.63): Admin sends ONE showroom's
 // ONE day of sales vouchers (same tallyBuildVouchers data as Tally
 // Export: Sales at full MRP, Promo/Discount/EMI ledgers, Tally stock
-// names) to Sanguine Accounting. Rows go to apex_sync_vouchers in the
-// Accounting (Tally) Supabase project as status 'pending', office
+// names) to Sanguine Accounting Software. Rows go to apex_sync_vouchers in the
+// Sanguine Accounting Software (Tally) Supabase project as status 'pending', office
 // 'cafe-<showroom slug>', company 'Showroom: <showroom name>'.
 // Duplicate guard is server-side: unique(voucher_date, office,
 // voucher_no) + PostgREST ignore-duplicates, so sending the same day
-// again never creates a second copy. Accounting email/password are
+// again never creates a second copy. Sanguine Accounting Software email/password are
 // typed for each send and are never saved anywhere.
 const CAFE_DAYEND_SUPABASE_URL = 'https://pdemcgpewxzwebukrato.supabase.co';
 const CAFE_DAYEND_SUPABASE_KEY = 'sb_publishable_6NkCjDFLUzy00g1HC1O3Xg_GHQ6Xrco';
@@ -8891,26 +8891,26 @@ function cafeDayEndPanelHtml(){
       + (b.id === selBranch ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('');
   const canSend = !!(cafeDayEndPreview && cafeDayEndPreview.vouchers.length);
   return '<div class="no-print" style="margin:0 14px 14px;border:2px solid #0f766e;border-radius:12px;padding:14px;background:#f0fdfa">'
-    + '<h3 style="margin:0 0 4px">Day-End Send to Accounting (Pilot)</h3>'
+    + '<h3 style="margin:0 0 4px">Day-End Send to Sanguine Accounting Software (Pilot)</h3>'
     + '<p class="small" style="margin:0 0 10px">Send one showroom\'s one day of sales vouchers to '
-    + 'Sanguine Accounting. Preview first, check the totals, then Send. Vouchers already sent are '
+    + 'Sanguine Accounting Software. Preview first, check the totals, then Send. Vouchers already sent are '
     + 'skipped automatically — sending the same day again will not duplicate them. '
-    + 'Your Accounting email and password are not saved.</p>'
+    + 'Your Sanguine Accounting Software email and password are not saved.</p>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">'
     + '<label>Showroom<br><select id="cafeDayEndBranch" required onchange="cafeDayEndChanged()" '
     + 'style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px">' + opts + '</select></label>'
     + '<label>Date<br><input type="date" id="cafeDayEndDate" required value="' + esc(selDate) + '" '
     + 'onchange="cafeDayEndChanged()" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px"></label>'
-    + '<label>Accounting Email<br><input type="email" id="cafeDayEndEmail" autocomplete="off" '
-    + 'placeholder="Accounting email" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px;min-width:210px"></label>'
-    + '<label>Accounting Password<br><input type="password" id="cafeDayEndPassword" autocomplete="new-password" '
-    + 'placeholder="Accounting password" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px;min-width:190px"></label>'
+    + '<label>Sanguine Accounting Software Email<br><input type="email" id="cafeDayEndEmail" autocomplete="off" '
+    + 'placeholder="Sanguine Accounting Software email" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px;min-width:210px"></label>'
+    + '<label>Sanguine Accounting Software Password<br><input type="password" id="cafeDayEndPassword" autocomplete="new-password" '
+    + 'placeholder="Sanguine Accounting Software password" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px;min-width:190px"></label>'
     + '<button type="button" id="cafeDayEndPreviewBtn" onclick="cafeDayEndPreviewLoad()" '
     + 'style="background:#0f766e;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700">Preview</button>'
     + '<button type="button" id="cafeDayEndSendBtn" onclick="cafeDayEndSend()"'
     + (canSend ? '' : ' disabled')
     + ' style="background:#b45309;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700'
-    + (canSend ? '' : ';opacity:.45') + '">Send to Accounting</button>'
+    + (canSend ? '' : ';opacity:.45') + '">Send to Sanguine Accounting Software</button>'
     + '</div>'
     + '<div id="cafeDayEndResult" style="margin-top:12px">'
     + (cafeDayEndPreview ? cafeDayEndPreviewHtml(cafeDayEndPreview) : '')
@@ -8943,7 +8943,7 @@ function cafeDayEndPreviewHtml(pv){
         + '<th style="text-align:right;padding:6px">Payable</th>'
         + '<th style="text-align:right;padding:6px">Received</th></tr></thead>'
         + '<tbody>' + rows + '</tbody></table></div>'
-        + '<p class="small" style="margin:8px 0 0">Check these vouchers, then tap Send to Accounting. '
+        + '<p class="small" style="margin:8px 0 0">Check these vouchers, then tap Send to Sanguine Accounting Software. '
         + 'Already-sent vouchers will be skipped, never duplicated.</p>'
       : '<p class="small" style="margin:8px 0 0">No sales vouchers for this showroom on this date. Nothing to send.</p>')
     + '</div>';
@@ -9006,11 +9006,11 @@ window.cafeDayEndSend = async () => {
   const email = String((emailEl || {}).value || '').trim();
   const password = String((passEl || {}).value || '');
   if(!email || !password){
-    alert('Write your Accounting email and password first. They are not saved.');
+    alert('Write your Sanguine Accounting Software email and password first. They are not saved.');
     return;
   }
   const t = pv.totals;
-  if(!confirm('Send Day-End vouchers to Sanguine Accounting?\n\n'
+  if(!confirm('Send Day-End vouchers to Sanguine Accounting Software?\n\n'
     + pv.showroomName + ' — ' + pv.date + '\n'
     + t.vouchers + ' voucher(s) · ' + t.pcs + ' pcs\n'
     + 'MRP ' + money(t.mrp) + ' · Payable ' + money(t.payable) + ' · Received ' + money(t.received) + '\n'
@@ -9019,7 +9019,7 @@ window.cafeDayEndSend = async () => {
   const rows = cafeDayEndRows(pv.showroomName, pv.date, pv.vouchers);
   if(sendBtn){ sendBtn.disabled = true; sendBtn.style.opacity = '.45'; }
   if(box) box.innerHTML = cafeDayEndPreviewHtml(pv)
-    + '<p class="small" style="margin:10px 0 0"><b>Sending to Accounting…</b></p>';
+    + '<p class="small" style="margin:10px 0 0"><b>Sending to Sanguine Accounting Software…</b></p>';
   try {
     const loginRes = await fetch(CAFE_DAYEND_SUPABASE_URL + '/auth/v1/token?grant_type=password', {
       method: 'POST',
@@ -9029,7 +9029,7 @@ window.cafeDayEndSend = async () => {
     const loginData = await loginRes.json().catch(() => ({}));
     if(!loginRes.ok || !loginData.access_token)
       throw new Error(loginData.error_description || loginData.msg || loginData.message
-        || ('Accounting login failed (HTTP ' + loginRes.status + '). Check email and password.'));
+        || ('Sanguine Accounting Software login failed (HTTP ' + loginRes.status + '). Check email and password.'));
     const insertRes = await fetch(CAFE_DAYEND_SUPABASE_URL
       + '/rest/v1/apex_sync_vouchers?on_conflict=voucher_date,office,voucher_no', {
       method: 'POST',
@@ -9049,17 +9049,17 @@ window.cafeDayEndSend = async () => {
     const already = rows.length - inserted;
     if(box) box.innerHTML = cafeDayEndPreviewHtml(pv)
       + '<div style="margin-top:10px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:12px">'
-      + '<b>Day-End Send complete:</b> ' + inserted + ' new voucher(s) sent to Accounting, '
+      + '<b>Day-End Send complete:</b> ' + inserted + ' new voucher(s) sent to Sanguine Accounting Software, '
       + already + ' already sent before (skipped, no duplicate). Total ' + rows.length + ' voucher(s) for '
       + esc(pv.showroomName) + ' on ' + esc(pv.date) + '.'
-      + '<br><span class="small">Now open Sanguine Accounting and Accept the pending vouchers there. '
+      + '<br><span class="small">Now open Sanguine Accounting Software and Accept the pending vouchers there. '
       + 'Tap Preview again if you need to send this day once more.</span></div>';
     // Send stays disabled after a successful send; Preview re-enables it.
   } catch(e){
     if(box) box.innerHTML = cafeDayEndPreviewHtml(pv)
       + '<div style="margin-top:10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:12px">'
       + '<b>Send failed:</b> ' + esc(friendlyError(e))
-      + '<br><span class="small">Nothing was duplicated. Check the Accounting email/password and internet, then try Send again.</span></div>';
+      + '<br><span class="small">Nothing was duplicated. Check the Sanguine Accounting Software email/password and internet, then try Send again.</span></div>';
     if(sendBtn){ sendBtn.disabled = false; sendBtn.style.opacity = ''; }
   } finally {
     if(passEl) passEl.value = ''; // password is never saved
@@ -9069,8 +9069,8 @@ window.cafeDayEndSend = async () => {
 window.loadTallyExport = async () => {
   const box = document.getElementById('dailyTallyWrap');
   if(!box) return;
-  // v4.62 (Afia): Tally Export removed; only Send to Accounting stays.
-  if(!isAdmin()){ box.innerHTML = '<div class="empty">Send to Accounting is for Admin only.</div>'; return; }
+  // v4.63 (Afia): Tally Export removed; only Send to Sanguine Accounting Software stays.
+  if(!isAdmin()){ box.innerHTML = '<div class="empty">Send to Sanguine Accounting Software is for Admin only.</div>'; return; }
   box.innerHTML = cafeDayEndPanelHtml();
   return;
   const fromEl = document.getElementById('tallyFrom'), toEl = document.getElementById('tallyTo'),
@@ -10101,7 +10101,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.62';
+  var CURRENT_VERSION='4.63';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -10117,7 +10117,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   function setUpdateHrefs(){
     // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
     // even if the JS handler is dead; JS only improves it (cache clear).
-    var href=location.pathname+'?v='+(remoteVersion||'4.62')+'-'+Date.now();
+    var href=location.pathname+'?v='+(remoteVersion||'4.63')+'-'+Date.now();
     [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
   }
   var sideStatus=document.getElementById('updateStatusSide');
@@ -10206,7 +10206,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   }
 
   function fetchRemoteVersion(){
-    // v4.62 phone fix: read the tiny version.json first (a few bytes, fast
+    // v4.63 phone fix: read the tiny version.json first (a few bytes, fast
     // on mobile data) instead of downloading the whole page. The old
     // full-page check was slow on phones and often never finished before
     // the app was closed, so "New version available" never appeared.
@@ -10233,7 +10233,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 
   function checkForUpdate(manual){
     var now=Date.now();
-    if(!manual && now-lastCheck<60*1000) return Promise.resolve(false); // v4.62: 1-min throttle so phone foreground checks actually run
+    if(!manual && now-lastCheck<60*1000) return Promise.resolve(false); // v4.63: 1-min throttle so phone foreground checks actually run
     if(!manual && navigator.onLine===false) return Promise.resolve(false); // offline: no false block
     lastCheck=now;
     if(manual) setChecking(true);
@@ -10331,7 +10331,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.62').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.63').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
@@ -10349,7 +10349,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       });
       if(reg.update) reg.update().catch(function(){});
       // Silent check on open, then hourly and when the app comes back to front.
-      setTimeout(function(){ checkForUpdate(false); },3000); // v4.62: right after the 2s splash; version.json is tiny so entry is not slowed
+      setTimeout(function(){ checkForUpdate(false); },3000); // v4.63: right after the 2s splash; version.json is tiny so entry is not slowed
       setInterval(function(){ checkForUpdate(false); },15*60*1000);
       document.addEventListener('visibilitychange',function(){
         if(!document.hidden){ if(reg.update) reg.update().catch(function(){}); checkForUpdate(false); }
@@ -10358,7 +10358,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       window.addEventListener('focus',function(){ checkForUpdate(false); });
     }).catch(function(){
       // No service worker (e.g. file://) — the button still checks the live version.
-      setTimeout(function(){ checkForUpdate(false); },3000); // v4.62: right after the 2s splash; version.json is tiny so entry is not slowed
+      setTimeout(function(){ checkForUpdate(false); },3000); // v4.63: right after the 2s splash; version.json is tiny so entry is not slowed
     });
   }
 })();
