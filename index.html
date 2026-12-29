@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#5b103f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.56">
-<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.56">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.56">
-<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.56">
+<link rel="manifest" href="manifest.webmanifest?v=4.57">
+<link rel="icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.57">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.57">
+<link rel="shortcut icon" type="image/svg+xml" href="sanguine-icon.svg?v=4.57">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.56">
+<link rel="apple-touch-icon" href="sanguine-icon.svg?v=4.57">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--navy:#14213d;--blue:#2563eb;--bg:#f4f7fb;--white:#fff;--muted:#64748b;--green:#15803d;--red:#b91c1c;--orange:#c2410c}
+:root{--navy:#3d0f31;--blue:#c2410c;--bg:#f4f7fb;--white:#fff;--muted:#64748b;--green:#15803d;--red:#b91c1c;--orange:#c2410c}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;color:#172033;min-height:100vh;background:linear-gradient(135deg,#0f2a6b 0%,#1d4ed8 55%,#0ea5e9 100%)}
+body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;color:#172033;min-height:100vh;background:linear-gradient(135deg,#3d0a2e 0%,#701a4d 48%,#c2410c 100%)}
 /* Design A — Royal Blue Glass (Afia, 2026-12-15): old background art and
    animated branch names removed. v1.95: blur removed — it made scrolling
    lag on her phone. */
@@ -26,11 +26,11 @@ body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;color:#172033;min
 @media print{#rainBg{display:none!important}}
 #transferReqForm label{display:block;font-size:13px;font-weight:700;color:#475569}
 #transferReqForm select,#transferReqForm input{width:100%;padding:12px;margin-top:5px;border:1.5px solid #cbd5e1;border-radius:11px;font-size:15px;background:#fff;color:#1e293b}
-.panel,.card{background:#f8fbff;border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 22px rgba(8,28,79,.18)}
+.panel,.card{background:#f8fbff;border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 22px rgba(61,10,46,.18)}
 .sidebar{background:#f8fbff}
 #bgArt{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;display:block}
 @media print{#bgArt{display:none!important}}
-header{background:rgba(20,33,61,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:white;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:rgba(61,15,49,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:white;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#cbd5e1;font-size:13px}
 main{max-width:1200px;margin:0 auto;padding:20px}
 .notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:12px 14px;border-radius:10px;margin-bottom:16px;font-size:14px;line-height:1.5}
@@ -39,37 +39,37 @@ select,input,button,textarea{font:inherit;border-radius:8px;border:1px solid #cb
 button{background:var(--blue);border-color:var(--blue);color:white;cursor:pointer;font-weight:600}
 button:disabled{opacity:.6;cursor:not-allowed}
 button.secondary{background:white;color:#172033;border-color:#cbd5e1}button.danger{background:#b91c1c;border-color:#b91c1c}
-button.edit{background:#0369a1;border-color:#0369a1}button.success{background:var(--green);border-color:var(--green)}
-button.royal{background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e40af;color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+button.edit{background:#9a3412;border-color:#9a3412}button.success{background:var(--green);border-color:var(--green)}
+button.royal{background:linear-gradient(135deg,#701a4d,#c2410c);border-color:#701a4d;color:#fff;box-shadow:0 6px 16px rgba(194,65,12,.35)}
 /* Daily Sales Sheet — paper format (Afia's printed sheet, 2026-12-14) */
-.sheet-paper{background:#fff;color:#1e293b;border:1.5px solid #1e3a8a;border-radius:10px;padding:16px}
-.sheet-head{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
-.sheet-head h3{margin:0;font-size:22px;color:#1e3a8a}
-.sheet-title{display:inline-block;background:#1e3a8a;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 16px;margin-top:5px}
-.card-sheet-head{background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;text-align:center;padding:14px;border-radius:14px 14px 0 0;border-bottom:none;margin-bottom:0}
+.sheet-paper{background:#fff;color:#1e293b;border:1.5px solid #5b103f;border-radius:10px;padding:16px}
+.sheet-head{text-align:center;border-bottom:2px solid #5b103f;padding-bottom:8px;margin-bottom:10px}
+.sheet-head h3{margin:0;font-size:22px;color:#5b103f}
+.sheet-title{display:inline-block;background:#5b103f;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 16px;margin-top:5px}
+.card-sheet-head{background:linear-gradient(135deg,#c2410c,#701a4d);color:#fff;text-align:center;padding:14px;border-radius:14px 14px 0 0;border-bottom:none;margin-bottom:0}
 .card-sheet-head .sheet-title{display:block;background:none;font-size:18px;margin:0;padding:0}
 .card-sheet-head .sheet-branch{display:block;font-size:14px;opacity:.92;margin-top:2px}
 .sheet-date{text-align:right;font-size:13px;font-weight:700;margin-bottom:8px}
-.sheet-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);border:1.5px solid #1e3a8a}
+.sheet-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);border:1.5px solid #5b103f}
 .sheet-sec{min-width:0}
 .sheet-sec table{table-layout:fixed}
 .sheet-sec th,.sheet-sec td{word-break:break-word}
-.sheet-sec h4{margin:0;text-align:center;font-size:14px;padding:7px;border-bottom:1px solid #94a3b8;background:#eff6ff;color:#1e293b}
+.sheet-sec h4{margin:0;text-align:center;font-size:14px;padding:7px;border-bottom:1px solid #94a3b8;background:#fff7ed;color:#1e293b}
 .sheet-sec table{width:100%;min-width:0;border-collapse:collapse;font-size:13px;margin:0}
 .sheet-sec th,.sheet-sec td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:6px 8px;text-align:left;color:#1e293b;background:transparent}
 .sheet-sec th{background:#f8fafc;font-size:12px}
 .sheet-sec td.num,.sheet-sec th.num{text-align:right;font-variant-numeric:tabular-nums}
 .sheet-sec td.ctr,.sheet-sec th.ctr{text-align:center;font-variant-numeric:tabular-nums}
 .sheet-sec th,.sheet-sec td{vertical-align:middle}
-.sheet-left{border-right:1.5px solid #1e3a8a}
-.sheet-total{font-weight:800;background:#eff6ff}
+.sheet-left{border-right:1.5px solid #5b103f}
+.sheet-total{font-weight:800;background:#fff7ed}
 .sheet-remarks{padding:8px;font-size:12.5px;color:#64748b;border-top:1px solid #94a3b8;min-height:46px;text-align:center}
-.sheet-cash{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #1e3a8a;border-top:none;font-size:13px}
-.sheet-cash h4{grid-column:1/-1;margin:0;text-align:center;padding:7px;background:#eff6ff;border-bottom:1px solid #94a3b8;font-size:14px;color:#1e293b}
+.sheet-cash{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #5b103f;border-top:none;font-size:13px}
+.sheet-cash h4{grid-column:1/-1;margin:0;text-align:center;padding:7px;background:#fff7ed;border-bottom:1px solid #94a3b8;font-size:14px;color:#1e293b}
 .sheet-cash>div{padding:7px 12px;border-bottom:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#1e293b}
 .sheet-cash>div:nth-child(odd){border-right:1px solid #cbd5e1}
 .sheet-cash input{width:130px;text-align:right}
-.sheet-full{border:1.5px solid #1e3a8a;border-top:none}
+.sheet-full{border:1.5px solid #5b103f;border-top:none}
 /* Stock Report — brand-wise sheet (Afia, 2026-12-15) */
 .sr-group{margin-bottom:12px;border:1.5px solid #cbd5e1;border-radius:9px;overflow:hidden;background:#fff}
 .sr-ghead{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-weight:800;font-size:14px;color:#1e293b}
@@ -77,13 +77,13 @@ button.royal{background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e
 .sr-group th,.sr-group td{border-bottom:1px solid #e2e8f0;padding:6px 10px;text-align:left;color:#1e293b;background:transparent;word-break:break-word}
 .sr-group td.num,.sr-group th.num{text-align:right}
 .sr-sub{font-weight:800;background:#f8fafc}
-.sr-grand{display:flex;justify-content:space-between;gap:10px;background:#1e3a8a;color:#fff;font-weight:800;border-radius:9px;padding:11px 14px;font-size:15px}
+.sr-grand{display:flex;justify-content:space-between;gap:10px;background:#5b103f;color:#fff;font-weight:800;border-radius:9px;padding:11px 14px;font-size:15px}
 /* Stock Report brand chips with brand logos (Afia, 2026-12-20) */
 .sr-chips{display:flex;flex-wrap:wrap;gap:9px;margin:2px 0 13px}
-.sr-chip{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#1e293b;border:2px solid #2563eb;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
-.sr-chip:hover{background:#eff6ff}
-.sr-chip.active{background:#1d4ed8;color:#fff}
-.sr-chip .cnt{background:#dbeafe;color:#1e40af;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800}
+.sr-chip{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#1e293b;border:2px solid #c2410c;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.sr-chip:hover{background:#fff7ed}
+.sr-chip.active{background:#9a3412;color:#fff}
+.sr-chip .cnt{background:#ffedd5;color:#701a4d;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800}
 .sr-chip.active .cnt{background:rgba(255,255,255,.28);color:#fff}
 .sr-chip.acc{border-color:#f59e0b}
 .sr-chip.acc:hover{background:#fffbeb}
@@ -99,11 +99,11 @@ button.royal{background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e
 .lg-realme{background:#ffc915;color:#111}
 .lg-honor{background:#111;letter-spacing:1.5px}
 .lg-htc{background:#78be20}
-.lg-extra,.lg-xtra{background:#7c3aed}
+.lg-extra,.lg-xtra{background:#a21c5e}
 .lg-anker{background:#00a9e0}
 .lg-other{background:#64748b}
 
-@media(max-width:700px){.sheet-grid{grid-template-columns:1fr}.sheet-left{border-right:none;border-bottom:1.5px solid #1e3a8a}.sheet-cash{grid-template-columns:1fr}.sheet-cash>div:nth-child(odd){border-right:none}}
+@media(max-width:700px){.sheet-grid{grid-template-columns:1fr}.sheet-left{border-right:none;border-bottom:1.5px solid #5b103f}.sheet-cash{grid-template-columns:1fr}.sheet-cash>div:nth-child(odd){border-right:none}}
 
 button.sm{padding:6px 10px;font-size:13px}
 /* ---- side-mounted menu ---- */
@@ -132,7 +132,7 @@ button.sm{padding:6px 10px;font-size:13px}
 table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;border-bottom:1px solid #e2e8f0;padding:11px 9px;font-size:14px}th{background:#f8fafc;color:#475569}
 .small{font-size:12px;color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:20px}
 .hidden{display:none!important}.pill{display:inline-block;background:#dcfce7;color:#166534;padding:4px 8px;border-radius:20px;font-size:12px}
-.pill.admin{background:#dbeafe;color:#1e40af}.pill.branch{background:#fef3c7;color:#92400e}.pill.void{background:#fee2e2;color:#991b1b}
+.pill.admin{background:#ffedd5;color:#701a4d}.pill.branch{background:#fef3c7;color:#92400e}.pill.void{background:#fee2e2;color:#991b1b}
 footer{text-align:center;padding:18px;color:#e2e8f0;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 /* ---- animated branch names in the background ---- */
 #bgNames{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -152,24 +152,24 @@ footer{text-align:center;padding:18px;color:#e2e8f0;font-size:12px;text-shadow:0
 .lsa-group{margin-bottom:12px}
 .lsa-showroom{font-size:13px;font-weight:800;margin-bottom:6px}
 .lsa-item{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px;background:#f8fafc}
-body.dark .lsa-item{background:#0f1830;border-color:#1f2d4d}
+body.dark .lsa-item{background:#1d0b18;border-color:#4a2140}
 .lsa-model{flex:1;min-width:0;font-size:14px;font-weight:600}
 .lsa-qty{flex:none;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px}
 .lsa-qty.zero{background:rgba(220,38,38,.12);color:#dc2626}
 .lsa-qty.few{background:rgba(217,119,6,.14);color:#d97706}
 .bs-group{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:11px}
-body.dark .bs-group{border-color:#1f2d4d}
+body.dark .bs-group{border-color:#4a2140}
 .bs-head{display:flex;align-items:center;gap:9px;padding:10px 13px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
-body.dark .bs-head{background:#0f1830;border-color:#1f2d4d}
+body.dark .bs-head{background:#1d0b18;border-color:#4a2140}
 .bs-brand{flex:1;font-size:15px;font-weight:800}
 .bs-dot{width:12px;height:12px;border-radius:50%;flex:none}
 .bs-icon{flex:none;font-size:17px;line-height:1}
 .vc-wrap{display:flex;flex-direction:column;gap:6px}
-.scan-btn{width:100%;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px}
+.scan-btn{width:100%;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,#c2410c,#a21c5e);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px}
 .vc-wrap select,.vc-wrap input{width:100%}
 .bs-sub{font-size:12.5px;font-weight:700;color:#64748b;white-space:nowrap}
 .bs-row{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid #e2e8f0}
-body.dark .bs-row{border-color:#1f2d4d}
+body.dark .bs-row{border-color:#4a2140}
 .bs-row:last-child{border-bottom:none}
 .bs-model{flex:1;min-width:0;font-size:14px;font-weight:600}
 .bs-stock{flex:none;font-size:13.5px;font-weight:800;min-width:52px;text-align:right}
@@ -180,9 +180,9 @@ body.dark .bs-row{border-color:#1f2d4d}
 .bs-total{display:flex;align-items:center;gap:9px;padding:12px 13px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:14.5px}
 .bs-total .t1{flex:1}
 tr.cat-head td{background:#eef2ff;font-weight:800;font-size:14.5px}
-body.dark tr.cat-head td{background:#16224a}
+body.dark tr.cat-head td{background:#33142b}
 tr.cat-sub td{background:#f8fafc;font-weight:700}
-body.dark tr.cat-sub td{background:#0f1830}
+body.dark tr.cat-sub td{background:#1d0b18}
 .card .label{color:#334155;font-size:14px;font-weight:700}
 body.dark .card .label{color:#cbd5e1}
 .card .value{font-size:30px;font-weight:800}
@@ -190,21 +190,21 @@ body.dark .card .label{color:#cbd5e1}
 .card .split{font-size:13.5px;font-weight:800;color:#334155;margin-top:6px}
 body.dark .card .split{color:#e2e8f0}
 .cat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
-.cat-chip{padding:8px 15px;border-radius:999px;border:1.5px solid #93c5fd;background:#dbeafe;color:#1e3a8a;font-size:14px;font-weight:800}
-body.dark .cat-chip{border-color:#2563eb;background:#16224a;color:#bfdbfe}
+.cat-chip{padding:8px 15px;border-radius:999px;border:1.5px solid #fdba74;background:#ffedd5;color:#5b103f;font-size:14px;font-weight:800}
+body.dark .cat-chip{border-color:#c2410c;background:#33142b;color:#fed7aa}
 /* Category tabs Mobile / Accessories (Afia, 2026-12-27) */
 .cat-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-.cat-tab{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1e293b;border:2px solid #2563eb;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
-.cat-tab:hover{background:#eff6ff}
-.cat-tab.active{background:#1d4ed8;color:#fff}
+.cat-tab{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1e293b;border:2px solid #c2410c;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.cat-tab:hover{background:#fff7ed}
+.cat-tab.active{background:#9a3412;color:#fff}
 .cat-tab.acc{border-color:#f59e0b}
 .cat-tab.acc:hover{background:#fffbeb}
 .cat-tab.acc.active{background:#d97706;color:#fff}
-.cat-tab .cnt{background:#dbeafe;color:#1e40af;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800}
+.cat-tab .cnt{background:#ffedd5;color:#701a4d;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800}
 .cat-tab.acc .cnt{background:#fef3c7;color:#92400e}
 .cat-tab.active .cnt{background:rgba(255,255,255,.28);color:#fff}
-body.dark .cat-tab{background:#16224a;color:#e0f2fe}
-body.dark .cat-tab.active{background:#1d4ed8;color:#fff}
+body.dark .cat-tab{background:#33142b;color:#ffedd5}
+body.dark .cat-tab.active{background:#9a3412;color:#fff}
 body.dark .cat-tab.acc.active{background:#d97706;color:#fff}
 .bulk-table{width:100%;border-collapse:collapse;margin:10px 0}
 .bulk-table th,.bulk-table td{border:1px solid #e2e8f0;padding:6px 8px;font-size:13px}
@@ -305,54 +305,54 @@ body{font-family:'Inter','Hind Siliguri','Noto Sans Bengali',Arial,sans-serif;-w
 header{border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 4px 24px rgba(0,0,0,.25)}
 header h1{letter-spacing:.2px}
 .card,.panel,.sidebar,.toolbar{border-radius:16px;box-shadow:0 6px 22px rgba(15,23,42,.10);transition:transform .15s,box-shadow .15s}
-.card{position:relative;overflow:hidden;border:none;border-left:5px solid var(--ac,#2563eb);padding:16px 16px 16px 18px}
+.card{position:relative;overflow:hidden;border:none;border-left:5px solid var(--ac,#c2410c);padding:16px 16px 16px 18px}
 .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.16)}
 .card::after{content:var(--em,'📈');position:absolute;right:12px;top:10px;font-size:26px;opacity:.18}
 .card .label{font-weight:600;letter-spacing:.2px}
 .card .value{font-size:26px;letter-spacing:-.3px}
-.cards .card:nth-child(1){--ac:#2563eb;--em:'🛍️'}
-.cards .card:nth-child(2){--ac:#7c3aed;--em:'📊'}
+.cards .card:nth-child(1){--ac:#c2410c;--em:'🛍️'}
+.cards .card:nth-child(2){--ac:#a21c5e;--em:'📊'}
 .cards .card:nth-child(3){--ac:#0891b2;--em:'📦'}
 .cards .card:nth-child(4){--ac:#ea580c;--em:'🧾'}
 .cards .card:nth-child(5){--ac:#16a34a;--em:'💹'}
 .cards .card:nth-child(6){--ac:#d97706;--em:'⚠️'}
 .cards .card:nth-child(7){--ac:#dc2626;--em:'💰'}
 button{border-radius:10px;transition:transform .1s,filter .15s,box-shadow .15s}
-button:not(:disabled):hover{filter:brightness(1.08);box-shadow:0 4px 12px rgba(37,99,235,.28)}
+button:not(:disabled):hover{filter:brightness(1.08);box-shadow:0 4px 12px rgba(194,65,12,.28)}
 button:not(:disabled):active{transform:scale(.97)}
 select,input,textarea{border-radius:10px;transition:border-color .15s,box-shadow .15s}
-select:focus,input:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+select:focus,input:focus,textarea:focus{outline:none;border-color:#c2410c;box-shadow:0 0 0 3px rgba(194,65,12,.2)}
 .tabs button{border-radius:10px;transition:background .15s,transform .15s}
 .tabs button:hover{transform:translateX(3px)}
-.tabs button.active{background:linear-gradient(135deg,#2563eb,#4f46e5);box-shadow:0 6px 16px rgba(79,70,229,.35)}
+.tabs button.active{background:linear-gradient(135deg,#c2410c,#701a4d);box-shadow:0 6px 16px rgba(112,26,77,.35)}
 table th{position:sticky;top:0;background:#eef2f9;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 table tbody tr:nth-child(even){background:#f8fafc}
 table tbody tr:hover{background:#eaf1ff}
 .pill{font-weight:600}
 .panel h2{display:flex;align-items:center;gap:8px}
-.panel h2::before{content:'';width:5px;height:18px;border-radius:3px;background:linear-gradient(#2563eb,#7c3aed)}
+.panel h2::before{content:'';width:5px;height:18px;border-radius:3px;background:linear-gradient(#c2410c,#a21c5e)}
 .modal{border-radius:18px;animation:popIn .18s ease-out}
 @keyframes popIn{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 /* login — screenshot-style card (v1.38): blue gradient header, Admin /
    Showroom Manager toggle, one User ID + password form */
 #authPanel{max-width:360px;margin:32px auto}
 .login-card-new{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(15,23,42,.18)}
-.login-head{background:linear-gradient(135deg,#0b2a6b,#1d4ed8 55%,#2563eb);color:#fff;text-align:center;padding:28px 20px 22px}
+.login-head{background:linear-gradient(135deg,#3d0a2e,#9a3412 55%,#c2410c);color:#fff;text-align:center;padding:28px 20px 22px}
 .login-logo{width:64px;height:64px;margin:0 auto 12px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .login-logo .loginlogo{height:58px;width:58px;margin:0;filter:none}
 .login-head h2{margin:0 0 6px;font-size:23px;color:#fff}
-.login-head p{margin:0;color:#dbeafe;font-size:12px;letter-spacing:.14em;font-weight:600}
+.login-head p{margin:0;color:#ffedd5;font-size:12px;letter-spacing:.14em;font-weight:600}
 .login-body{padding:22px 22px 18px}
 .login-toggle{display:flex;background:#eef2f7;border-radius:10px;padding:4px;margin-bottom:6px}
 .login-toggle button{flex:1;background:transparent;border:none;color:#475569;font-weight:700;font-size:14px;padding:9px 6px;border-radius:8px;box-shadow:none}
-.login-toggle button.active{background:#fff;color:#1d4ed8;box-shadow:0 2px 8px rgba(15,23,42,.15)}
+.login-toggle button.active{background:#fff;color:#9a3412;box-shadow:0 2px 8px rgba(15,23,42,.15)}
 .login-body label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#64748b;margin:12px 0 6px}
 .login-field{position:relative}
 .login-field .login-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
 .login-field input{width:100%;padding:12px 14px 12px 40px;font-size:15px}
 .login-field input[type=password]{padding-right:60px}
-#loginPwEye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent!important;border:none!important;color:#2563eb;font-size:13px;font-weight:700;padding:6px 8px;box-shadow:none!important}
-.login-body button[type=submit]{width:100%;padding:13px;font-size:16px;background:linear-gradient(135deg,#1d4ed8,#2563eb);border:none;margin-top:18px}
+#loginPwEye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent!important;border:none!important;color:#c2410c;font-size:13px;font-weight:700;padding:6px 8px;box-shadow:none!important}
+.login-body button[type=submit]{width:100%;padding:13px;font-size:16px;background:linear-gradient(135deg,#9a3412,#c2410c);border:none;margin-top:18px}
 .login-body .small{color:#64748b;text-align:center}
 .login-body #authStatus{color:#b91c1c;min-height:18px}
 .login-note{margin-top:14px}
@@ -361,7 +361,7 @@ table tbody tr:hover{background:#eaf1ff}
 .chart-grid .panel{margin-bottom:0}
 .bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:8px}
 .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-.bars .b i{display:block;width:100%;max-width:46px;border-radius:8px 8px 3px 3px;background:linear-gradient(#60a5fa,#4f46e5);min-height:3px;transition:height .5s}
+.bars .b i{display:block;width:100%;max-width:46px;border-radius:8px 8px 3px 3px;background:linear-gradient(#fb923c,#701a4d);min-height:3px;transition:height .5s}
 .bars .b.t i{background:linear-gradient(#34d399,#059669)}
 .bars .b span{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap}
 .bars .b em{font-style:normal;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px}
@@ -370,31 +370,31 @@ table tbody tr:hover{background:#eaf1ff}
 .hb .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f59e0b,#ef4444)}
 /* toast */
 #toastBox{position:fixed;top:14px;right:14px;z-index:300;display:flex;flex-direction:column;gap:10px;max-width:min(380px,92vw)}
-.toast{display:flex;gap:10px;align-items:flex-start;background:#fff;color:#172033;border-left:5px solid #2563eb;padding:12px 14px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14px;line-height:1.45;animation:tIn .25s ease-out;cursor:pointer}
+.toast{display:flex;gap:10px;align-items:flex-start;background:#fff;color:#172033;border-left:5px solid #c2410c;padding:12px 14px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14px;line-height:1.45;animation:tIn .25s ease-out;cursor:pointer}
 .toast.ok{border-color:#16a34a}.toast.err{border-color:#dc2626}
 .toast.out{opacity:0;transform:translateX(30px);transition:.3s}
 @keyframes tIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 /* dark mode */
-body.dark .card,body.dark .panel,body.dark .sidebar,body.dark .toolbar,body.dark .modal{background:#111a2e;color:#e5edff;border-color:#1f2d4d}
-body.dark .card .value,body.dark .panel h2,body.dark .modal h3,body.dark .tabs button{color:#e5edff}
-body.dark table th{background:#17233f;color:#b6c4e4}
-body.dark th,body.dark td{border-color:#1f2d4d}
-body.dark table tbody tr:nth-child(even){background:#0f1830}
-body.dark table tbody tr:hover{background:#18264a}
-body.dark select,body.dark input,body.dark textarea,body.dark button.secondary{background:#0d162b;color:#e5edff;border-color:#2a3b66}
-body.dark .tabs button:hover{background:#18264a}
-body.dark .bars .b em{color:#cbd5e1}body.dark .hb .tr{background:#1f2d4d}
-body.dark .preview{background:#17233f;color:#e5edff}
+body.dark .card,body.dark .panel,body.dark .sidebar,body.dark .toolbar,body.dark .modal{background:#24101f;color:#ffe9f5;border-color:#4a2140}
+body.dark .card .value,body.dark .panel h2,body.dark .modal h3,body.dark .tabs button{color:#ffe9f5}
+body.dark table th{background:#33142b;color:#e8b4d0}
+body.dark th,body.dark td{border-color:#4a2140}
+body.dark table tbody tr:nth-child(even){background:#1d0b18}
+body.dark table tbody tr:hover{background:#3a1730}
+body.dark select,body.dark input,body.dark textarea,body.dark button.secondary{background:#1a0a16;color:#ffe9f5;border-color:#5c2a4d}
+body.dark .tabs button:hover{background:#3a1730}
+body.dark .bars .b em{color:#cbd5e1}body.dark .hb .tr{background:#4a2140}
+body.dark .preview{background:#33142b;color:#ffe9f5}
 /* dark mode — text clarity (v1.24): the grey "muted" text sat at ~3:1 on dark panels, and the selected showroom card was white-on-white */
-body.dark{--muted:#a8b6d8;--red:#f87171}
-body.dark .lbl{color:#b6c4e4}
-body.dark #cartBox .empty{color:#b6c4e4}
-body.dark input::placeholder,body.dark textarea::placeholder{color:#8ea0c4;opacity:1}
-body.dark .sell-step{color:#a8b6d8;border-color:#2a3b66}
-body.dark .sell-card.sel{background:#1d3a6e;color:#fff;border-color:#3b82f6;box-shadow:0 0 0 2px #1d4ed8}
-body.dark .sell-card.sel .sell-avatar{background:#3b82f6;color:#fff}
-body.dark .prod-info .pr{color:#7aa5ff}
-body.dark #salePreview .sum.big{color:#7aa5ff}
+body.dark{--muted:#e0a8c8;--red:#f87171}
+body.dark .lbl{color:#e8b4d0}
+body.dark #cartBox .empty{color:#e8b4d0}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#c98bb0;opacity:1}
+body.dark .sell-step{color:#e0a8c8;border-color:#5c2a4d}
+body.dark .sell-card.sel{background:#5c1a42;color:#fff;border-color:#ea580c;box-shadow:0 0 0 2px #9a3412}
+body.dark .sell-card.sel .sell-avatar{background:#ea580c;color:#fff}
+body.dark .prod-info .pr{color:#fb923c}
+body.dark #salePreview .sum.big{color:#fb923c}
 body.dark #salePreview .sum.due{color:#f87171}
 @media(max-width:600px){.chart-grid{grid-template-columns:1fr}.card .value{font-size:21px}#toastBox{left:10px;right:10px}}
 
@@ -402,9 +402,9 @@ body.dark #salePreview .sum.due{color:#f87171}
 .pos-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
 .pos-left{display:flex;flex-direction:column;gap:16px}
 .pos-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px}
-.pos-sticky{position:sticky;top:12px;background:#fff;box-shadow:0 8px 26px rgba(37,99,235,.12);border-color:#c7d7f5}
+.pos-sticky{position:sticky;top:12px;background:#fff;box-shadow:0 8px 26px rgba(194,65,12,.12);border-color:#c7d7f5}
 .pos-step{font-weight:700;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:9px}
-.pos-step b{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.pos-step b{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#c2410c,#a21c5e);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
 .pos-search{position:relative;margin-bottom:10px}.pos-search span{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.6}
 .pos-search input{width:100%;padding-left:38px}
 .pos-card select{width:100%}
@@ -412,15 +412,15 @@ body.dark #salePreview .sum.due{color:#f87171}
 .pos-row input{width:100%}
 /* v4.39: Quantity niche 3 line Discount / Promo / EMI tab (Afia 2026-12-27) */
 .dpe-lines{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 12px}
-.dpe-line{border:1.5px solid #dbeafe;border-radius:14px;padding:12px;background:#fff}
-.dpe-line .lbl{margin:0 0 8px;font-size:13px;color:#1d4ed8}
+.dpe-line{border:1.5px solid #ffedd5;border-radius:14px;padding:12px;background:#fff}
+.dpe-line .lbl{margin:0 0 8px;font-size:13px;color:#9a3412}
 .dpe-line input,.dpe-line select{width:100%;min-width:0}
 .dpe-flex{display:flex;gap:8px}.dpe-flex>*{flex:1;min-width:0}
-body.dark .dpe-line{background:#0d162b;border-color:#2a3b66}body.dark .dpe-line .lbl{color:#7dd3fc}
+body.dark .dpe-line{background:#1a0a16;border-color:#5c2a4d}body.dark .dpe-line .lbl{color:#fdba74}
 @media(max-width:560px){.dpe-flex{flex-wrap:wrap}.dpe-flex>*{flex:1 1 42%}}
 .lbl{display:block;font-size:12px;font-weight:600;color:#64748b;margin:0 0 5px;text-transform:uppercase;letter-spacing:.04em}
 .prod-info{margin-top:10px;padding:11px 13px;border-radius:12px;background:#eef4ff;border:1px dashed #b6ccf5;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-.prod-info .pn{font-weight:700;width:100%}.prod-info .pr{color:#1d4ed8;font-weight:700}
+.prod-info .pn{font-weight:700;width:100%}.prod-info .pr{color:#9a3412;font-weight:700}
 .prod-info .st{padding:2px 9px;border-radius:99px;background:#dcfce7;color:#166534;font-size:12px;font-weight:700}
 .prod-info .st.low{background:#fee2e2;color:#991b1b}
 .prod-info .st.imei{background:#ede9fe;color:#5b21b6}
@@ -431,7 +431,7 @@ body.dark .dpe-line{background:#0d162b;border-color:#2a3b66}body.dark .dpe-line 
 .wide{width:100%;padding:12px;font-size:15px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{background:#fff;color:#334155;border:1.5px solid #cbd5e1;padding:9px 14px;border-radius:99px;font-weight:600;box-shadow:none!important}
-.chips button.active{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(79,70,229,.35)!important}
+.chips button.active{background:linear-gradient(135deg,#c2410c,#701a4d);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(112,26,77,.35)!important}
 .paid-row{display:flex;gap:8px;margin-bottom:12px}.paid-row input{flex:1;min-width:0}
 .cart-table{width:100%;font-size:13px}
 .cart-table td,.cart-table th{padding:8px 6px}
@@ -439,18 +439,18 @@ body.dark .dpe-line{background:#0d162b;border-color:#2a3b66}body.dark .dpe-line 
 #cartBox .empty{padding:22px 10px;text-align:center;color:#94a3b8;border:2px dashed #dbe3f0;border-radius:12px;font-size:15px;line-height:1.7}
 #salePreview{background:linear-gradient(135deg,#f0f6ff,#f5f0ff);border:1px solid #d6e0f7;padding:12px 14px}
 #salePreview .sum{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}
-#salePreview .sum.big{font-size:20px;font-weight:800;border-top:1px dashed #b6c4e4;margin-top:6px;padding-top:9px;color:#1d4ed8}
+#salePreview .sum.big{font-size:20px;font-weight:800;border-top:1px dashed #e8b4d0;margin-top:6px;padding-top:9px;color:#9a3412}
 #salePreview .sum.due{color:#dc2626;font-weight:700}
 .big{width:100%;padding:15px;font-size:17px;font-weight:800;border-radius:14px;background:linear-gradient(135deg,#16a34a,#059669);border:none;letter-spacing:.2px}
-body.dark .pos-card{background:#0f1830;border-color:#1f2d4d}body.dark .pos-sticky{background:#111a2e}
-body.dark .prod-info{background:#14233f;border-color:#2a3b66}body.dark .chips button{background:#0d162b;color:#cbd5e1;border-color:#2a3b66}
-body.dark .stepper button{background:#1b2a4a;color:#e5edff;border-color:#2a3b66}body.dark #salePreview{background:#14203a;border-color:#2a3b66}
-body.dark .lbl{color:#94a3b8}body.dark #cartBox .empty{border-color:#2a3b66}
+body.dark .pos-card{background:#1d0b18;border-color:#4a2140}body.dark .pos-sticky{background:#24101f}
+body.dark .prod-info{background:#2e1226;border-color:#5c2a4d}body.dark .chips button{background:#1a0a16;color:#cbd5e1;border-color:#5c2a4d}
+body.dark .stepper button{background:#3a1730;color:#ffe9f5;border-color:#5c2a4d}body.dark #salePreview{background:#2e1226;border-color:#5c2a4d}
+body.dark .lbl{color:#94a3b8}body.dark #cartBox .empty{border-color:#5c2a4d}
 @media(max-width:860px){.pos-grid{grid-template-columns:1fr}.pos-sticky{position:static}.pos-row{grid-template-columns:1fr}}
 
 .chips.qr{margin-top:6px}
 .chips.qr button{border-color:#a5b4fc;background:#eef2ff;font-size:13px}
-.chips.qr button.active{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border-color:transparent}
+.chips.qr button.active{background:linear-gradient(135deg,#f97316,#c2410c);color:#fff;border-color:transparent}
 #splitBox{margin-top:12px;border:1.5px dashed #a5b4fc;border-radius:14px;padding:12px;background:#f5f7ff}
 .sp-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;margin:7px 0}
 .sp-row .sn{font-weight:600;font-size:14px}
@@ -458,25 +458,25 @@ body.dark .lbl{color:#94a3b8}body.dark #cartBox .empty{border-color:#2a3b66}
 .sp-row input{width:100%;min-width:0}
 .sp-info{margin-top:10px;font-size:13px;font-weight:600;padding:8px 10px;border-radius:10px;background:#e0e7ff;color:#3730a3}
 .sp-info.bad{background:#fee2e2;color:#991b1b}.sp-info.ok{background:#dcfce7;color:#166534}
-body.dark #splitBox{background:#0f1830;border-color:#2a3b66}body.dark .chips.qr button{background:#14203a}
+body.dark #splitBox{background:#1d0b18;border-color:#5c2a4d}body.dark .chips.qr button{background:#2e1226}
 @media(max-width:520px){.sp-row{grid-template-columns:90px minmax(0,1fr) auto}}
 .brandlogo{height:52px;width:52px;border-radius:12px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 /* v4.37: category tabs Mobile/Accessories + price low-high (Sanguine v4.36) */
 .side-brand{display:flex;align-items:center;gap:11px;padding:6px 6px 14px;margin-bottom:12px;border-bottom:1px solid #e5eaf2}
 .sidelogo{height:54px;width:54px;flex:0 0 auto;border-radius:13px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
-.side-brand-name{font-size:16.5px;font-weight:800;line-height:1.22;color:#14213d}
+.side-brand-name{font-size:16.5px;font-weight:800;line-height:1.22;color:#3d0f31}
 .side-brand-sub{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#0e9bb5;margin-top:3px}
 .side-brand-ver{font-size:12px;color:var(--muted);margin-top:2px}
-body.dark .side-brand{border-bottom-color:#1f2d4d}
+body.dark .side-brand{border-bottom-color:#4a2140}
 body.dark .side-brand-name{color:#f8fafc}
-body.dark .side-brand-ver{color:#dbe7ff}
+body.dark .side-brand-ver{color:#ffd9c2}
 .loginlogo{height:96px;width:auto;display:block;margin:0 auto 8px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 @media(max-width:600px){.brandlogo{height:44px;width:44px}header h1{font-size:18px}}
 .logoanim{aspect-ratio:2/3;width:auto;overflow:visible}
 .lg-body{animation:lgB 10s linear infinite}.lg-scr{animation:lgC 10s linear infinite}.lg-s{animation:lgS 10s linear infinite}
-@keyframes lgB{0%,100%{fill:#1d4ed8}20%{fill:#7c3aed}40%{fill:#db2777}60%{fill:#ea580c}80%{fill:#059669}}
-@keyframes lgC{0%,100%{fill:#dbeafe}20%{fill:#ede9fe}40%{fill:#fce7f3}60%{fill:#ffedd5}80%{fill:#d1fae5}}
-@keyframes lgS{0%,100%{stroke:#1e3a8a}20%{stroke:#4c1d95}40%{stroke:#9d174d}60%{stroke:#9a3412}80%{stroke:#065f46}}
+@keyframes lgB{0%,100%{fill:#9a3412}20%{fill:#a21c5e}40%{fill:#db2777}60%{fill:#ea580c}80%{fill:#059669}}
+@keyframes lgC{0%,100%{fill:#ffedd5}20%{fill:#ede9fe}40%{fill:#fce7f3}60%{fill:#ffedd5}80%{fill:#d1fae5}}
+@keyframes lgS{0%,100%{stroke:#5b103f}20%{stroke:#4c1d95}40%{stroke:#9d174d}60%{stroke:#9a3412}80%{stroke:#065f46}}
 @media(prefers-reduced-motion:reduce){.lg-body,.lg-scr,.lg-s{animation:none}}
 
 /* ===== Professional polish — v1.9 (CSS only; print + dark mode untouched) ===== */
@@ -490,7 +490,7 @@ main{padding:24px 20px}
 .toolbar{gap:12px;padding:12px 14px}
 .rangebar{gap:10px}
 .rangebar label{font-weight:600}
-select:focus,input:focus,textarea:focus{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.16)}
+select:focus,input:focus,textarea:focus{border-color:#c2410c;box-shadow:0 0 0 4px rgba(194,65,12,.16)}
 td{font-variant-numeric:tabular-nums}
 .tabs button{font-size:14.5px}
 .tabs button.active{font-weight:700}
@@ -505,16 +505,16 @@ td{font-variant-numeric:tabular-nums}
 /* Voice Notice (v3.72) */
 .vn-badge{float:right;background:#dc2626;color:#fff;border-radius:999px;min-width:24px;height:24px;line-height:24px;text-align:center;padding:0 7px;margin-left:8px;font-size:12.5px;font-weight:800;box-sizing:border-box}
 
-.vn-card{border:1px solid #dbeafe;border-radius:14px;padding:16px;margin:14px 0;background:#fff}
+.vn-card{border:1px solid #ffedd5;border-radius:14px;padding:16px;margin:14px 0;background:#fff}
 .vn-rec{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .vn-recbtn{width:84px;height:84px;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;font-size:15px;flex:0 0 auto;box-shadow:0 4px 14px #dc262655}
 .vn-recbtn.recording{animation:vnPulse 1.1s infinite}
 @keyframes vnPulse{0%{box-shadow:0 0 0 0 #dc262666}70%{box-shadow:0 0 0 16px #dc262600}100%{box-shadow:0 0 0 0 #dc262600}}
 .vn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:620px){.vn-grid{grid-template-columns:1fr}}
-.vn-item{display:flex;gap:14px;align-items:flex-start;border:1px solid #bfdbfe;background:#eff6ff;border-radius:14px;padding:14px;margin:10px 0}
-.vn-play{width:56px;height:56px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:20px;flex:0 0 auto}
-.vn-item .vn-t{font-weight:800;font-size:16px;color:#1d4ed8;overflow-wrap:anywhere}
+.vn-item{display:flex;gap:14px;align-items:flex-start;border:1px solid #fed7aa;background:#fff7ed;border-radius:14px;padding:14px;margin:10px 0}
+.vn-play{width:56px;height:56px;border-radius:50%;background:#9a3412;color:#fff;font-size:20px;flex:0 0 auto}
+.vn-item .vn-t{font-weight:800;font-size:16px;color:#9a3412;overflow-wrap:anywhere}
 .vn-item .vn-s{font-size:13px;color:#475569;margin-top:2px}
 .vn-item .vn-note{font-size:13.5px;margin-top:6px;overflow-wrap:anywhere}
 .vn-item audio{width:100%;margin-top:10px;height:36px}
@@ -522,11 +522,11 @@ td{font-variant-numeric:tabular-nums}
 .vn-main{flex:1 1 auto;min-width:0}
 .vn-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 @media print{.vn-card,.vn-item{display:none!important}}
-.vn-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.vn-tab{padding:9px 18px;border-radius:999px;border:1.5px solid #bfdbfe;background:#fff;color:#1d4ed8;font-weight:800}.vn-tab.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.vn-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;margin-top:6px;text-align:left}.vn-block-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.65;text-align:left;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:16px;margin-top:12px}
+.vn-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.vn-tab{padding:9px 18px;border-radius:999px;border:1.5px solid #fed7aa;background:#fff;color:#9a3412;font-weight:800}.vn-tab.active{background:#9a3412;color:#fff;border-color:#9a3412}.vn-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;margin-top:6px;text-align:left}.vn-block-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.65;text-align:left;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:16px;margin-top:12px}
 .vn-msg{margin:10px 0;padding:11px 14px;border-radius:12px;font-weight:700}.vn-msg.ok{background:#dcfce7;color:#15803d;border:1px solid #86efac}.vn-msg.err{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5}
 /* Blocking Voice Notice (v3.73): manager must listen in full */
-.vn-block-track{height:10px;border-radius:999px;background:#dbeafe;overflow:hidden;margin:14px 0 6px}
-.vn-block-bar{height:100%;width:0%;background:#1d4ed8;border-radius:999px;transition:width .3s linear}
+.vn-block-track{height:10px;border-radius:999px;background:#ffedd5;overflow:hidden;margin:14px 0 6px}
+.vn-block-bar{height:100%;width:0%;background:#9a3412;border-radius:999px;transition:width .3s linear}
 .vn-block-play{width:100%;padding:13px;font-weight:800;font-size:16px}
 .vn-block-ok{width:100%;padding:13px;font-weight:800;font-size:16px;margin-top:10px}
 .vn-block-ok:disabled{opacity:.45;cursor:not-allowed}
@@ -555,20 +555,20 @@ button:not(:disabled):hover{transform:translateY(-1px)}
 /* table rows fade their hover */
 table tbody tr{transition:background .15s var(--ease-smooth)}
 /* inputs: softer macOS-style focus ring */
-select:focus,input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+select:focus,input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(194,65,12,.18)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 /* Sell to Showroom — demo-style panel */
 .sell-steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
 .sell-step{padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;color:#64748b;font-size:13px;font-weight:600}
-.sell-step.active{border-color:#2563eb;color:#2563eb;background:#eff6ff}
+.sell-step.active{border-color:#c2410c;color:#c2410c;background:#fff7ed}
 .sell-step.done{border-color:#16a34a;color:#16a34a;background:#f0fdf4}
 .rep-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
 .sell-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:8px 0 4px}
 .sell-card{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;background:transparent}
-.sell-card.sel{border-color:#2563eb;box-shadow:0 0 0 2px #bfdbfe;background:#eff6ff}
+.sell-card.sel{border-color:#c2410c;box-shadow:0 0 0 2px #fed7aa;background:#fff7ed}
 .sell-avatar{width:38px;height:38px;border-radius:50%;background:#e0e7ff;color:#3730a3;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
-.sell-card.sel .sell-avatar{background:#2563eb;color:#fff}
-.sell-tick{margin-left:auto;color:#2563eb;font-weight:700;visibility:hidden}
+.sell-card.sel .sell-avatar{background:#c2410c;color:#fff}
+.sell-tick{margin-left:auto;color:#c2410c;font-weight:700;visibility:hidden}
 .sell-card.sel .sell-tick{visibility:visible}
 .sell-layout{display:block}
 @media(max-width:760px){.sell-layout{grid-template-columns:1fr}}
@@ -586,10 +586,10 @@ select:focus,input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(37,99,235,.18)
 #sellshowroom .sell-summary>div{font-size:15px}
 #sellshowroom .empty{font-size:14px;color:#475569}
 #sellshowroom input::placeholder{color:#64748b;opacity:1}
-body.dark #sellshowroom .small{color:#c3cee6}
-body.dark #sellshowroom .lbl{color:#c3cee6}
-body.dark #sellshowroom .sell-step{color:#c3cee6;border-color:#3b4a73}
-body.dark #sellshowroom .empty{color:#c3cee6}
+body.dark #sellshowroom .small{color:#f3c6dd}
+body.dark #sellshowroom .lbl{color:#f3c6dd}
+body.dark #sellshowroom .sell-step{color:#f3c6dd;border-color:#6b3557}
+body.dark #sellshowroom .empty{color:#f3c6dd}
 .sell-locked{opacity:.55;pointer-events:none}
 .qty-stepper{display:inline-flex;align-items:center;gap:6px}
 .qty-stepper button{width:26px;height:26px;border-radius:6px;border:1px solid #cbd5e1;background:transparent;cursor:pointer;font-weight:700;color:inherit}
@@ -617,15 +617,15 @@ body.dark #sellshowroom .empty{color:#c3cee6}
 body{transition:background 3s ease}
 /* Dark mode bright/clear (Afia, 2026-12-23): high contrast text, numbers, buttons, inputs, tables */
 @media screen{
-body.dark{--muted:#dbe7ff;--red:#fca5a5;--green:#4ade80;--orange:#fdba74;color:#f8fafc}
-body.dark .card,body.dark .panel,body.dark .sidebar,body.dark .toolbar,body.dark .modal,body.dark .pos-card,body.dark .login-card{background:#101c33!important;color:#f8fafc;border-color:#3d5a8f;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+body.dark{--muted:#ffd9c2;--red:#fca5a5;--green:#4ade80;--orange:#fdba74;color:#f8fafc}
+body.dark .card,body.dark .panel,body.dark .sidebar,body.dark .toolbar,body.dark .modal,body.dark .pos-card,body.dark .login-card{background:#260f20!important;color:#f8fafc;border-color:#7a4468;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 body.dark h1,body.dark h2,body.dark h3,body.dark h4,body.dark .card .value,body.dark .bs-brand,body.dark .bs-model,body.dark .lsa-model{color:#ffffff}
-body.dark .card .label,body.dark .card .split,body.dark .small,body.dark .empty,body.dark .lbl,body.dark label,body.dark .sidebar .side-title,body.dark .bs-sub,body.dark .bs-price,body.dark .bs-cols{color:#dbe7ff!important}
-body.dark .card .value{color:#7dd3fc;text-shadow:0 1px 8px rgba(56,189,248,.35)}
+body.dark .card .label,body.dark .card .split,body.dark .small,body.dark .empty,body.dark .lbl,body.dark label,body.dark .sidebar .side-title,body.dark .bs-sub,body.dark .bs-price,body.dark .bs-cols{color:#ffd9c2!important}
+body.dark .card .value{color:#fdba74;text-shadow:0 1px 8px rgba(249,115,22,.35)}
 body.dark table{color:#f1f5f9}
-body.dark table th{background:#1d3461!important;color:#ffffff;border-color:#46639c}
-body.dark th,body.dark td{border-color:#3d5a8f;color:#f1f5f9}
-body.dark table tbody tr{background:#101c33}
+body.dark table th{background:#4a1a3c!important;color:#ffffff;border-color:#7a4468}
+body.dark th,body.dark td{border-color:#7a4468;color:#f1f5f9}
+body.dark table tbody tr{background:#260f20}
 body.dark table tbody tr:nth-child(even){background:#16264a}
 body.dark table tbody tr:hover{background:#1e3a6e}
 body.dark tr.cat-head td{background:#1e3a6e;color:#fff}
@@ -637,13 +637,13 @@ body.dark button.secondary,body.dark .chips button,body.dark .stepper button,bod
 body.dark button:not(.secondary):not(.cat-chip):not(.vn-tab){filter:brightness(1.15) saturate(1.1)}
 body.dark .tabs button{color:#eaf2ff}
 body.dark .tabs button:hover{background:#1e3a6e;color:#fff}
-body.dark .tabs button.active{background:#2563eb;color:#fff;border-color:#60a5fa;box-shadow:0 2px 12px rgba(37,99,235,.6)}
-body.dark .cat-chip{background:#1e3a6e;color:#e0f2fe;border-color:#60a5fa}
-body.dark .vn-tab{background:#16264a;color:#bfdbfe;border-color:#5b7dbd}
-body.dark .vn-tab.active{background:#2563eb;color:#fff}
-body.dark .vn-block-body,body.dark .preview,body.dark .prod-info,body.dark #salePreview,body.dark #splitBox{background:#16264a;color:#f8fafc;border-color:#46639c}
-body.dark .pill{background:#14532d;color:#bbf7d0}body.dark .pill.admin{background:#1e3a8a;color:#bfdbfe}body.dark .pill.branch{background:#713f12;color:#fde68a}body.dark .pill.void{background:#7f1d1d;color:#fecaca}
-body.dark a{color:#7dd3fc}
+body.dark .tabs button.active{background:#c2410c;color:#fff;border-color:#fb923c;box-shadow:0 2px 12px rgba(194,65,12,.6)}
+body.dark .cat-chip{background:#1e3a6e;color:#ffedd5;border-color:#fb923c}
+body.dark .vn-tab{background:#16264a;color:#fed7aa;border-color:#5b7dbd}
+body.dark .vn-tab.active{background:#c2410c;color:#fff}
+body.dark .vn-block-body,body.dark .preview,body.dark .prod-info,body.dark #salePreview,body.dark #splitBox{background:#16264a;color:#f8fafc;border-color:#7a4468}
+body.dark .pill{background:#14532d;color:#bbf7d0}body.dark .pill.admin{background:#5b103f;color:#fed7aa}body.dark .pill.branch{background:#713f12;color:#fde68a}body.dark .pill.void{background:#7f1d1d;color:#fecaca}
+body.dark a{color:#fdba74}
 body.dark .low,body.dark .due,body.dark .bs-stock.low{color:#fca5a5}
 body.dark footer{color:#e2e8f0}
 body.dark #rainBg{opacity:.75}
@@ -662,7 +662,7 @@ body.dark #rainBg{opacity:.75}
 body.dark .day-island{color:#172033}
 body.dark .day-island :is(h1,h2,h3,h4){color:#172033}
 body.dark .day-island :is(.small,.empty,.lbl,label),body.dark .day-island:is(.small,.empty,.lbl,label){color:#475569!important}
-body.dark .day-island label[for="branch"]{color:#0f2a6b!important}
+body.dark .day-island label[for="branch"]{color:#3d0a2e!important}
 body.dark .day-island :is(select,input,textarea),body.dark .day-island:is(select,input,textarea){background:#ffffff!important;color:#172033!important;border-color:#cbd5e1}
 body.dark .day-island :is(input,textarea)::placeholder{color:#64748b;opacity:1}
 body.dark .day-island table{color:inherit}
@@ -670,19 +670,19 @@ body.dark .day-island table th{background:#f8fafc!important;color:#475569;border
 body.dark .day-island th,body.dark .day-island td{border-color:#cbd5e1;color:inherit}
 body.dark .day-island table tbody tr{background:#ffffff}
 body.dark .day-island table tbody tr:nth-child(even){background:#f8fafc}
-body.dark .day-island table tbody tr:hover{background:#eff6ff}
+body.dark .day-island table tbody tr:hover{background:#fff7ed}
 body.dark .day-island .bs-head{background:#f8fafc;border-color:#e2e8f0}
 body.dark .day-island :is(.bs-brand,.bs-model,.lsa-model){color:#172033}
 body.dark .day-island :is(.bs-sub,.bs-price,.bs-cols){color:#475569!important}
 body.dark .day-island :is(.preview,.prod-info,#salePreview,#splitBox,.vn-block-body,.dpe-line){background:#f1f5f9;color:#172033;border-color:#cbd5e1}
 body.dark .day-island .card .label{color:#334155!important}
 body.dark .day-island .card .value{color:#172033;text-shadow:none}
-body.dark .day-island a{color:#1d4ed8}
+body.dark .day-island a{color:#9a3412}
 body.dark .day-island :is(.low,.due){color:#b91c1c}
 body.dark .day-island :is(button.secondary,.chips button,.stepper button,.qty-stepper button){background:#ffffff;color:#172033;border-color:#cbd5e1}
-body.dark .day-island .cat-chip{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
+body.dark .day-island .cat-chip{background:#ffedd5;color:#5b103f;border-color:#fdba74}
 body.dark .day-island .pill{background:#dcfce7;color:#166534}
-body.dark .day-island .pill.admin{background:#dbeafe;color:#1e40af}
+body.dark .day-island .pill.admin{background:#ffedd5;color:#701a4d}
 body.dark .day-island .pill.branch{background:#fef3c7;color:#92400e}
 body.dark .day-island .pill.void{background:#fee2e2;color:#991b1b}
 }
@@ -706,19 +706,19 @@ body.winter .login-card-new{position:relative}
 body.winter .panel{position:relative}
 body.winter .panel::before{content:"";position:absolute;top:0;left:0;right:0;height:9px;pointer-events:none;z-index:3;border-radius:inherit;
   background:radial-gradient(circle at 12% 0,#fff 0 11px,rgba(255,255,255,0) 12px),radial-gradient(circle at 48% 0,#f4faff 0 13px,rgba(244,250,255,0) 14px),radial-gradient(circle at 85% 0,#fff 0 10px,rgba(255,255,255,0) 11px),linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));}
-body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba(79,70,229,.35)}
-#winterBtn[aria-pressed="true"]{background:#e0f2fe;border-color:#7dd3fc;color:#075985;font-weight:800}
+body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba(112,26,77,.35)}
+#winterBtn[aria-pressed="true"]{background:#ffedd5;border-color:#fdba74;color:#7c2d12;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.56 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
+/* v4.57 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
-#sanguineSplash .sp-logo{width:min(52vw,230px);height:min(52vw,230px);border-radius:38px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 14px 38px rgba(10,35,71,.14),0 0 0 1px rgba(201,162,75,.45)}
-#sanguineSplash .sp-name{margin-top:20px;color:#0a2347;font-size:clamp(20px,4.6vw,30px);font-weight:800;letter-spacing:.4px}
-#sanguineSplash .sp-sub{margin-top:5px;color:#a97f2f;font-size:12px;font-weight:700;letter-spacing:3.2px;text-transform:uppercase}
-#sanguineSplash .sp-bar{width:168px;height:4px;margin:20px auto 0;border-radius:99px;background:rgba(10,35,71,.12);overflow:hidden}
-#sanguineSplash .sp-bar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,#0e7c86,#c9a24b);animation:spLoad 1.4s ease-in-out infinite}
+#sanguineSplash .sp-logo{width:min(52vw,230px);height:min(52vw,230px);border-radius:38px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 14px 38px rgba(74,16,56,.14),0 0 0 1px rgba(234,88,12,.45)}
+#sanguineSplash .sp-name{margin-top:20px;color:#4a1038;font-size:clamp(20px,4.6vw,30px);font-weight:800;letter-spacing:.4px}
+#sanguineSplash .sp-sub{margin-top:5px;color:#c2410c;font-size:12px;font-weight:700;letter-spacing:3.2px;text-transform:uppercase}
+#sanguineSplash .sp-bar{width:168px;height:4px;margin:20px auto 0;border-radius:99px;background:rgba(74,16,56,.12);overflow:hidden}
+#sanguineSplash .sp-bar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,#c2410c,#701a4d);animation:spLoad 1.4s ease-in-out infinite}
 #sanguineSplash .sp-credit{margin-top:16px;color:#475569;font-size:12.5px;font-weight:600;letter-spacing:.3px}
 @keyframes spIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes spLoad{0%{transform:translateX(-110%)}100%{transform:translateX(410%)}}
@@ -728,7 +728,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
    and a CSS fallback hides the splash even if JS timers are starved. */
 html.splashing #bgArt,html.splashing #rainBg,html.splashing #snowBurst,html.splashing #bgNames{display:none!important}
 html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.56 CSS fallback: gone at 2s even if JS timers starved */
+#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.57 CSS fallback: gone at 2s even if JS timers starved */
 @keyframes spAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
 
 /* v4.53 PC-light: Afia's PC browser hung on splash while mobile entered.
@@ -739,7 +739,7 @@ html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:non
 #sanguineSplash{animation:spAutoHide .25s ease 2s forwards}
 @media(min-width:901px){
  #bgArt,#bgNames,#rainBg,#snowBurst{display:none!important}
- header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,33,61,.97)}
+ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(61,15,49,.97)}
  body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}
  .card,.panel,.sidebar,.toolbar,.modal,.login-card-new{box-shadow:0 2px 8px rgba(15,23,42,.10)!important}
  .card:hover,.sell-card:hover,button:not(:disabled):hover{transform:none!important}
@@ -752,52 +752,98 @@ html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:non
    shadow. Winter sky + snow caps stay; only the moving canvas goes. */
 @media(max-width:900px){
  #bgArt,#bgNames,#rainBg,#snowBurst{display:none!important}
- header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,33,61,.97)}
- .panel,.card{box-shadow:0 2px 8px rgba(8,28,79,.12)}
+ header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(61,15,49,.97)}
+ .panel,.card{box-shadow:0 2px 8px rgba(61,10,46,.12)}
  .tabcontent,.modal,.modal-overlay,.toast{animation:none!important}
  button,.card,.panel,.sidebar,.toolbar,.sell-card{transition:none!important}
  #sanguineSplash{animation:spAutoHide .25s ease 2s forwards}
 }
 /* v4.55 update option: Check for Update + New version available banner */
-.side-update{margin-top:14px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px}
-.side-update .su-ver{color:#0f2a6b;font-weight:800;margin-bottom:8px}
+.side-update{margin-top:14px;background:#fff;border:1px solid #ffedd5;border-radius:14px;padding:14px}
+.side-update .su-ver{color:#3d0a2e;font-weight:800;margin-bottom:8px}
 .side-update button{width:100%}
-body.dark .side-update{background:#16213d;border-color:#2a3a5f}
+body.dark .side-update{background:#2e1226;border-color:#552847}
 body.dark .side-update .su-ver{color:#f8fafc}
-#updateBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:100002;pointer-events:auto;width:min(94vw,520px);box-sizing:border-box;background:#0a2347;color:#fff;border:1px solid rgba(201,162,75,.65);border-radius:16px;padding:14px 16px;box-shadow:0 18px 44px rgba(10,35,71,.35);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#updateBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:100002;pointer-events:auto;width:min(94vw,520px);box-sizing:border-box;background:#4a1038;color:#fff;border:1px solid rgba(234,88,12,.65);border-radius:16px;padding:14px 16px;box-shadow:0 18px 44px rgba(74,16,56,.35);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #updateBanner .ub-text{flex:1 1 220px;min-width:0}
 #updateBanner .ub-title{font-weight:800;font-size:15.5px}
 #updateBanner .ub-sub{font-size:12.5px;opacity:.88;margin-top:2px}
 #updateBanner button{flex:0 0 auto}
-#updateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:12px;font-size:16px;text-decoration:none;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
+#updateNowBtn{background:linear-gradient(90deg,#c2410c,#701a4d);color:#fff;border:0;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:12px;font-size:16px;text-decoration:none;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
 @media print{#updateBanner,.side-update,#checkUpdateBtn{display:none!important}}
 /* v4.53 force update: blocking screen until Update Now (Afia approved) */
 #forceUpdate{position:fixed;inset:0;z-index:100003;display:flex;align-items:flex-start;justify-content:center;background:#ffffff;padding:20px;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto}
 #forceUpdate.hidden{display:none!important}
 #forceUpdate .fu-card{text-align:center;max-width:430px;width:100%;margin:auto;pointer-events:auto;animation:spIn .5s cubic-bezier(.2,.9,.3,1.15) both}
-#forceUpdate .fu-logo{width:min(44vw,180px);height:min(44vw,180px);border-radius:34px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 14px 38px rgba(10,35,71,.14),0 0 0 1px rgba(201,162,75,.45)}
-#forceUpdate .fu-name{margin-top:18px;color:#0a2347;font-size:clamp(19px,4.4vw,26px);font-weight:800}
-#forceUpdate .fu-title{margin-top:14px;color:#0a2347;font-size:clamp(21px,5vw,28px);font-weight:900}
+#forceUpdate .fu-logo{width:min(44vw,180px);height:min(44vw,180px);border-radius:34px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 14px 38px rgba(74,16,56,.14),0 0 0 1px rgba(234,88,12,.45)}
+#forceUpdate .fu-name{margin-top:18px;color:#4a1038;font-size:clamp(19px,4.4vw,26px);font-weight:800}
+#forceUpdate .fu-title{margin-top:14px;color:#4a1038;font-size:clamp(21px,5vw,28px);font-weight:900}
 #forceUpdate .fu-sub{margin-top:10px;color:#334155;font-size:14.5px;line-height:1.55}
 #forceUpdate .fu-warn{margin:16px auto 0;max-width:380px;background:#fff7e6;border:1px solid #f0c36d;color:#7c4a03;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5;text-align:left}
 #forceUpdate .fu-warn.hidden{display:none!important}
 #forceUpdate .fu-msg{margin-top:12px;color:#b91c1c;font-size:13.5px;font-weight:700;min-height:18px}
 #forceUpdate .fu-actions{margin-top:20px;display:grid;gap:10px;justify-items:center}
-#forceUpdateNowBtn{background:linear-gradient(90deg,#0e7c86,#c9a24b);color:#fff;border:0;font-weight:900;font-size:18px;padding:16px 42px;border-radius:14px;cursor:pointer;box-shadow:0 12px 28px rgba(14,124,134,.32);width:min(100%,340px);display:flex;align-items:center;justify-content:center;min-height:60px;text-decoration:none;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
-#forceUpdate .fu-fallback{display:inline-block;margin-top:14px;color:#0e7c86;font-weight:800;font-size:15px;padding:12px 10px;min-height:44px;box-sizing:border-box;text-decoration:underline;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
+#forceUpdateNowBtn{background:linear-gradient(90deg,#c2410c,#701a4d);color:#fff;border:0;font-weight:900;font-size:18px;padding:16px 42px;border-radius:14px;cursor:pointer;box-shadow:0 12px 28px rgba(194,65,12,.32);width:min(100%,340px);display:flex;align-items:center;justify-content:center;min-height:60px;text-decoration:none;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
+#forceUpdate .fu-fallback{display:inline-block;margin-top:14px;color:#c2410c;font-weight:800;font-size:15px;padding:12px 10px;min-height:44px;box-sizing:border-box;text-decoration:underline;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
 @media(max-height:720px){#forceUpdate .fu-logo{width:min(32vw,120px);height:min(32vw,120px)}#forceUpdate .fu-name{margin-top:10px}#forceUpdate .fu-title{margin-top:8px}}
 @media(max-width:900px){#checkUpdateBtn,#checkUpdateBtnSide{min-height:46px;padding:10px 14px;font-size:14px;touch-action:manipulation}}
 #forceUpdateNowBtn:disabled,#forceUpdateNowBtn[aria-disabled="true"]{opacity:.65;cursor:wait}
-#forceSaveFirstBtn{background:#fff;color:#0a2347;border:1.5px solid #0a2347;font-weight:800;font-size:14.5px;padding:12px 30px;border-radius:14px;cursor:pointer;width:min(100%,340px)}
+#forceSaveFirstBtn{background:#fff;color:#4a1038;border:1.5px solid #4a1038;font-weight:800;font-size:14.5px;padding:12px 30px;border-radius:14px;cursor:pointer;width:min(100%,340px)}
 #forceSaveFirstBtn.hidden{display:none!important}
 #forceUpdate .fu-credit{margin-top:20px;color:#475569;font-size:12.5px;font-weight:600;letter-spacing:.3px}
 body.force-update-open{overflow:hidden!important}
 @media print{#forceUpdate{display:none!important}}
+
+/* v4.57 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
+:root{--navy:#3d0f31;--blue:#c2410c;--bg:#fff7ed;--muted:#7a5a6b;--orange:#c2410c;--plum:#701a4d;--plum-dark:#3d0a2e}
+body{color:#33101f}
+header{background:rgba(61,15,49,.94)!important;color:#fff}
+header p{color:#fed7aa!important}
+.panel,.card,.sidebar,.toolbar,.modal{background:#fffaf5;border-color:#f3d9c8}
+.card .label{color:#701a4d}.card .value{color:#9a3412}
+.panel h2{color:#5b103f}
+table th{background:#fff1e6!important;color:#701a4d!important}
+button{background:linear-gradient(135deg,#c2410c,#9a3412);border-color:#9a3412;color:#fff}
+button.secondary{background:#fff;color:#5b103f;border-color:#e8b4d0}
+button.success{background:#15803d;border-color:#15803d}
+button.danger{background:#b91c1c;border-color:#b91c1c}
+.tabs button{color:#4a1038}.tabs button:hover{background:#ffedd5}
+.tabs button.active{background:linear-gradient(135deg,#701a4d,#c2410c)!important;color:#fff!important;border-color:transparent}
+select,input,textarea{border-color:#e8b4d0;color:#33101f}
+select:focus,input:focus,textarea:focus{border-color:#c2410c!important;box-shadow:0 0 0 3px rgba(194,65,12,.22)!important}
+.side-brand-name{color:#5b103f}.side-brand-sub{color:#c2410c}.side-brand-ver{color:#9a3412}
+#sanguineSplash .sp-name{color:#5b103f}
+#sanguineSplash .sp-sub{color:#c2410c}
+#sanguineSplash .sp-bar{background:rgba(112,26,77,.14)}
+#sanguineSplash .sp-bar i{background:linear-gradient(90deg,#701a4d,#f97316)}
+#sanguineSplash .sp-logo,#forceUpdate .fu-logo{box-shadow:0 14px 38px rgba(74,16,56,.18),0 0 0 1px rgba(234,88,12,.45)}
+#forceUpdate .fu-name,#forceUpdate .fu-title{color:#5b103f}
+#forceUpdateNowBtn,#updateNowBtn{background:linear-gradient(90deg,#701a4d,#c2410c)!important}
+#updateBanner{background:#3d0a2e;border-color:rgba(249,115,22,.65)}
+#winterBtn[aria-pressed="true"]{background:#ffedd5;border-color:#fdba74;color:#7c2d12}
+.login-head{background:linear-gradient(135deg,#3d0a2e,#701a4d 55%,#c2410c)!important}
+.sheet-paper{border-color:#701a4d}.sheet-head{border-bottom-color:#701a4d}.sheet-head h3{color:#701a4d}
+.sheet-title{background:#701a4d}.card-sheet-head{background:linear-gradient(135deg,#701a4d,#c2410c)!important}
+.sheet-grid,.sheet-cash,.sheet-full{border-color:#701a4d}.sheet-left{border-right-color:#701a4d}
+.sheet-sec h4,.sheet-cash h4{background:#fff1e6;color:#5b103f}.sheet-total{background:#ffedd5}
+.sr-grand{background:#701a4d}
+body.dark{--muted:#f3c6dd;color:#fff7ed}
+body.dark .card,body.dark .panel,body.dark .sidebar,body.dark .toolbar,body.dark .modal,body.dark .pos-card,body.dark .login-card{background:#260f20!important;color:#fff7ed;border-color:#7a4468}
+body.dark .card .value{color:#fdba74!important;text-shadow:none}
+body.dark .card .label,body.dark .card .split,body.dark .small,body.dark .empty,body.dark .lbl,body.dark label,body.dark .sidebar .side-title{color:#ffd9c2!important}
+body.dark table th{background:#4a1a3c!important;color:#fff!important}
+body.dark select,body.dark input,body.dark textarea,body.dark button.secondary{background:#1a0a16!important;color:#fff7ed!important;border-color:#7a4468!important}
+body.dark .tabs button{color:#ffe9f5}body.dark .tabs button:hover{background:#3a1730}
+body.dark .tabs button.active{background:linear-gradient(135deg,#701a4d,#c2410c)!important;color:#fff!important}
+body.dark .side-brand-name{color:#fff}body.dark .side-brand-sub{color:#fdba74}body.dark .side-brand-ver{color:#ffd9c2}
+/* white paper/cards stay day-clear in night mode (v4.49 rule kept) */
+body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background:#fff!important;color:#33101f!important}
+@media print{body{background:#fff!important}header,.sidebar,footer{display:none!important}.panel,.card{box-shadow:none!important;background:#fff!important}}
 </style>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.56" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
-<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.56: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.56 hard fallback, no hang */})();</script>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.57: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.57 hard fallback, no hang */})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
  <defs>
@@ -1058,10 +1104,10 @@ body.force-update-open{overflow:hidden!important}
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.56" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.56</p>
+  <p>Brandshop Cafe Sales System · Version 4.57</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1078,20 +1124,20 @@ body.force-update-open{overflow:hidden!important}
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <a id="updateNowBtn" href="./?v=4.56">Update Now</a>
+ <a id="updateNowBtn" href="./?v=4.57">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.56" alt="Sanguine Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo">
   <div class="fu-name">Sanguine Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <a id="forceUpdateNowBtn" href="./?v=4.56">Update Now</a>
-   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.56">Tap here if Update Now does not work</a>
+   <a id="forceUpdateNowBtn" href="./?v=4.57">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.57">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
@@ -1101,7 +1147,7 @@ body.force-update-open{overflow:hidden!important}
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.56" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1127,7 +1173,7 @@ body.force-update-open{overflow:hidden!important}
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.56" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.56</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.57" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.57</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1141,13 +1187,13 @@ body.force-update-open{overflow:hidden!important}
    <button data-tab="voice"><span class="ico">📣</span>Notice <span id="voiceNavBadge" class="vn-badge hidden"></span></button>
    <button data-tab="storageguard" class="adminOnly"><span class="ico">🗄️</span>Storage Guard</button>
   </nav>
-  <div style="margin-top:26px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px">
-   <label for="branch" style="color:#0f2a6b;font-weight:800;display:block;margin-bottom:8px">Showroom</label>
+  <div style="margin-top:26px;background:#fff;border:1px solid #ffedd5;border-radius:14px;padding:14px">
+   <label for="branch" style="color:#3d0a2e;font-weight:800;display:block;margin-bottom:8px">Showroom</label>
    <select id="branch" style="width:100%;max-width:100%;box-sizing:border-box;padding:11px 28px 11px 11px;border-radius:10px;border:0;text-overflow:ellipsis"></select>
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.56</div>
+   <div class="su-ver">Version 4.57</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1312,7 +1358,7 @@ body.force-update-open{overflow:hidden!important}
        <button type="button" class="scan-btn" id="saleScanBtn">📷 Scan IMEI</button>
        <div class="cat-tabs" id="saleCatTabs"></div>
        <div class="pos-search"><span>🔍</span><input id="saleSearch" placeholder="Type product name or IMEI to search" autocomplete="off"></div>
-       <div id="saleSearchResults" class="hidden" style="background:#fff;border:1px solid #dbeafe;border-radius:11px;overflow:hidden;margin-bottom:8px"></div>
+       <div id="saleSearchResults" class="hidden" style="background:#fff;border:1px solid #ffedd5;border-radius:11px;overflow:hidden;margin-bottom:8px"></div>
        <select name="product" id="saleProduct"></select>
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
        <div class="pos-row" style="grid-template-columns:1fr">
@@ -1569,20 +1615,20 @@ body.force-update-open{overflow:hidden!important}
     <button class="secondary sm" id="repToday">Today</button>
    </div>
    <div class="no-print" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0">
-    <button type="button" class="rep-card" data-rep="report" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">📅 Daily Sales Report (Warehouse)</button>
-    <button type="button" class="rep-card" data-rep="sheet" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">📄 Daily Sales Sheet</button>
-    <button type="button" class="rep-card" data-rep="stock" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">📦 Stock Report</button>
-    <button type="button" class="rep-card" data-rep="sales" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🛒 Daily Sales Report (Showroom)</button>
-    <button type="button" class="rep-card" data-rep="card" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">💳 Card Sale Report</button>
-    <button type="button" class="rep-card" data-rep="transfer" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔁 Transfer Report</button>
-    <button type="button" class="rep-card" data-rep="allshowroom" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🏪 All Showroom Sales Info</button>
-    <button type="button" class="rep-card" data-rep="purchasehistory" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Purchase History</button>
-    <button type="button" class="rep-card" data-rep="target" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🎯 Daily Target vs Achievement</button>
-    <button type="button" class="rep-card" data-rep="ranking" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🏆 Staff Ranking</button>
-    <button type="button" class="rep-card" data-rep="tracking" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔍 Transfer Tracking</button>
-    <button type="button" class="rep-card" data-rep="pricehistory" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">💰 Price History</button>
-    <button type="button" class="rep-card" data-rep="expense" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Expense Report</button>
-    <button type="button" class="rep-card" data-rep="stockcount" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔢 Stock Count Check</button>
+    <button type="button" class="rep-card" data-rep="report" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">📅 Daily Sales Report (Warehouse)</button>
+    <button type="button" class="rep-card" data-rep="sheet" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">📄 Daily Sales Sheet</button>
+    <button type="button" class="rep-card" data-rep="stock" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">📦 Stock Report</button>
+    <button type="button" class="rep-card" data-rep="sales" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🛒 Daily Sales Report (Showroom)</button>
+    <button type="button" class="rep-card" data-rep="card" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">💳 Card Sale Report</button>
+    <button type="button" class="rep-card" data-rep="transfer" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔁 Transfer Report</button>
+    <button type="button" class="rep-card" data-rep="allshowroom" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🏪 All Showroom Sales Info</button>
+    <button type="button" class="rep-card" data-rep="purchasehistory" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Purchase History</button>
+    <button type="button" class="rep-card" data-rep="target" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🎯 Daily Target vs Achievement</button>
+    <button type="button" class="rep-card" data-rep="ranking" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🏆 Staff Ranking</button>
+    <button type="button" class="rep-card" data-rep="tracking" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔍 Transfer Tracking</button>
+    <button type="button" class="rep-card" data-rep="pricehistory" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">💰 Price History</button>
+    <button type="button" class="rep-card" data-rep="expense" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Expense Report</button>
+    <button type="button" class="rep-card" data-rep="stockcount" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔢 Stock Count Check</button>
     <button type="button" class="rep-card" data-rep="tally" style="background:#b45309;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Tally Export</button>
    </div>
    <div class="no-print hidden" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
@@ -1610,8 +1656,8 @@ body.force-update-open{overflow:hidden!important}
    <div id="dailyExpenseWrap" class="hidden"></div>
    <div id="dailyStockCountWrap" class="hidden"></div>
    <div id="dailyTallyWrap" class="hidden"></div>
-   <div id="dailyPriceHistoryWrap" class="hidden"><h3>Price Change History</h3><p class="small">Every price change saved from Products &amp; Stock → Price Update is listed here, newest first. Search a model, or leave blank to see all recent changes.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="priceModel" placeholder="Search model (blank = all)" style="flex:1;min-width:160px;padding:12px;border:1.5px solid #2563eb;border-radius:12px" oninput="loadPriceHistory()"><button type="button" class="royal" onclick="loadPriceHistory()">Search</button></div><div id="priceResult" style="margin-top:12px"></div></div>
-   <div id="dailyTrackingWrap" class="hidden"><h3>Transfer Tracking</h3><div style="display:flex;gap:8px"><input id="trackImei" placeholder="Type IMEI" style="flex:1;padding:12px;border:1.5px solid #2563eb;border-radius:12px"><button type="button" class="royal" onclick="loadTransferTracking()">Search</button></div><div id="trackResult" style="margin-top:12px"></div></div>
+   <div id="dailyPriceHistoryWrap" class="hidden"><h3>Price Change History</h3><p class="small">Every price change saved from Products &amp; Stock → Price Update is listed here, newest first. Search a model, or leave blank to see all recent changes.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="priceModel" placeholder="Search model (blank = all)" style="flex:1;min-width:160px;padding:12px;border:1.5px solid #c2410c;border-radius:12px" oninput="loadPriceHistory()"><button type="button" class="royal" onclick="loadPriceHistory()">Search</button></div><div id="priceResult" style="margin-top:12px"></div></div>
+   <div id="dailyTrackingWrap" class="hidden"><h3>Transfer Tracking</h3><div style="display:flex;gap:8px"><input id="trackImei" placeholder="Type IMEI" style="flex:1;padding:12px;border:1.5px solid #c2410c;border-radius:12px"><button type="button" class="royal" onclick="loadTransferTracking()">Search</button></div><div id="trackResult" style="margin-top:12px"></div></div>
    <div id="dailyPurchaseHistoryWrap" class="hidden">
     <h3>Purchase History</h3>
     <input id="phModelInput" placeholder="Search model / IMEI" style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px">
@@ -1622,7 +1668,7 @@ body.force-update-open{overflow:hidden!important}
     <button id="printBtn">Print daily report</button>
     <button id="excelBtn" style="background:#217346;border-color:#217346;color:#fff">📊 Export Excel</button>
     <button id="shareReportBtn" style="background:#25d366;border-color:#25d366;color:#fff">💬 Share (WhatsApp)</button>
-    <button id="saveReportBtn" style="background:#7c3aed;border-color:#7c3aed;color:#fff">🖼️ Save picture</button>
+    <button id="saveReportBtn" style="background:#a21c5e;border-color:#a21c5e;color:#fff">🖼️ Save picture</button>
    </div>
    <p style="text-align:center;color:#64748b;font-size:12px;margin-top:14px">Design by Safayth Hossen Bulbul</p>
   </div>
@@ -1661,7 +1707,7 @@ body.force-update-open{overflow:hidden!important}
    <div class="small" style="text-align:right">400 MB action limit · 500 MB free limit</div>
    <p class="small" id="sgVoiceText"></p>
    <button type="button" class="royal" id="sgCheckBtn">Check size now</button>
-   <div id="sgSetup" class="hidden" style="border:1.5px solid #93c5fd;background:#eff6ff;border-radius:12px;padding:12px 14px;margin-top:12px">
+   <div id="sgSetup" class="hidden" style="border:1.5px solid #fdba74;background:#fff7ed;border-radius:12px;padding:12px 14px;margin-top:12px">
     <strong>One-time setup needed</strong>
     <div class="small">The size meter needs one small SQL function. In Supabase Dashboard → SQL Editor, run the file <strong>supabase-storage-guard-v428.sql</strong> once, then press “Check size now” again. Backup and archive below work without it.</div>
    </div>
@@ -1674,8 +1720,8 @@ body.force-update-open{overflow:hidden!important}
       <li>Manager entry as usual</li>
      </ul>
     </div>
-    <div style="border:1.5px solid #bfdbfe;border-radius:12px;padding:12px 14px">
-     <strong style="color:#1d4ed8">Moves to Google Drive</strong>
+    <div style="border:1.5px solid #fed7aa;border-radius:12px;padding:12px 14px">
+     <strong style="color:#9a3412">Moves to Google Drive</strong>
      <ul class="small" style="margin:8px 0 0;padding-left:18px">
       <li>Previous years only, one year at a time</li>
       <li>Full backup file (ZIP: JSON + summary)</li>
@@ -1777,7 +1823,7 @@ body.force-update-open{overflow:hidden!important}
   <h3 style="margin:0 0 6px" id="vnBlockHeading">🎙 Voice Notice</h3>
   <p class="small" style="margin:0 0 4px" id="vnBlockIntro">Please listen to the full notice to continue.</p>
   <p class="small" id="vnBlockCount" style="margin:0;font-weight:800;color:#dc2626"></p>
-  <div id="vnBlockTitle" style="font-weight:800;font-size:17px;color:#1d4ed8;margin-top:10px;overflow-wrap:anywhere"></div>
+  <div id="vnBlockTitle" style="font-weight:800;font-size:17px;color:#9a3412;margin-top:10px;overflow-wrap:anywhere"></div>
   <p class="small hidden" id="vnBlockNote" style="margin:6px 0 0;overflow-wrap:anywhere"></p>
   <div class="vn-block-body hidden" id="vnBlockBody"></div>
   <div id="vnBlockVoiceWrap"><div class="vn-block-track"><div class="vn-block-bar" id="vnBlockBar"></div></div>
@@ -1920,7 +1966,7 @@ body.force-update-open{overflow:hidden!important}
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.56 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.57 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -2871,12 +2917,12 @@ function categoryRank(name){ const i = CATEGORY_ORDER.indexOf(name); return i ==
 const BRAND_COLORS = {
   vivo: '#415fff', oppo: '#1da463', samsung: '#1428a0', realme: '#f5a800',
   honor: '#00b7c3', nokia: '#124191', zte: '#e60012', htc: '#78be20',
-  xtra: '#7c3aed', anker: '#00a9e0', other: '#64748b'
+  xtra: '#a21c5e', anker: '#00a9e0', other: '#64748b'
 };
 function brandColor(brand){
   const key = String(brand || '').trim().toLowerCase();
   if(BRAND_COLORS[key]) return BRAND_COLORS[key];
-  const palette = ['#2563eb','#db2777','#059669','#d97706','#7c3aed','#0891b2','#dc2626'];
+  const palette = ['#c2410c','#db2777','#059669','#d97706','#a21c5e','#0891b2','#dc2626'];
   let h = 0;
   for(const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return palette[h % palette.length];
@@ -3165,7 +3211,7 @@ function render(){
   document.getElementById('stockSummaryTitle').textContent = 'Stock summary — ' + branch();
   const mobPcs = ps.filter(p => /mobile/i.test(p.category || '')).reduce((a, p) => a + Number(p.qty || 0), 0);
   const accPcs = ps.filter(p => !/mobile/i.test(p.category || '')).reduce((a, p) => a + Number(p.qty || 0), 0);
-  document.getElementById('stockSummary').innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px"><div style="background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:16px;text-align:center">Mobile Total<br><strong style="font-size:24px;color:#0f2a6b">' + mobPcs + ' pcs</strong></div><div style="background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:16px;text-align:center">Accessories Total<br><strong style="font-size:24px;color:#0f2a6b">' + accPcs + ' pcs</strong></div></div>' + brandStockSummary(ps);
+  document.getElementById('stockSummary').innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px"><div style="background:#fff;border:1px solid #ffedd5;border-radius:14px;padding:16px;text-align:center">Mobile Total<br><strong style="font-size:24px;color:#3d0a2e">' + mobPcs + ' pcs</strong></div><div style="background:#fff;border:1px solid #ffedd5;border-radius:14px;padding:16px;text-align:center">Accessories Total<br><strong style="font-size:24px;color:#3d0a2e">' + accPcs + ' pcs</strong></div></div>' + brandStockSummary(ps);
 
   renderProducts();
   renderSales();
@@ -3330,7 +3376,7 @@ window.bulkEditProducts = () => {
   if(!ids.length){ alert('Select products first.'); return; }
   let box = document.getElementById('bulkEditBox');
   if(!box){ box = document.createElement('div'); box.id = 'bulkEditBox'; document.getElementById('productsTable').before(box); }
-  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 26px rgba(8,28,79,.16)"><b>Bulk Edit — ' + ids.length + ' selected</b>'
+  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 26px rgba(61,10,46,.16)"><b>Bulk Edit — ' + ids.length + ' selected</b>'
     + '<input id="beName" placeholder="New product name (blank = no change)" style="width:100%;padding:10px;margin-top:10px;border:1.5px solid #cbd5e1;border-radius:10px">'
     + '<input id="beBrand" placeholder="New brand (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
     + '<input id="beVariant" placeholder="New variant (blank = no change)" style="width:100%;padding:10px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px">'
@@ -3381,7 +3427,7 @@ window._puEdits = {};
 window.openPriceUpdate = async () => {
   if(!isAdmin()){ alert('Only Admin can update prices.'); return; }
   const box = document.getElementById('priceUpdateBox');
-  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 26px rgba(8,28,79,.16)"><b>Price Update</b><p class="small">Loading all models…</p></div>';
+  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 26px rgba(61,10,46,.16)"><b>Price Update</b><p class="small">Loading all models…</p></div>';
   try {
     const data = await fetchAll(() => sb.from('products')
       .select('id,name,brand,variant,purchase_price,selling_price,quantity')
@@ -3444,7 +3490,7 @@ window.renderPriceUpdate = () => {
         + '<td><input type="number" min="0" step="any" value="' + esc(e.cost) + '" oninput="puEdit(' + idx + ',\'cost\',this.value)" style="width:110px;text-align:right;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px"></td>'
         + '<td><input type="number" min="0" step="any" value="' + esc(e.price) + '" oninput="puEdit(' + idx + ',\'price\',this.value)" style="width:110px;text-align:right;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px"></td></tr>';
     }).join('');
-  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 26px rgba(8,28,79,.16)">'
+  box.innerHTML = '<div style="background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 26px rgba(61,10,46,.16)">'
     + '<b>Price Update — all models, all showrooms</b>'
     + '<p class="small">Change purchase and sale price model by model, then Save all prices. The new price applies to that model in every showroom (and Warehouse).</p>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
@@ -6886,9 +6932,9 @@ function salesReportHtml(){
   const totalDiscount = r2(salesReportRows.reduce((a, r) => a + r.discount, 0));
   const totalExpense = salesReportExpensesOk ? r2(salesReportRows.reduce((a, r) => a + (r.expense || 0), 0)) : null;
   return `
-    <div style="background:linear-gradient(135deg,#0f2a6b,#2563eb);color:#fff;padding:18px;text-align:center;border-radius:16px 16px 0 0"><b style="font-size:18px">Sales Report</b><br>${esc((document.getElementById('repFrom')||{}).value || date)} to ${esc((document.getElementById('repTo')||{}).value || date)} · Showrooms: ${salesReportRows.length}</div>
+    <div style="background:linear-gradient(135deg,#3d0a2e,#c2410c);color:#fff;padding:18px;text-align:center;border-radius:16px 16px 0 0"><b style="font-size:18px">Sales Report</b><br>${esc((document.getElementById('repFrom')||{}).value || date)} to ${esc((document.getElementById('repTo')||{}).value || date)} · Showrooms: ${salesReportRows.length}</div>
     ${table(rows, ['SL No.', 'Showroom', 'Sales Quantity', 'Sales Value', 'Total Promo', 'Total Discount', 'Total Profit', 'Preview'])}
-    <table style="margin-top:10px"><tbody><tr style="background:#0f2a6b;color:#fff;font-weight:800"><td>Grand Total</td><td>${totalPcs} pcs</td><td>${money(totalAmt)}</td><td>${money(salesReportRows.reduce((a, r) => a + (r.promo || 0), 0))}</td><td>${money(totalDiscount)}</td><td>${money(salesReportRows.reduce((a, r) => a + (r.profit || 0), 0))}</td><td class="no-print"></td></tr></tbody></table>
+    <table style="margin-top:10px"><tbody><tr style="background:#3d0a2e;color:#fff;font-weight:800"><td>Grand Total</td><td>${totalPcs} pcs</td><td>${money(totalAmt)}</td><td>${money(salesReportRows.reduce((a, r) => a + (r.promo || 0), 0))}</td><td>${money(totalDiscount)}</td><td>${money(salesReportRows.reduce((a, r) => a + (r.profit || 0), 0))}</td><td class="no-print"></td></tr></tbody></table>
     <p><strong>Total expense:</strong> ${totalExpense === null ? '—' : money(totalExpense)}</p>
     <p class="small">Sales Value = MRP, before Promo/Discount. Deliveries from the warehouse are not counted here.${salesReportExpensesOk ? '' : ' ⚠️ Expense data is not available — the v1.31 SQL (expenses table) has not been run yet.'}</p>`;
 }
@@ -7214,7 +7260,7 @@ window.openSettlement = (branchId) => {
   let ov = document.getElementById('settlementModal');
   if(!ov){ ov = document.createElement('div'); ov.id = 'settlementModal'; ov.className = 'modal-overlay'; ov.style.zIndex = '380'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="modal"><h3>' + esc(r.name) + ' — Settlement</h3><p class="small">Which entry do you want to settle?</p>'
-    + (parts.length ? parts.map((p, i) => '<label style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #dbeafe;border-radius:12px;margin-bottom:8px;background:#fff"><input type="checkbox" class="settle-part" value="' + i + '"> ' + esc(p.name) + ' — ' + money(p.amount) + '</label>').join('') : '<p>No entry found in Remarks.</p>')
+    + (parts.length ? parts.map((p, i) => '<label style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #ffedd5;border-radius:12px;margin-bottom:8px;background:#fff"><input type="checkbox" class="settle-part" value="' + i + '"> ' + esc(p.name) + ' — ' + money(p.amount) + '</label>').join('') : '<p>No entry found in Remarks.</p>')
     + '<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="royal" onclick="confirmSettlement(\'' + esc(branchId) + '\')">Settlement</button><button type="button" class="secondary" onclick="document.getElementById(\'settlementModal\').classList.add(\'hidden\')">Cancel</button></div></div>';
   ov.classList.remove('hidden');
 };
@@ -7841,7 +7887,7 @@ function renderStockCount(){
     + '<input id="scSearch" placeholder="Search model" value="' + esc(scSearch) + '" oninput="scSearchEdit(this)" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px">'
     + '<button type="button" class="secondary" onclick="scClear()">Clear counted</button></div>'
     + '<p class="small">Count the stock in the showroom and type Counted. Difference shows short (red) or excess (orange). This only checks — stock data does not change.</p>'
-    + '<div id="scSummary" style="background:#eff6ff;border-radius:10px;padding:10px;margin:8px 0">' + scSummaryHtml() + '</div>'
+    + '<div id="scSummary" style="background:#fff7ed;border-radius:10px;padding:10px;margin:8px 0">' + scSummaryHtml() + '</div>'
     + '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>'
     + '<th style="text-align:left">Model</th><th style="text-align:right">App Stock</th>'
     + '<th style="text-align:right">Counted</th><th style="text-align:right">Difference</th></tr></thead><tbody>'
@@ -7902,7 +7948,7 @@ function allShowroomHtml(){
   const d = new Date(date + 'T12:00:00+06:00');
   const title = "Daily All Showroom Sales Info_" + d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'long' }) + "'" + String(d.getFullYear()).slice(2);
   const SHOWROOMS = [
-    ['Sheba Bs Cafe Honor', 'Sheba Bs Cafe Honor', '#8b5cf6', '#fff'],
+    ['Sheba Bs Cafe Honor', 'Sheba Bs Cafe Honor', '#c0267a', '#fff'],
     ['Sheba Smartphone Cafe', 'Sheba Smartphone Cafe', '#00b0f0', '#000'],
     ['Sheba Bs Cafe Samsung', 'Sheba Bs Cafe Samsung', '#1428a0', '#fff'],
     ['Sheba Bs Cafe Vivo', 'Sheba Bs Cafe Vivo', '#00b0f0', '#000'],
@@ -7989,8 +8035,8 @@ async function loadAllShowrooms(){
       .forEach(s => { sale[s.branch_id] = r2((sale[s.branch_id] || 0) + Number(s.quantity || 0) * Number(s.unit_price || 0)); });
     const branches = listableBranches();
     box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">' +
-      branches.map(b => `<div style="background:#fff;border:1px solid #e2e8f0;border-top:4px solid #1d4ed8;border-radius:13px;padding:13px">
-        <h4 style="margin:0 0 8px;font-size:13.5px;color:#0f2a6b">${esc(b.name)}</h4>
+      branches.map(b => `<div style="background:#fff;border:1px solid #e2e8f0;border-top:4px solid #9a3412;border-radius:13px;padding:13px">
+        <h4 style="margin:0 0 8px;font-size:13.5px;color:#3d0a2e">${esc(b.name)}</h4>
         <div style="font-size:13px;line-height:1.65;color:#475569">Sale: <b style="color:#1e293b">${money(sale[b.id] || 0)}</b><br>Stock: <b style="color:#1e293b">${stock[b.id] || 0} pcs</b></div>
       </div>`).join('') + '</div>';
   } catch(err){ box.innerHTML = '<p class="small">Could not load: ' + esc(err.message || '') + '</p>'; }
@@ -8216,7 +8262,7 @@ function renderDailyTarget(){
       + '</div><div><small style="color:#64748b">ACHIEVEMENT</small><br><b style="font-size:20px">' + ach + '</b></div></div>'
       + '<div style="height:10px;background:#e2e8f0;border-radius:99px;margin-top:12px;overflow:hidden"><div style="height:100%;width:' + Math.min(100, p) + '%;background:' + colour(p) + '"></div></div></div>';
   };
-  const form = '<div style="background:#fff;border-radius:18px;padding:18px;box-shadow:0 14px 34px rgba(8,28,79,.18);margin-bottom:18px"><h2 style="margin:0">Target vs Achievement</h2><p style="color:#64748b">Fill your targets, check the achievements (taken from your sales entries) and share the report.</p>'
+  const form = '<div style="background:#fff;border-radius:18px;padding:18px;box-shadow:0 14px 34px rgba(61,10,46,.18);margin-bottom:18px"><h2 style="margin:0">Target vs Achievement</h2><p style="color:#64748b">Fill your targets, check the achievements (taken from your sales entries) and share the report.</p>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px"><div><small>Date</small><input type="date" value="' + date + '" readonly style="width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px"></div><div><small>Brandshop name</small><input value="' + esc(branch()) + '" readonly style="width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px"></div></div>'
     + '<table style="width:100%;border-collapse:collapse;margin-top:16px"><tr style="background:#f8fafc"><th style="text-align:left;padding:10px"></th><th style="text-align:left;padding:10px">TARGET</th><th style="text-align:left;padding:10px">ACHIEVEMENT</th></tr>'
     + '<tr><td style="padding:10px"><b>Sales volume</b></td><td style="padding:10px"><input id="dtQty" type="number" value="' + saved.qty + '" style="width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px"></td><td style="padding:10px"><input type="number" value="' + todayQty + '" readonly style="width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px"><br><small>from sales</small></td></tr>'
@@ -8224,9 +8270,9 @@ function renderDailyTarget(){
     + '<div style="margin-top:14px"><button type="button" class="royal no-print" onclick="saveDailyTarget()">Save</button></div></div>';
   box.innerHTML = branch() === 'Sheba Warehouse'
     ? '<div class="empty">Warehouse is not included in Daily Target vs Achievement. Select a showroom.</div>'
-    : form + '<div id="targetReportCard" style="max-width:360px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)">'
-    + '<div style="background:linear-gradient(135deg,#0f2a6b,#2563eb);color:#fff;padding:18px">Sanguine Brandshop Cafe Sales System<br><b style="font-size:20px">Today\'s Target vs Achievement</b></div>'
-    + '<div style="background:#eff6ff;padding:14px"><b>Brandshop:</b> ' + esc(branch()) + ' &nbsp; <b>Date:</b> ' + esc(date) + ' &nbsp; <b>Time:</b> ' + esc(now) + '</div>'
+    : form + '<div id="targetReportCard" style="max-width:360px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(61,10,46,.18)">'
+    + '<div style="background:linear-gradient(135deg,#3d0a2e,#c2410c);color:#fff;padding:18px">Sanguine Brandshop Cafe Sales System<br><b style="font-size:20px">Today\'s Target vs Achievement</b></div>'
+    + '<div style="background:#fff7ed;padding:14px"><b>Brandshop:</b> ' + esc(branch()) + ' &nbsp; <b>Date:</b> ' + esc(date) + ' &nbsp; <b>Time:</b> ' + esc(now) + '</div>'
     + row('Sales Qty', saved.qty, todayQty, '')
     + row('Sales Value', saved.value, todayValue, '')
     + '<div style="padding:16px">' + todaySales.map((s, i) => '<p style="margin:6px 0">' + String(i + 1).padStart(2, '0') + '. ' + esc(s.name) + ' — ' + money(saleMrpAmt(s)) + '</p>').join('')
@@ -8245,7 +8291,7 @@ async function loadTargetCompile(date){
     const sales = await fetchAll(() => sb.from('sales').select('branch_id,quantity,unit_price,discount,promo_amount,created_at,voided').gte('created_at', date + 'T00:00:00+06:00').lt('created_at', date + 'T23:59:59+06:00').eq('voided', false));
     const inCharge = { Samsung: 'Md. Noman', Oppo: 'Nourin Afrin Jipe', Vivo: 'Jannatull Maowa', Honor: 'Jannatul Nayma', Realme: 'Priya Rudra', Multi: 'Sayem Mohammad Riad' };
     const brandOf = name => name.includes('Samsung') ? 'Samsung' : name.includes('Oppo') ? 'Oppo' : name.includes('Vivo') ? 'Vivo' : name.includes('Honor') ? 'Honor' : name.includes('Realme') ? 'Realme' : 'Multi';
-    const colourOf = brand => ({ Samsung: '#2563eb', Oppo: '#22c55e', Vivo: '#1e3a8a', Honor: '#db2777', Realme: '#facc15', Multi: '#eab308' }[brand] || '#e2e8f0');
+    const colourOf = brand => ({ Samsung: '#c2410c', Oppo: '#22c55e', Vivo: '#5b103f', Honor: '#db2777', Realme: '#facc15', Multi: '#eab308' }[brand] || '#e2e8f0');
     let tq = 0, tv = 0, aq = 0, av = 0;
     const rows = branches.map((b, i) => {
       const t = (targets || []).find(x => x.branch_id === b.id) || { qty: 0, value: 0 };
@@ -8256,14 +8302,14 @@ async function loadTargetCompile(date){
       const brand = brandOf(b.name);
       return '<tr style="background:' + colourOf(brand) + ';color:' + (brand === 'Realme' || brand === 'Multi' || brand === 'Oppo' ? '#111' : '#fff') + '"><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td>' + brand + '</td><td>' + esc(inCharge[brand] || '') + '</td><td>' + t.qty + '</td><td>' + t.value + '</td><td>' + q + '</td><td>' + v + '</td><td>' + (t.qty ? (q / t.qty * 100).toFixed(2) : '0.00') + '</td><td>' + (t.value ? (v / t.value * 100).toFixed(2) : '0.00') + '</td><td></td></tr>';
     }).join('');
-    box.innerHTML += '<div style="margin-top:16px;background:#fff;border-radius:14px;overflow:auto;box-shadow:0 14px 34px rgba(8,28,79,.18)"><div style="background:#cbd5e1;text-align:center;font-weight:800;padding:14px">Today Target VS Achievement ' + esc(date) + '</div><table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th>SL</th><th>Name</th><th>Brand</th><th>In-Charge Name</th><th>Morning Target QTY</th><th>Morning Target Value</th><th>Today Achievement QTY</th><th>Today Achievement Value</th><th>QTY %</th><th>Value %</th><th>Remarks</th></tr>' + rows + '<tr style="background:#facc15;font-weight:800"><td colspan="4">Sub-Total</td><td>' + tq + '</td><td>' + tv + '</td><td>' + aq + '</td><td>' + av + '</td><td>' + (tq ? (aq / tq * 100).toFixed(2) : '0.00') + '</td><td>' + (tv ? (av / tv * 100).toFixed(2) : '0.00') + '</td><td></td></tr></table></div>';
+    box.innerHTML += '<div style="margin-top:16px;background:#fff;border-radius:14px;overflow:auto;box-shadow:0 14px 34px rgba(61,10,46,.18)"><div style="background:#cbd5e1;text-align:center;font-weight:800;padding:14px">Today Target VS Achievement ' + esc(date) + '</div><table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th>SL</th><th>Name</th><th>Brand</th><th>In-Charge Name</th><th>Morning Target QTY</th><th>Morning Target Value</th><th>Today Achievement QTY</th><th>Today Achievement Value</th><th>QTY %</th><th>Value %</th><th>Remarks</th></tr>' + rows + '<tr style="background:#facc15;font-weight:800"><td colspan="4">Sub-Total</td><td>' + tq + '</td><td>' + tv + '</td><td>' + aq + '</td><td>' + av + '</td><td>' + (tq ? (aq / tq * 100).toFixed(2) : '0.00') + '</td><td>' + (tv ? (av / tv * 100).toFixed(2) : '0.00') + '</td><td></td></tr></table></div>';
   } catch(e){}
 }
 window.loadPurchaseReport = async (branchId) => {
   const box = document.getElementById('phResult');
   const cards = document.getElementById('phShowrooms');
   if(cards && isAdmin()){
-    cards.innerHTML = listableBranches().filter(b => b.name !== 'Sheba Warehouse').map(b => '<button type="button" onclick="loadPurchaseReport(\'' + b.id + '\')" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">' + esc(b.name) + '</button>').join('');
+    cards.innerHTML = listableBranches().filter(b => b.name !== 'Sheba Warehouse').map(b => '<button type="button" onclick="loadPurchaseReport(\'' + b.id + '\')" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">' + esc(b.name) + '</button>').join('');
   }
   const bid = branchId || (currentUser && currentUser.branchId);
   if(!bid || !box) return;
@@ -8317,7 +8363,7 @@ async function loadStaffRanking(){
       return { name: b.name, pcs: ss.reduce((a, s) => a + Number(s.quantity || 0), 0), value: r2(ss.reduce((a, s) => a + Number(s.quantity || 0) * Number(s.unit_price || 0) - Number(s.discount || 0) - Number(s.promo_amount || 0), 0)) };
     }).sort((a, b) => b.value - a.value);
     const medals = ['🥇', '🥈', '🥉'];
-    box.innerHTML = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)"><div style="background:linear-gradient(135deg,#92400e,#f59e0b);color:#fff;padding:18px;text-align:center"><b style="font-size:18px">🏆 Staff Ranking</b><br>' + esc(month) + '</div><table style="width:100%;border-collapse:collapse"><tr><th>Rank</th><th>Showroom</th><th>Qty</th><th>Sales Value</th></tr>'
+    box.innerHTML = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(61,10,46,.18)"><div style="background:linear-gradient(135deg,#92400e,#f59e0b);color:#fff;padding:18px;text-align:center"><b style="font-size:18px">🏆 Staff Ranking</b><br>' + esc(month) + '</div><table style="width:100%;border-collapse:collapse"><tr><th>Rank</th><th>Showroom</th><th>Qty</th><th>Sales Value</th></tr>'
       + rows.map((r, i) => '<tr><td>' + (medals[i] || (i + 1)) + '</td><td>' + esc(r.name) + '</td><td>' + r.pcs + ' pcs</td><td>' + money(r.value) + '</td></tr>').join('')
       + '</table></div><p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
   } catch(e){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>'; }
@@ -8333,7 +8379,7 @@ window.loadTransferTracking = async () => {
     const lines = [];
     (prods || []).forEach(p => lines.push('📦 ' + esc(p.name + (p.variant ? ' ' + p.variant : '')) + ' — now at <b>' + esc(branchName(p.branch_id)) + '</b>, stock ' + Number(p.quantity || 0)));
     (sales || []).forEach(s => lines.push('🧾 ' + esc(dateOf(s.created_at)) + ' — sale/delivery from <b>' + esc(branchName(s.branch_id)) + '</b> · ' + esc(s.product_name || '') + ' · ' + money(Number(s.quantity || 0) * Number(s.unit_price || 0))));
-    box.innerHTML = '<div style="background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:16px">' + (lines.length ? lines.map(l => '<p style="margin:8px 0">' + l + '</p>').join('') : 'No record found for this IMEI.') + '</div><p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
+    box.innerHTML = '<div style="background:#fff;border:1px solid #ffedd5;border-radius:14px;padding:16px">' + (lines.length ? lines.map(l => '<p style="margin:8px 0">' + l + '</p>').join('') : 'No record found for this IMEI.') + '</div><p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
   } catch(e){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>'; }
 };
 window.loadPriceHistory = async () => {
@@ -8835,8 +8881,8 @@ window.loadTallyExport = async () => {
   const opts = '<option value="">All Showrooms (separate file per showroom)</option>'
     + tallyShowrooms().map(b => '<option value="' + esc(b.id) + '"'
       + (b.id === branchId ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('');
-  const head = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)">'
-    + '<div style="background:linear-gradient(135deg,#0f2a6b,#2563eb);color:#fff;padding:18px;text-align:center">'
+  const head = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(61,10,46,.18)">'
+    + '<div style="background:linear-gradient(135deg,#3d0a2e,#c2410c);color:#fff;padding:18px;text-align:center">'
     + '<b style="font-size:18px">Tally Export — Showroom Sales</b><br>Excel check file + Tally XML, separate per showroom</div>'
     + '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;padding:14px">'
     + '<label>From <input type="date" id="tallyFrom" value="' + esc(from) + '" onchange="loadTallyExport()" style="padding:9px;border:1.5px solid #cbd5e1;border-radius:10px"></label>'
@@ -8985,7 +9031,7 @@ async function loadExpenseReport(){
     const totPromo = r2(rows.reduce((a, r) => a + r.promo, 0));
     const totDiscount = r2(rows.reduce((a, r) => a + r.discount, 0));
     if(trs.length) trs.push('<tr style="background:#d9d2e9;font-weight:800"><td>Total</td><td></td><td style="text-align:right">' + money(totExpense) + '</td><td style="text-align:right">' + money(totPromo) + '</td><td style="text-align:right">' + money(totDiscount) + '</td></tr>');
-    box.innerHTML = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(8,28,79,.18)"><div style="background:linear-gradient(135deg,#0f2a6b,#2563eb);color:#fff;padding:18px;text-align:center"><b style="font-size:18px">Expense Report</b><br>' + esc(fromDate) + ' to ' + esc(toDate) + '</div>'
+    box.innerHTML = '<div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(61,10,46,.18)"><div style="background:linear-gradient(135deg,#3d0a2e,#c2410c);color:#fff;padding:18px;text-align:center"><b style="font-size:18px">Expense Report</b><br>' + esc(fromDate) + ' to ' + esc(toDate) + '</div>'
       + table(trs, ['Date', 'Showroom', 'Expense', 'Promo', 'Discount'])
       + '<p style="padding:12px"><b>Grand Total: ' + money(r2(totExpense + totPromo + totDiscount)) + '</b></p></div><p style="text-align:center;color:#64748b;font-size:12px">Design by Safayth Hossen Bulbul</p>';
   } catch(e){ box.innerHTML = '<div class="empty">Could not load: ' + esc(friendlyError(e)) + '</div>'; }
@@ -9002,7 +9048,7 @@ document.getElementById('phModelInput')?.addEventListener('input', e => {
       const seen = new Map();
       (prods || []).forEach(p => { const k = (p.name + '|' + (p.variant || '')).toLowerCase(); if(!seen.has(k)) seen.set(k, p); });
       const models = [...seen.values()].slice(0, 20);
-      list.innerHTML = models.length ? '<div style="border:1px solid #dbeafe;border-radius:12px;background:#fff;overflow:hidden">' + models.map(p => '<div style="padding:11px 12px;border-bottom:1px solid #e2e8f0;cursor:pointer" onclick="pickPurchaseModel(\'' + esc(p.name) + '\',\'' + esc(p.variant || '') + '\')">' + esc(p.name + (p.variant ? ' ' + p.variant : '')) + '</div>').join('') + '</div>' : '<div class="empty">No model found.</div>';
+      list.innerHTML = models.length ? '<div style="border:1px solid #ffedd5;border-radius:12px;background:#fff;overflow:hidden">' + models.map(p => '<div style="padding:11px 12px;border-bottom:1px solid #e2e8f0;cursor:pointer" onclick="pickPurchaseModel(\'' + esc(p.name) + '\',\'' + esc(p.variant || '') + '\')">' + esc(p.name + (p.variant ? ' ' + p.variant : '')) + '</div>').join('') + '</div>' : '<div class="empty">No model found.</div>';
     } catch(err){ list.innerHTML = '<div class="empty">Could not search.</div>'; }
   }, 300);
 });
@@ -9852,7 +9898,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.56';
+  var CURRENT_VERSION='4.57';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -9868,7 +9914,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   function setUpdateHrefs(){
     // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
     // even if the JS handler is dead; JS only improves it (cache clear).
-    var href=location.pathname+'?v='+(remoteVersion||'4.56')+'-'+Date.now();
+    var href=location.pathname+'?v='+(remoteVersion||'4.57')+'-'+Date.now();
     [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
   }
   var sideStatus=document.getElementById('updateStatusSide');
@@ -10069,7 +10115,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.56').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.57').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;

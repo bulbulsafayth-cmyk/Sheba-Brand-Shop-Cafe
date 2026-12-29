@@ -13,28 +13,28 @@
  ],
  "orientation": "portrait",
  "background_color": "#ffffff",
- "theme_color": "#ffffff",
+ "theme_color": "#5b103f",
  "icons": [
   {
-   "src": "sanguine-icon.svg?v=4.56",
+   "src": "sanguine-icon.svg?v=4.57",
    "sizes": "192x192",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "sanguine-icon.svg?v=4.56",
+   "src": "sanguine-icon.svg?v=4.57",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "sanguine-icon-maskable.svg?v=4.56",
+   "src": "sanguine-icon-maskable.svg?v=4.57",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "maskable"
   },
   {
-   "src": "sanguine-icon.svg?v=4.56",
+   "src": "sanguine-icon.svg?v=4.57",
    "sizes": "any",
    "type": "image/svg+xml",
    "purpose": "any"
