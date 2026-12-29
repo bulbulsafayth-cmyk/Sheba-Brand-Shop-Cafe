@@ -1,8 +1,8 @@
-// Sheba Brand Shop Cafe — Service Worker v4.57
+// Sheba Brand Shop Cafe — Service Worker v4.60
 // পেজ (index.html) সবসময় আগে ইন্টারনেট থেকে আনে, তাই নতুন ভার্সন আপলোড করলেই ফোনে নতুনটা চলে আসে।
 // ইন্টারনেট না থাকলে শেষ ক্যাশ-করা পেজ দেখায়। ডেটা (Supabase) কখনো ক্যাশ হয় না।
-const CACHE = 'sanguine-shell-v4.57';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './sanguine-icon.svg', './sanguine-icon-maskable.svg'];
+const CACHE = 'sanguine-shell-v4.60';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './brandshop-icon.svg', './brandshop-icon-maskable.svg', './sanguine-icon.svg', './sanguine-icon-maskable.svg'];
 
 self.addEventListener('install', e => {
   // v4.53 force update: do not take over automatically. The page shows
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
 
   // v4.53 hang fix: update-check reads are network-only and never cached
   // (each check used to cache another full copy of index.html).
-  if (url.searchParams.has('update-check') || url.searchParams.has('v')) { e.respondWith(fetch(req)); return; }
+  if (url.searchParams.has('update-check') || url.searchParams.has('v') || url.pathname.endsWith('/version.json')) { e.respondWith(fetch(req)); return; }
   const isPage = req.mode === 'navigate' || /\/index\.html$/.test(url.pathname) || url.pathname.endsWith('/');
   if (!isPage) {
     // Icons, manifest and CDN libraries: cache-first (they only change
@@ -51,7 +51,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Page: network-first so a new version loads at once — but with a hard
-  // 4.5s timeout (v4.57 mobile): a hanging network used to leave managers on an
+  // 4.5s timeout (v4.60 mobile): a hanging network used to leave managers on an
   // endless loading screen. On timeout/offline the cached page opens and
   // the in-app force-update check still brings the new version.
   e.respondWith(
