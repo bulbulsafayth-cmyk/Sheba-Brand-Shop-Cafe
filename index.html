@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#5b103f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.61">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.61">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.61">
-<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.61">
+<link rel="manifest" href="manifest.webmanifest?v=4.62">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.62">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.62">
+<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.62">
 <meta name="apple-mobile-web-app-title" content="Sanguine Cafe">
-<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.61">
+<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.62">
 <title>Sanguine Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -711,7 +711,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#ffedd5;border-color:#fdba74;color:#7c2d12;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.61 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
+/* v4.62 splash: Tally Prime style white splash, big center Sanguine logo, exactly 2s on PC + mobile; print none */
 #sanguineSplash{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #sanguineSplash.hide{opacity:0;pointer-events:none}
 #sanguineSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -729,7 +729,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
    and a CSS fallback hides the splash even if JS timers are starved. */
 html.splashing #bgArt,html.splashing #rainBg,html.splashing #snowBurst,html.splashing #bgNames{display:none!important}
 html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.61 CSS fallback: gone at 2s even if JS timers starved */
+#sanguineSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.62 CSS fallback: gone at 2s even if JS timers starved */
 @keyframes spAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
 
 /* v4.53 PC-light: Afia's PC browser hung on splash while mobile entered.
@@ -795,7 +795,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 body.force-update-open{overflow:hidden!important}
 @media print{#forceUpdate{display:none!important}}
 
-/* v4.61 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
+/* v4.62 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
 :root{--navy:#3d0f31;--blue:#c2410c;--bg:#fff7ed;--muted:#7a5a6b;--orange:#c2410c;--plum:#701a4d;--plum-dark:#3d0a2e}
 body{color:#33101f}
 header{background:rgba(61,15,49,.94)!important;color:#fff}
@@ -843,8 +843,8 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </style>
 </head>
 <body>
-<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.61" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
-<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.61: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.61 hard fallback, no hang */})();</script>
+<div id="sanguineSplash" role="status" aria-label="Loading Sanguine Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo"><div class="sp-name">Sanguine Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<script>(function(){var sp=document.getElementById('sanguineSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.62: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.62 hard fallback, no hang */})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
  <defs>
@@ -1105,10 +1105,10 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.61" alt="Sanguine Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo">
   <div>
   <h1>Sanguine Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.61</p>
+  <p>Brandshop Cafe Sales System · Version 4.62</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1125,20 +1125,20 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <a id="updateNowBtn" href="./?v=4.61">Update Now</a>
+ <a id="updateNowBtn" href="./?v=4.62">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.61" alt="Sanguine Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo">
   <div class="fu-name">Sanguine Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <a id="forceUpdateNowBtn" href="./?v=4.61">Update Now</a>
-   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.61">Tap here if Update Now does not work</a>
+   <a id="forceUpdateNowBtn" href="./?v=4.62">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.62">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
@@ -1148,7 +1148,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.61" alt="Sanguine Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo"></div>
    <h2>Sanguine Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1174,7 +1174,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.61" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.61</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.62" alt="Sanguine Brandshop Cafe logo"><div><div class="side-brand-name">Sanguine Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.62</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1186,7 +1186,6 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <button data-tab="transferreq" class="managerOnly"><span class="ico">📨</span>Transfer Request</button>
    <button data-tab="reports"><span class="ico">📊</span>Report</button>
    <button data-tab="voice"><span class="ico">📣</span>Notice <span id="voiceNavBadge" class="vn-badge hidden"></span></button>
-   <button data-tab="storageguard" class="adminOnly"><span class="ico">🗄️</span>Storage Guard</button>
   </nav>
   <div style="margin-top:26px;background:#fff;border:1px solid #ffedd5;border-radius:14px;padding:14px">
    <label for="branch" style="color:#3d0a2e;font-weight:800;display:block;margin-bottom:8px">Showroom</label>
@@ -1194,7 +1193,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.61</div>
+   <div class="su-ver">Version 4.62</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1215,12 +1214,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
  <!-- DASHBOARD -->
  <section id="dashboard" class="tabcontent">
-  <div id="sgDashBanner" class="hidden" style="margin-bottom:14px;border:2px solid #d97706;background:#fef3c7;color:#92400e;border-radius:14px;padding:14px 16px">
-   <strong id="sgDashTitle">⚠ Storage Warning</strong>
-   <div id="sgDashText" style="margin:4px 0 10px"></div>
-   <button type="button" class="royal" id="sgDashBtn">Open Storage Guard</button>
-  </div>
-  <div class="panel hidden" style="margin-bottom:14px">
+<div class="panel hidden" style="margin-bottom:14px">
    <h2>IMEI Search</h2>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
     <input id="imeiSearchInput" placeholder="Type IMEI number" inputmode="numeric" style="flex:1;min-width:200px;padding:12px;border:1.5px solid #cbd5e1;border-radius:11px;font-size:15px">
@@ -1630,7 +1624,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
     <button type="button" class="rep-card" data-rep="pricehistory" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">💰 Price History</button>
     <button type="button" class="rep-card" data-rep="expense" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Expense Report</button>
     <button type="button" class="rep-card" data-rep="stockcount" style="background:#c2410c;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🔢 Stock Count Check</button>
-    <button type="button" class="rep-card" data-rep="tally" style="background:#b45309;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">🧾 Tally Export</button>
+    <button type="button" class="rep-card" data-rep="tally" style="background:#b45309;color:#fff;border:0;border-radius:12px;padding:12px;text-align:left;font-weight:700">📤 Send to Accounting</button>
    </div>
    <div class="no-print hidden" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
     <button class="secondary sm rep-tab active" id="repTabReport">Daily Sales Report</button>
@@ -1687,73 +1681,6 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <div id="vnOut"><p class="small">Loading…</p></div>
   </div>
  </section>
-
- <!-- STORAGE GUARD (Admin only) -->
- <section id="storageguard" class="tabcontent hidden">
-  <div class="panel">
-   <h2>🗄️ Storage Guard</h2>
-   <p class="small">Current year stays in Supabase. Previous years move to a backup file you save in Google Drive — only after the backup is downloaded and verified, and only when you confirm. Nothing is deleted automatically.</p>
-   <div id="sgWarn" class="hidden" style="border:2px solid #d97706;background:#fef3c7;color:#92400e;border-radius:12px;padding:12px 14px;margin:12px 0">
-    <strong id="sgWarnTitle">⚠ Storage Warning</strong>
-    <div id="sgWarnText"></div>
-   </div>
-   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:10px">
-    <strong>Supabase Database Size</strong>
-    <strong id="sgSizeText">Not checked yet</strong>
-   </div>
-   <div style="position:relative;height:22px;background:#e2e8f0;border-radius:11px;margin:8px 0 4px">
-    <div id="sgMeter" style="height:100%;width:0%;background:#16a34a;border-radius:11px;transition:width .4s"></div>
-    <div style="position:absolute;top:-3px;bottom:-3px;left:80%;width:3px;background:#92400e"></div>
-   </div>
-   <div class="small" style="text-align:right">400 MB action limit · 500 MB free limit</div>
-   <p class="small" id="sgVoiceText"></p>
-   <button type="button" class="royal" id="sgCheckBtn">Check size now</button>
-   <div id="sgSetup" class="hidden" style="border:1.5px solid #fdba74;background:#fff7ed;border-radius:12px;padding:12px 14px;margin-top:12px">
-    <strong>One-time setup needed</strong>
-    <div class="small">The size meter needs one small SQL function. In Supabase Dashboard → SQL Editor, run the file <strong>supabase-storage-guard-v428.sql</strong> once, then press “Check size now” again. Backup and archive below work without it.</div>
-   </div>
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px">
-    <div style="border:1.5px solid #bbf7d0;border-radius:12px;padding:12px 14px">
-     <strong style="color:#15803d">Stays in Supabase ✓</strong>
-     <ul class="small" style="margin:8px 0 0;padding-left:18px">
-      <li>Current year data (<span class="sgCurYear"></span>) — never archived</li>
-      <li>Live stock, showrooms, prices and settings</li>
-      <li>Manager entry as usual</li>
-     </ul>
-    </div>
-    <div style="border:1.5px solid #fed7aa;border-radius:12px;padding:12px 14px">
-     <strong style="color:#9a3412">Moves to Google Drive</strong>
-     <ul class="small" style="margin:8px 0 0;padding-left:18px">
-      <li>Previous years only, one year at a time</li>
-      <li>Full backup file (ZIP: JSON + summary)</li>
-      <li>Restore anytime from the same file</li>
-     </ul>
-    </div>
-   </div>
-   <h3 style="margin-top:20px">Year backup &amp; archive</h3>
-   <p class="small">Step 1: Download the year backup and save it in Google Drive. Step 2: the file is verified (row counts + checksum). Step 3: only then archive unlocks — type the confirmation and press Archive. Current year can never be selected.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
-    <label><strong>Year</strong> <select id="sgYear" style="padding:10px;border-radius:10px"></select></label>
-    <button type="button" class="royal" id="sgBackupBtn">1 · Download year backup (ZIP)</button>
-   </div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
-    <label class="small"><strong>Verify a backup file:</strong> <input type="file" id="sgVerifyFile" accept=".json,application/json"></label>
-   </div>
-   <div id="sgCounts" class="small"></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
-    <input id="sgConfirm" placeholder="Type ARCHIVE + year" style="padding:11px;border:1.5px solid #cbd5e1;border-radius:10px;min-width:200px">
-    <button type="button" id="sgArchiveBtn" disabled style="background:#dc2626;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:800;opacity:.45">2 · Archive this year</button>
-   </div>
-   <h3 style="margin-top:20px">Restore an archived year</h3>
-   <p class="small">Choose the backup JSON from inside the ZIP. Rows already in the app are skipped, so restoring twice does not duplicate.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
-    <input type="file" id="sgRestoreFile" accept=".json,application/json">
-    <button type="button" class="secondary" id="sgRestoreBtn">Restore from backup file</button>
-   </div>
-   <div id="sgStatus" class="small" style="margin-top:12px;white-space:pre-line"></div>
-  </div>
- </section>
-
 
 <div id="editModal" class="modal-overlay hidden">
  <div class="modal">
@@ -1967,7 +1894,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <div id="invoiceArea"></div>
 
-<footer>Sanguine Brandshop Cafe Sales System · Version 4.61 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>Sanguine Brandshop Cafe Sales System · Version 4.62 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -6748,7 +6675,7 @@ function setReportTab(t){
   reportTab = ['report', 'sheet', 'stock', 'purchase', 'sales', 'card', 'transfer', 'allshowroom', 'purchasehistory', 'target', 'ranking', 'tracking', 'pricehistory', 'expense', 'stockcount', 'tally'].includes(t) ? t : 'report';
   const wraps = { report: 'dailyReportWrap', sheet: 'dailySheetWrap', stock: 'dailyStockWrap', purchase: 'dailyPurchaseWrap', sales: 'dailySalesWrap', card: 'dailyCardWrap', transfer: 'dailyTransferWrap', allshowroom: 'dailyAllShowroomWrap', purchasehistory: 'dailyPurchaseHistoryWrap', target: 'dailyTargetWrap', ranking: 'dailyRankingWrap', tracking: 'dailyTrackingWrap', pricehistory: 'dailyPriceHistoryWrap', expense: 'dailyExpenseWrap', stockcount: 'dailyStockCountWrap', tally: 'dailyTallyWrap' };
   const btns = { report: 'repTabReport', sheet: 'repTabSheet', stock: 'repTabStock', purchase: 'repTabPurchase', sales: 'repTabSales', card: 'repTabCard', transfer: 'repTabTransfer', allshowroom: 'repTabAllShowroom', purchasehistory: 'repTabPurchaseHistory', target: 'repTabTarget' };
-  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report', allshowroom: 'Print all showroom sales info', purchasehistory: 'Print purchase history', target: 'Print daily target', stockcount: 'Print stock count check', tally: 'Print tally export' };
+  const labels = { report: 'Print daily report', sheet: 'Print daily sheet', stock: 'Print stock report', purchase: 'Print purchase report', sales: 'Print sales report', card: 'Print card sale report', transfer: 'Print transfer report', allshowroom: 'Print all showroom sales info', purchasehistory: 'Print purchase history', target: 'Print daily target', stockcount: 'Print stock count check', tally: 'Print send to accounting' };
   for(const k of Object.keys(wraps)){
     const w = document.getElementById(wraps[k]);
     if(w) w.classList.toggle('hidden', reportTab !== k);
@@ -8231,7 +8158,7 @@ document.getElementById('repTabSheet').addEventListener('click', () => setReport
 document.getElementById('repTabStock').addEventListener('click', () => setReportTab('stock'));
 // Purchase Report tab removed (Afia, 2026-12-14).
 document.getElementById('repTabSales').addEventListener('click', () => { setReportTab('sales'); loadSalesReport(repDateVal(), true); });
-['repFrom','repTo'].forEach(id => { const el = document.getElementById(id); if(el) el.addEventListener('change', () => { if(reportTab === 'sales') loadSalesReport(repDateVal(), true); if(reportTab === 'expense') loadExpenseReport(); if(reportTab === 'tally') loadTallyExport(); }); });
+['repFrom','repTo'].forEach(id => { const el = document.getElementById(id); if(el) el.addEventListener('change', () => { if(reportTab === 'sales') loadSalesReport(repDateVal(), true); if(reportTab === 'expense') loadExpenseReport(); }); });
 document.getElementById('repTabCard').addEventListener('click', () => { setReportTab('card'); loadCardReport(repDateVal(), true); });
 document.getElementById('repTabTransfer').addEventListener('click', () => { setReportTab('transfer'); loadTransferReport(repDateVal()); });
 document.getElementById('repTabAllShowroom').addEventListener('click', () => { setReportTab('allshowroom'); loadAllShowroom(repDateVal(), true); });
@@ -8899,7 +8826,7 @@ window.saveTallyMappings = async () => {
   await loadTallyExport();
 };
 
-// Day-End Send pilot (Afia approved, v4.61): Admin sends ONE showroom's
+// Day-End Send pilot (Afia approved, v4.62): Admin sends ONE showroom's
 // ONE day of sales vouchers (same tallyBuildVouchers data as Tally
 // Export: Sales at full MRP, Promo/Discount/EMI ledgers, Tally stock
 // names) to Sanguine Accounting. Rows go to apex_sync_vouchers in the
@@ -9142,7 +9069,10 @@ window.cafeDayEndSend = async () => {
 window.loadTallyExport = async () => {
   const box = document.getElementById('dailyTallyWrap');
   if(!box) return;
-  if(!isAdmin()){ box.innerHTML = '<div class="empty">Tally Export is for Admin only.</div>'; return; }
+  // v4.62 (Afia): Tally Export removed; only Send to Accounting stays.
+  if(!isAdmin()){ box.innerHTML = '<div class="empty">Send to Accounting is for Admin only.</div>'; return; }
+  box.innerHTML = cafeDayEndPanelHtml();
+  return;
   const fromEl = document.getElementById('tallyFrom'), toEl = document.getElementById('tallyTo'),
     brEl = document.getElementById('tallyBranch');
   const repFrom = (document.getElementById('repFrom') || {}).value || '';
@@ -10171,7 +10101,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.61';
+  var CURRENT_VERSION='4.62';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -10187,7 +10117,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   function setUpdateHrefs(){
     // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
     // even if the JS handler is dead; JS only improves it (cache clear).
-    var href=location.pathname+'?v='+(remoteVersion||'4.61')+'-'+Date.now();
+    var href=location.pathname+'?v='+(remoteVersion||'4.62')+'-'+Date.now();
     [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
   }
   var sideStatus=document.getElementById('updateStatusSide');
@@ -10276,7 +10206,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   }
 
   function fetchRemoteVersion(){
-    // v4.61 phone fix: read the tiny version.json first (a few bytes, fast
+    // v4.62 phone fix: read the tiny version.json first (a few bytes, fast
     // on mobile data) instead of downloading the whole page. The old
     // full-page check was slow on phones and often never finished before
     // the app was closed, so "New version available" never appeared.
@@ -10303,7 +10233,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 
   function checkForUpdate(manual){
     var now=Date.now();
-    if(!manual && now-lastCheck<60*1000) return Promise.resolve(false); // v4.61: 1-min throttle so phone foreground checks actually run
+    if(!manual && now-lastCheck<60*1000) return Promise.resolve(false); // v4.62: 1-min throttle so phone foreground checks actually run
     if(!manual && navigator.onLine===false) return Promise.resolve(false); // offline: no false block
     lastCheck=now;
     if(manual) setChecking(true);
@@ -10401,7 +10331,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.61').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.62').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
@@ -10419,7 +10349,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       });
       if(reg.update) reg.update().catch(function(){});
       // Silent check on open, then hourly and when the app comes back to front.
-      setTimeout(function(){ checkForUpdate(false); },3000); // v4.61: right after the 2s splash; version.json is tiny so entry is not slowed
+      setTimeout(function(){ checkForUpdate(false); },3000); // v4.62: right after the 2s splash; version.json is tiny so entry is not slowed
       setInterval(function(){ checkForUpdate(false); },15*60*1000);
       document.addEventListener('visibilitychange',function(){
         if(!document.hidden){ if(reg.update) reg.update().catch(function(){}); checkForUpdate(false); }
@@ -10428,7 +10358,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       window.addEventListener('focus',function(){ checkForUpdate(false); });
     }).catch(function(){
       // No service worker (e.g. file://) — the button still checks the live version.
-      setTimeout(function(){ checkForUpdate(false); },3000); // v4.61: right after the 2s splash; version.json is tiny so entry is not slowed
+      setTimeout(function(){ checkForUpdate(false); },3000); // v4.62: right after the 2s splash; version.json is tiny so entry is not slowed
     });
   }
 })();
