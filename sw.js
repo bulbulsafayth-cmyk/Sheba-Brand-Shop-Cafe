@@ -1,7 +1,7 @@
-// Sheba Brand Shop Cafe — Service Worker v4.68
+// Sheba Brand Shop Cafe — Service Worker v4.69
 // পেজ (index.html) সবসময় আগে ইন্টারনেট থেকে আনে, তাই নতুন ভার্সন আপলোড করলেই ফোনে নতুনটা চলে আসে।
 // ইন্টারনেট না থাকলে শেষ ক্যাশ-করা পেজ দেখায়। ডেটা (Supabase) কখনো ক্যাশ হয় না।
-const CACHE = 'seawave-shell-v4.68';
+const CACHE = 'seawave-shell-v4.69';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './brandshop-icon.svg', './brandshop-icon-maskable.svg', './sanguine-icon.svg', './sanguine-icon-maskable.svg'];
 
 self.addEventListener('install', e => {
@@ -51,7 +51,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Page: network-first so a new version loads at once — but with a hard
-  // 4.5s timeout (v4.68 mobile): a hanging network used to leave managers on an
+  // 4.5s timeout (v4.69 mobile): a hanging network used to leave managers on an
   // endless loading screen. On timeout/offline the cached page opens and
   // the in-app force-update check still brings the new version.
   e.respondWith(

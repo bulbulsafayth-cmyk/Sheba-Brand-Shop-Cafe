@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#5b103f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.68">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.68">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.68">
-<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.68">
+<link rel="manifest" href="manifest.webmanifest?v=4.69">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.69">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.69">
+<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.69">
 <meta name="apple-mobile-web-app-title" content="SeaWave Cafe">
-<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.68">
+<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.69">
 <title>SeaWave Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -432,6 +432,27 @@ body.dark .dpe-line{background:#1a0a16;border-color:#5c2a4d}body.dark .dpe-line 
 .prod-info .pn{font-weight:700;width:100%}.prod-info .pr{color:#9a3412;font-weight:700}
 .prod-info .st{padding:2px 9px;border-radius:99px;background:#dcfce7;color:#166534;font-size:12px;font-weight:700}
 .prod-info .st.low{background:#fee2e2;color:#991b1b}
+/* v4.69 New Sale visible stock+price list: every category tab (Mobile /
+   Accessories / Mobile (Live Demo) / Accessories (Live Demo)) shows model,
+   stock pcs and price without opening the dropdown (Afia, 2026-12-30). */
+.sale-prod-list{margin-top:10px;border:1.5px solid #ffedd5;border-radius:12px;overflow:hidden;background:#fff}
+.sale-prod-head{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:#fff7ed;color:#701a4d;font-weight:800;font-size:13px}
+.sale-prod-rows{max-height:264px;overflow-y:auto}
+.sale-prod-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #ffedd5;padding:10px 12px;font:inherit;cursor:pointer;color:#1e293b}
+.sale-prod-row:hover{background:#fff7ed}
+.sale-prod-row.selected{background:#ffedd5;box-shadow:inset 4px 0 0 #c2410c}
+.sale-prod-name{flex:1;min-width:0;font-weight:700}
+.sale-prod-name .small{display:block;font-weight:600}
+.sale-prod-stock{flex:none;padding:2px 9px;border-radius:99px;background:#dcfce7;color:#166534;font-size:12px;font-weight:800;white-space:nowrap}
+.sale-prod-stock.low{background:#fee2e2;color:#991b1b}
+.sale-prod-price{flex:none;color:#9a3412;font-weight:800;white-space:nowrap}
+.sale-prod-empty{padding:12px;color:#475569;font-weight:600}
+body.dark .sale-prod-list{background:#33142b;border-color:#701a4d}
+body.dark .sale-prod-head{background:#4a1d3a;color:#ffedd5}
+body.dark .sale-prod-row{background:#33142b;color:#ffedd5;border-top-color:#701a4d}
+body.dark .sale-prod-row:hover,body.dark .sale-prod-row.selected{background:#4a1d3a}
+body.dark .sale-prod-price{color:#fb923c}
+@media print{.sale-prod-list{display:none}}
 .prod-info .st.imei{background:#ede9fe;color:#5b21b6}
 .stepper{display:flex;align-items:stretch}
 .stepper input{text-align:center;border-radius:0;width:100%;min-width:0;border-left:none;border-right:none}
@@ -780,7 +801,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 #updateBanner button{flex:0 0 auto}
 #updateNowBtn{background:linear-gradient(90deg,#c2410c,#701a4d);color:#fff;border:0;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:12px;font-size:16px;text-decoration:none;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
 @media print{#updateBanner,.side-update,#checkUpdateBtn{display:none!important}}
-/* v4.68 small in-app update note: shown once after an update, dismissible */
+/* v4.69 small in-app update note: shown once after an update, dismissible */
 #releaseNote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:100001;width:min(94vw,460px);box-sizing:border-box;background:#fff7ed;color:#3d0a2e;border:1px solid rgba(234,88,12,.55);border-radius:16px;padding:14px 16px;box-shadow:0 18px 44px rgba(74,16,56,.28)}
 #releaseNote.hidden{display:none!important}
 #releaseNote .rn-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -861,7 +882,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </style>
 </head>
 <body>
-<div id="seawaveSplash" role="status" aria-label="Loading SeaWave Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo"><div class="sp-name">SeaWave Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<div id="seawaveSplash" role="status" aria-label="Loading SeaWave Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.69" alt="SeaWave Brandshop Cafe logo"><div class="sp-name">SeaWave Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
 <script>(function(){var sp=document.getElementById('seawaveSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.67: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.67 hard fallback, no hang */})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
@@ -1123,10 +1144,10 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.69" alt="SeaWave Brandshop Cafe logo">
   <div>
   <h1>SeaWave Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.68</p>
+  <p>Brandshop Cafe Sales System · Version 4.69</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1143,20 +1164,20 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <a id="updateNowBtn" href="./?v=4.68">Update Now</a>
+ <a id="updateNowBtn" href="./?v=4.69">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.69" alt="SeaWave Brandshop Cafe logo">
   <div class="fu-name">SeaWave Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <a id="forceUpdateNowBtn" href="./?v=4.68">Update Now</a>
-   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.68">Tap here if Update Now does not work</a>
+   <a id="forceUpdateNowBtn" href="./?v=4.69">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.69">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
@@ -1172,7 +1193,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.69" alt="SeaWave Brandshop Cafe logo"></div>
    <h2>SeaWave Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1198,7 +1219,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo"><div><div class="side-brand-name">SeaWave Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.68</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.69" alt="SeaWave Brandshop Cafe logo"><div><div class="side-brand-name">SeaWave Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.69</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1217,7 +1238,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.68</div>
+   <div class="su-ver">Version 4.69</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1379,6 +1400,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
        <div class="pos-search"><span>🔍</span><input id="saleSearch" placeholder="Type product name or IMEI to search" autocomplete="off"></div>
        <div id="saleSearchResults" class="hidden" style="background:#fff;border:1px solid #ffedd5;border-radius:11px;overflow:hidden;margin-bottom:8px"></div>
        <select name="product" id="saleProduct"></select>
+       <div id="saleProductList" class="sale-prod-list" aria-label="Products in stock with price"></div>
        <div id="prodInfo" class="prod-info">Select a product to see its price and stock.</div>
        <div class="pos-row" style="grid-template-columns:1fr">
         <div><label class="lbl">Quantity</label><div class="stepper"><button type="button" id="qMinus">−</button><input name="qty" id="saleQty" type="number" min="1" step="1" placeholder="Quantity" value="1"><button type="button" id="qPlus">+</button></div></div>
@@ -1919,7 +1941,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <div id="invoiceArea"></div>
 
-<footer>SeaWave Brandshop Cafe Sales System · Version 4.68 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>SeaWave Brandshop Cafe Sales System · Version 4.69 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -2869,6 +2891,21 @@ function updateSelects(){
     ? '<option value="">Select product</option>' + sellable.map(p => `<option value="${esc(p.id)}">${esc(productLabel(p))} (Stock: ${p.qty}) — ${money(p.price)}</option>`).join('')
     : '<option value="">' + (q ? 'Nothing found in ' + saleCategoryTab : 'No ' + saleCategoryTab + ' products in stock') + '</option>';
   if(sellable.some(p => p.id === oldS)) sEl.value = oldS;
+  // v4.69: visible stock + price list for the active tab — Mobile,
+  // Accessories, Mobile (Live Demo) and Accessories (Live Demo) alike.
+  // Tap a row to select it; price low to high like the dropdown.
+  const listEl = document.getElementById('saleProductList');
+  if(listEl){
+    const totalPcs = sellable.reduce((a, p) => a + Number(p.qty || 0), 0);
+    listEl.innerHTML = '<div class="sale-prod-head"><span>' + esc(saleCategoryTab) + ' — Stock &amp; Price</span><span>' + totalPcs + ' pcs</span></div>' +
+      (sellable.length
+        ? '<div class="sale-prod-rows">' + sellable.map(p =>
+            '<button type="button" class="sale-prod-row' + (p.id === sEl.value ? ' selected' : '') + '" data-sale-product="' + esc(p.id) + '" onclick="pickSaleProduct(\'' + esc(p.id) + '\')">' +
+            '<span class="sale-prod-name">' + esc(productLabel(p)) + (p.brand ? '<span class="small">' + esc(p.brand) + ' · ' + esc(categoryTabOf(p)) + '</span>' : '<span class="small">' + esc(categoryTabOf(p)) + '</span>') + '</span>' +
+            '<span class="sale-prod-stock' + (p.qty <= 2 ? ' low' : '') + '">Stock ' + p.qty + ' pcs</span>' +
+            '<span class="sale-prod-price">' + money(p.price) + '</span></button>').join('') + '</div>'
+        : '<div class="sale-prod-empty">' + (q ? 'Nothing found in ' + esc(saleCategoryTab) : 'No ' + esc(saleCategoryTab) + ' products in stock') + '</div>');
+  }
 
   const pEl = document.getElementById('purchaseProduct');
   const oldP = pEl.value;
@@ -3958,7 +3995,7 @@ function refreshProdInfo(){
   if(!p || p.branch !== branch()){ box.textContent = 'Select a product to see its price and stock.'; return; }
   const inCart = (cart.find(c => c.productId === p.id) || {}).qty || 0;
   const left = p.qty - inCart;
-  box.innerHTML = `<span class="pn">${nm(p.name)}</span><span class="pr">${money(p.price)}</span>` +
+  box.innerHTML = `<span class="pn">${nm(p.name)}</span><span class="st">${esc(categoryTabOf(p))}</span><span class="pr">${money(p.price)}</span>` +
     `<span class="st ${left <= 2 ? 'low' : ''}">${left} in stock</span>` + (p.imei ? `<span class="st imei">IMEI: ${esc(p.imei)}</span>` : '');
 }
 
@@ -4219,12 +4256,16 @@ document.getElementById('saleSearch').addEventListener('input', e => {
   box.classList.remove('hidden');
   updateSelects();
 });
-window.pickSearchProduct = id => {
+window.pickSaleProduct = id => {
   const sel = document.getElementById('saleProduct');
   sel.value = id;
   sel.dispatchEvent(new Event('change'));
   document.getElementById('saleSearchResults').classList.add('hidden');
+  updateSelects(); // refresh the visible list highlight
+  sel.value = id;
+  refreshProdInfo(); syncSaleQty();
 };
+window.pickSearchProduct = window.pickSaleProduct;
 document.getElementById('saleProduct').addEventListener('change', refreshProdInfo);
 document.getElementById('saleSearch').addEventListener('input', () => setTimeout(refreshProdInfo, 0));
 
@@ -5495,7 +5536,19 @@ async function ensureDeliveryProduct(row, br){
     return ins.id;
   }
   const ex = state.products.find(p => !p.imei && p.name === row.name && (p.brand || '') === (row.brand || '') && (p.variant || '') === (row.variant || '') && (p.color || '') === (row.color || '') && normCategory(p.category) === normCategory(row.category));
-  if(ex) return ex.id;
+  if(ex){
+    // v4.69: Receive updates the sale price + category even when the
+    // product already exists in this showroom (Accessories / Accessories
+    // (Live Demo) are non-IMEI, so their price stayed old/zero in New
+    // Sale). Purchase price/stock still go through record_purchase.
+    const patch = { category: row.category || ex.category || 'Mobile' };
+    if(Number(row.salePrice || 0) > 0) patch.selling_price = row.salePrice;
+    const { error: uErr } = await sb.from('products').update(patch).eq('id', ex.id);
+    if(uErr) throw uErr;
+    ex.category = patch.category;
+    if(patch.selling_price) ex.price = patch.selling_price;
+    return ex.id;
+  }
   const { data: ins, error } = await sb.from('products').insert([{ branch_id: br.id, name: row.name, brand: row.brand || '', category: row.category || 'Mobile', variant: row.variant || '', color: row.color || '', imei: '', purchase_price: row.unitPrice, selling_price: row.salePrice, quantity: 0 }]).select('id').single();
   if(error) throw new Error(friendlyError(error));
   state.products.push({ id: ins.id, branch: br.name, branch_id: br.id, name: row.name, brand: row.brand || '', category: row.category || 'Mobile', imei: '', variant: row.variant || '', color: row.color || '', cost: row.unitPrice, price: row.salePrice, qty: 0 });
@@ -7787,7 +7840,7 @@ function renderReport(){
   </div>
   <div class="sheet-paper">
     <div class="sheet-head sheet-brand-head">
-      <img class="sheet-logo" src="brandshop-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo" width="64" height="64">
+      <img class="sheet-logo" src="brandshop-icon.svg?v=4.69" alt="SeaWave Brandshop Cafe logo" width="64" height="64">
       <div class="sheet-brand-text">
         <h3>${esc(branch())}</h3>
         <span class="sheet-title">SeaWave Brandshop Cafe Sales System</span>
@@ -10238,7 +10291,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.68';
+  var CURRENT_VERSION='4.69';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -10255,15 +10308,15 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   var releaseNoteTitle=document.getElementById('releaseNoteTitle');
   var releaseNoteList=document.getElementById('releaseNoteList');
   var RELEASE_NOTES={
-    '4.68':[
-      'Update notes now appear here after an update.',
-      'Admin can enter a back date. Managers use today\'s date.'
+    '4.69':[
+      'New Sale now shows stock and price for Mobile, Accessories, Mobile (Live Demo) and Accessories (Live Demo).',
+      'Tap a product in the list to select it.'
     ]
   };
   function setUpdateHrefs(){
     // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
     // even if the JS handler is dead; JS only improves it (cache clear).
-    var href=location.pathname+'?v='+(remoteVersion||'4.68')+'-'+Date.now();
+    var href=location.pathname+'?v='+(remoteVersion||'4.69')+'-'+Date.now();
     [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
   }
   var sideStatus=document.getElementById('updateStatusSide');
@@ -10516,7 +10569,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.68').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.69').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
