@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#5b103f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.67">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.67">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.67">
-<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.67">
+<link rel="manifest" href="manifest.webmanifest?v=4.68">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.68">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.68">
+<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.68">
 <meta name="apple-mobile-web-app-title" content="SeaWave Cafe">
-<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.67">
+<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.68">
 <title>SeaWave Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -780,6 +780,16 @@ body.dark .side-update .su-ver{color:#f8fafc}
 #updateBanner button{flex:0 0 auto}
 #updateNowBtn{background:linear-gradient(90deg,#c2410c,#701a4d);color:#fff;border:0;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:12px;font-size:16px;text-decoration:none;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2;pointer-events:auto}
 @media print{#updateBanner,.side-update,#checkUpdateBtn{display:none!important}}
+/* v4.68 small in-app update note: shown once after an update, dismissible */
+#releaseNote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:100001;width:min(94vw,460px);box-sizing:border-box;background:#fff7ed;color:#3d0a2e;border:1px solid rgba(234,88,12,.55);border-radius:16px;padding:14px 16px;box-shadow:0 18px 44px rgba(74,16,56,.28)}
+#releaseNote.hidden{display:none!important}
+#releaseNote .rn-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#releaseNote .rn-title{font-weight:900;font-size:15.5px;line-height:1.35}
+#releaseNote .rn-close{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:10px;background:#ffedd5;color:#701a4d;font-size:20px;font-weight:900;cursor:pointer;touch-action:manipulation}
+#releaseNote ul{margin:8px 0 12px;padding-left:20px;font-size:13.5px;line-height:1.5}
+#releaseNote .rn-ok{border:0;border-radius:11px;padding:10px 18px;background:linear-gradient(90deg,#701a4d,#c2410c);color:#fff;font-weight:900;cursor:pointer;min-height:44px;touch-action:manipulation}
+body.dark #releaseNote{background:#2a1023;color:#fff7ed;border-color:rgba(249,115,22,.65)}
+@media print{#releaseNote{display:none!important}}
 /* v4.53 force update: blocking screen until Update Now (Afia approved) */
 #forceUpdate{position:fixed;inset:0;z-index:100003;display:flex;align-items:flex-start;justify-content:center;background:#ffffff;padding:20px;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto}
 #forceUpdate.hidden{display:none!important}
@@ -851,7 +861,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </style>
 </head>
 <body>
-<div id="seawaveSplash" role="status" aria-label="Loading SeaWave Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo"><div class="sp-name">SeaWave Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<div id="seawaveSplash" role="status" aria-label="Loading SeaWave Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo"><div class="sp-name">SeaWave Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
 <script>(function(){var sp=document.getElementById('seawaveSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.67: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.67 hard fallback, no hang */})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
@@ -1113,10 +1123,10 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo">
   <div>
   <h1>SeaWave Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.67</p>
+  <p>Brandshop Cafe Sales System · Version 4.68</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1133,30 +1143,36 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <a id="updateNowBtn" href="./?v=4.67">Update Now</a>
+ <a id="updateNowBtn" href="./?v=4.68">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo">
   <div class="fu-name">SeaWave Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <a id="forceUpdateNowBtn" href="./?v=4.67">Update Now</a>
-   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.67">Tap here if Update Now does not work</a>
+   <a id="forceUpdateNowBtn" href="./?v=4.68">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.68">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
  </div>
 </div>
 
+<div id="releaseNote" class="hidden" role="status" aria-live="polite" aria-label="Update note">
+ <div class="rn-head"><div class="rn-title" id="releaseNoteTitle">What's new</div><button type="button" class="rn-close" id="releaseNoteClose" aria-label="Close update note">×</button></div>
+ <ul id="releaseNoteList"></ul>
+ <button type="button" class="rn-ok" id="releaseNoteOk">Got it</button>
+</div>
+
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo"></div>
    <h2>SeaWave Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1182,7 +1198,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo"><div><div class="side-brand-name">SeaWave Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.67</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo"><div><div class="side-brand-name">SeaWave Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.68</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1201,7 +1217,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.67</div>
+   <div class="su-ver">Version 4.68</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1903,7 +1919,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <div id="invoiceArea"></div>
 
-<footer>SeaWave Brandshop Cafe Sales System · Version 4.67 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>SeaWave Brandshop Cafe Sales System · Version 4.68 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -7771,7 +7787,7 @@ function renderReport(){
   </div>
   <div class="sheet-paper">
     <div class="sheet-head sheet-brand-head">
-      <img class="sheet-logo" src="brandshop-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo" width="64" height="64">
+      <img class="sheet-logo" src="brandshop-icon.svg?v=4.68" alt="SeaWave Brandshop Cafe logo" width="64" height="64">
       <div class="sheet-brand-text">
         <h3>${esc(branch())}</h3>
         <span class="sheet-title">SeaWave Brandshop Cafe Sales System</span>
@@ -10222,7 +10238,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.67';
+  var CURRENT_VERSION='4.68';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -10235,10 +10251,19 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   var forceNowBtn=document.getElementById('forceUpdateNowBtn');
   var forceSaveBtn=document.getElementById('forceSaveFirstBtn');
   var forceFallback=document.getElementById('forceUpdateFallback');
+  var releaseNote=document.getElementById('releaseNote');
+  var releaseNoteTitle=document.getElementById('releaseNoteTitle');
+  var releaseNoteList=document.getElementById('releaseNoteList');
+  var RELEASE_NOTES={
+    '4.68':[
+      'Update notes now appear here after an update.',
+      'Admin can enter a back date. Managers use today\'s date.'
+    ]
+  };
   function setUpdateHrefs(){
     // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
     // even if the JS handler is dead; JS only improves it (cache clear).
-    var href=location.pathname+'?v='+(remoteVersion||'4.67')+'-'+Date.now();
+    var href=location.pathname+'?v='+(remoteVersion||'4.68')+'-'+Date.now();
     [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
   }
   var sideStatus=document.getElementById('updateStatusSide');
@@ -10262,6 +10287,45 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     var b=e.target && e.target.closest ? e.target.closest('button') : null;
     if(b && /save|confirm/i.test(b.textContent||'') && b.id!=='forceSaveFirstBtn') formDirty=false;
   },true);
+
+  function releaseNoteSeen(){
+    try{ return localStorage.getItem('cafeReleaseNoteSeenVersion')===CURRENT_VERSION; }catch(e){ return false; }
+  }
+  function showReleaseNote(){
+    var notes=RELEASE_NOTES[CURRENT_VERSION];
+    if(!releaseNote || !notes || !notes.length || releaseNoteSeen()) return false;
+    if(forceBox && !forceBox.classList.contains('hidden')) return false;
+    if(releaseNoteTitle) releaseNoteTitle.textContent="What's new in Version "+CURRENT_VERSION;
+    if(releaseNoteList){
+      releaseNoteList.innerHTML='';
+      notes.forEach(function(note){
+        var li=document.createElement('li');
+        li.textContent=note;
+        releaseNoteList.appendChild(li);
+      });
+    }
+    releaseNote.classList.remove('hidden');
+    return true;
+  }
+  function dismissReleaseNote(){
+    try{ localStorage.setItem('cafeReleaseNoteSeenVersion',CURRENT_VERSION); }catch(e){}
+    if(releaseNote) releaseNote.classList.add('hidden');
+  }
+  window.__cafeReleaseNote={version:CURRENT_VERSION,notes:RELEASE_NOTES[CURRENT_VERSION]||[],show:showReleaseNote,dismiss:dismissReleaseNote};
+  var releaseNoteClose=document.getElementById('releaseNoteClose');
+  var releaseNoteOk=document.getElementById('releaseNoteOk');
+  if(releaseNoteClose) releaseNoteClose.addEventListener('click',dismissReleaseNote);
+  if(releaseNoteOk) releaseNoteOk.addEventListener('click',dismissReleaseNote);
+  // Show once after the 2-second splash. If the force-update screen is up,
+  // wait until it clears instead of covering it or losing the note.
+  setTimeout(function(){
+    if(showReleaseNote() || releaseNoteSeen()) return;
+    var tries=0;
+    var wait=setInterval(function(){
+      tries++;
+      if(showReleaseNote() || releaseNoteSeen() || tries>=120) clearInterval(wait);
+    },1000);
+  },2300);
 
   function showBanner(title,sub,showUpdate){
     if(!banner) return;
@@ -10452,7 +10516,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.67').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.68').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
