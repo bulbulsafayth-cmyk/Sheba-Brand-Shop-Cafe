@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#5b103f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.66">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.66">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.66">
-<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.66">
+<link rel="manifest" href="manifest.webmanifest?v=4.67">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.67">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.67">
+<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.67">
 <meta name="apple-mobile-web-app-title" content="SeaWave Cafe">
-<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.66">
+<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.67">
 <title>SeaWave Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -46,7 +46,7 @@ button.royal{background:linear-gradient(135deg,#701a4d,#c2410c);border-color:#70
 .sheet-head{text-align:center;border-bottom:2px solid #5b103f;padding-bottom:8px;margin-bottom:10px}
 .sheet-head h3{margin:0;font-size:22px;color:#5b103f}
 .sheet-title{display:inline-block;background:#5b103f;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 16px;margin-top:5px}
-/* v4.66 Daily Sales Sheet header: SeaWave logo + showroom name (Afia) */
+/* v4.67 Daily Sales Sheet header: SeaWave logo + showroom name (Afia) */
 .sheet-brand-head{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .sheet-logo{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:14px;flex:none}
 .sheet-brand-text{text-align:center;min-width:0}
@@ -719,7 +719,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#ffedd5;border-color:#fdba74;color:#7c2d12;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.66 splash: Tally Prime style white splash, big center SeaWave logo, exactly 2s on PC + mobile; print none */
+/* v4.67 splash: Tally Prime style white splash, big center SeaWave logo, exactly 2s on PC + mobile; print none */
 #seawaveSplash{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
 #seawaveSplash.hide{opacity:0;pointer-events:none}
 #seawaveSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
@@ -737,7 +737,7 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
    and a CSS fallback hides the splash even if JS timers are starved. */
 html.splashing #bgArt,html.splashing #rainBg,html.splashing #snowBurst,html.splashing #bgNames{display:none!important}
 html.splashing header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#seawaveSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.66 CSS fallback: gone at 2s even if JS timers starved */
+#seawaveSplash{animation:spAutoHide .25s ease 2s forwards} /* v4.67 CSS fallback: gone at 2s even if JS timers starved */
 @keyframes spAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
 
 /* v4.53 PC-light: Afia's PC browser hung on splash while mobile entered.
@@ -803,7 +803,7 @@ body.dark .side-update .su-ver{color:#f8fafc}
 body.force-update-open{overflow:hidden!important}
 @media print{#forceUpdate{display:none!important}}
 
-/* v4.66 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
+/* v4.67 Brandshop logo Option 2 (coffee bean + phone + signal): orange/plum theme everywhere (Afia) */
 :root{--navy:#3d0f31;--blue:#c2410c;--bg:#fff7ed;--muted:#7a5a6b;--orange:#c2410c;--plum:#701a4d;--plum-dark:#3d0a2e}
 body{color:#33101f}
 header{background:rgba(61,15,49,.94)!important;color:#fff}
@@ -851,8 +851,8 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </style>
 </head>
 <body>
-<div id="seawaveSplash" role="status" aria-label="Loading SeaWave Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.66" alt="SeaWave Brandshop Cafe logo"><div class="sp-name">SeaWave Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
-<script>(function(){var sp=document.getElementById('seawaveSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.66: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.66 hard fallback, no hang */})();</script>
+<div id="seawaveSplash" role="status" aria-label="Loading SeaWave Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo"><div class="sp-name">SeaWave Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<script>(function(){var sp=document.getElementById('seawaveSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.67: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.67 hard fallback, no hang */})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
  <defs>
@@ -1113,10 +1113,10 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.66" alt="SeaWave Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo">
   <div>
   <h1>SeaWave Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.66</p>
+  <p>Brandshop Cafe Sales System · Version 4.67</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1133,20 +1133,20 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <a id="updateNowBtn" href="./?v=4.66">Update Now</a>
+ <a id="updateNowBtn" href="./?v=4.67">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.66" alt="SeaWave Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo">
   <div class="fu-name">SeaWave Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <a id="forceUpdateNowBtn" href="./?v=4.66">Update Now</a>
-   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.66">Tap here if Update Now does not work</a>
+   <a id="forceUpdateNowBtn" href="./?v=4.67">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.67">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
@@ -1156,7 +1156,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.66" alt="SeaWave Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo"></div>
    <h2>SeaWave Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1182,7 +1182,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.66" alt="SeaWave Brandshop Cafe logo"><div><div class="side-brand-name">SeaWave Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.66</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo"><div><div class="side-brand-name">SeaWave Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.67</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1201,7 +1201,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.66</div>
+   <div class="su-ver">Version 4.67</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1348,7 +1348,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
        </div>
        <div class="pos-row" style="margin-top:10px">
         <input name="memo" id="saleMemo" placeholder="🧾 Memo No. (paper memo number, optional)">
-        <div><label class="lbl">Sale date</label><input type="date" name="saleDate" id="saleDate"></div>
+        <div><label class="lbl">Sale date</label><input type="date" name="saleDate" id="saleDate"><div class="small" id="saleDateNote">Back date entry is for Admin only. Manager entry date is today.</div></div>
        </div>
        <div class="adminOnly" style="margin-top:10px">
         <label class="lbl">Sell to a showroom (Admin only, optional)</label>
@@ -1536,7 +1536,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
     <span class="sell-step" id="sellStep3">3 · Confirm &amp; send</span>
     <button type="button" class="secondary sm" id="sellPreviewBtn" style="margin-left:auto">👁️ Preview</button>
    </div>
-   <label class="lbl">Delivery date <input type="date" id="sellDate"></label>
+   <label class="lbl">Delivery date <input type="date" id="sellDate"></label><div class="small">Admin back date allowed. Future date is not allowed.</div>
    <label class="lbl">1. Which showroom are you giving the products to?</label>
    <div id="sellCards" class="sell-cards"></div>
    <div class="sell-layout">
@@ -1731,6 +1731,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
      <label class="lbl">Card — received in which account?</label>
      <select id="payCardAccountSel" style="width:100%"><option>MTB Pos</option><option>City Bank Pos</option><option>Dutch Bangla Bank Pos</option><option>Ucbl Sheba Bs Cafe Pos</option><option>Brac Bank Pos</option><option>EBL Pos</option></select>
     </div>
+    <div><label class="lbl">Payment date<input name="payDate" id="payDate" type="date"></label><div class="small" id="payDateNote">Back date entry is for Admin only. Manager entry date is today.</div></div>
     <input name="note" placeholder="Note (optional)">
    </div>
    <div class="modal-actions">
@@ -1817,7 +1818,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
     <div class="formgrid">
       <input id="esCustomer" placeholder="Customer name">
       <input id="esPhone" placeholder="Customer phone">
-      <input id="esDate" type="date">
+      <div><label class="lbl">Sale date<input id="esDate" type="date"></label><div class="small" id="esDateNote">Back date entry is for Admin only.</div></div>
     </div>
     <h3 style="margin-top:16px">Step 2 — Product details</h3>
     <div class="formgrid">
@@ -1902,7 +1903,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <div id="invoiceArea"></div>
 
-<footer>SeaWave Brandshop Cafe Sales System · Version 4.66 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>SeaWave Brandshop Cafe Sales System · Version 4.67 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -1931,6 +1932,41 @@ const TZ = 'Asia/Dhaka';
 const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
 const today = () => dateFmt.format(new Date());
 const dateOf = iso => iso ? dateFmt.format(new Date(iso)) : '';
+// Admin-only back-date entry (Afia, 2026-12-30): Admin may enter today or
+// any earlier date, never future. Manager entry is today only; viewing
+// past reports stays allowed. Backdated rows use midday Dhaka time so the
+// calendar date never shifts in reports, sheet, stock or card chain.
+const isEntryDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && d <= today();
+const entryTs = d => d + 'T12:00:00+06:00';
+function entryDateAllowed(d, label){
+  if(!isEntryDate(d)){ alert(label + ' cannot be in the future. Select today' + (isAdmin() ? ' or a back date.' : '.')); return false; }
+  if(d < today() && !isAdmin()){ alert('Back date entry is for Admin only. Please use today\'s date.'); return false; }
+  return true;
+}
+async function moveInvoiceDate(invId, date){
+  if(!invId || !isEntryDate(date)) return false;
+  const ts = entryTs(date);
+  let ok = true, ids = [];
+  try { const { data } = await sb.from('sales').select('id').eq('invoice_id', invId); ids = (data || []).map(r => r.id); } catch(e){}
+  try { const { error } = await sb.from('sales').update({ created_at: ts }).eq('invoice_id', invId); if(error) throw error; } catch(e){ ok = false; }
+  try { await sb.from('invoices').update({ created_at: ts }).eq('id', invId); } catch(e){}
+  if(ids.length){ try { await sb.from('sale_payments').update({ created_at: ts }).in('sale_id', ids); } catch(e){} }
+  try { await sb.from('showroom_receipts').update({ created_at: ts }).eq('invoice_id', invId); } catch(e){}
+  return ok;
+}
+function applyEntryDateLocks(){
+  const admin = isAdmin(), t = today();
+  const sd = document.getElementById('saleDate');
+  if(sd){ sd.max = t; sd.min = admin ? '' : t; sd.disabled = !admin; if(!admin || !sd.value) sd.value = t; }
+  const sn = document.getElementById('saleDateNote');
+  if(sn) sn.textContent = admin ? 'Admin back date allowed. Future date is not allowed.' : 'Back date entry is for Admin only. Manager entry date is today.';
+  const sell = document.getElementById('sellDate');
+  if(sell){ sell.max = t; if(!sell.value) sell.value = t; }
+  const pd = document.getElementById('payDate');
+  if(pd){ pd.max = t; pd.min = admin ? (pd.dataset.min || '') : t; pd.disabled = !admin; if(!admin || !pd.value) pd.value = t; }
+  const pn = document.getElementById('payDateNote');
+  if(pn) pn.textContent = admin ? 'Admin back date allowed. Future date is not allowed.' : 'Back date entry is for Admin only. Manager entry date is today.';
+}
 const dateTimeOf = iso => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: TZ, hour12: true }) : '';
 const r2 = n => Math.round((Number(n)||0) * 100) / 100;
 const money = n => '৳' + Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2});
@@ -2235,6 +2271,7 @@ async function setSessionUI(expectedRole){
   userBadge.classList.remove('hidden');
   document.querySelectorAll('.adminOnly').forEach(el => el.classList.toggle('hidden', !isAdmin()));
   document.querySelectorAll('.managerOnly').forEach(el => el.classList.toggle('hidden', isAdmin()));
+  applyEntryDateLocks();
   document.getElementById('connectionStatus').textContent = '✅ Logged in';
   await loadBranchesFromSupabase();
   // v4.55 mobile-light: notice check runs after entry, never holds login.
@@ -4187,7 +4224,14 @@ document.getElementById('salesFilter').addEventListener('input', () => { salesLi
 document.getElementById('salesDate').value = today();
 document.getElementById('saleDate').value = today();
 document.getElementById('saleDate').max = today();
-document.getElementById('salesDate').addEventListener('change', () => { salesLimit = 100; renderSales(); });
+{ const sd = document.getElementById('sellDate'); if(sd){ sd.value = today(); sd.max = today(); sd.addEventListener('change', () => renderSellLines()); } }
+applyEntryDateLocks();
+document.getElementById('salesDate').addEventListener('change', () => {
+  salesLimit = 100;
+  const v = document.getElementById('salesDate').value;
+  if(v && !historyAll && historyCutoff() && v < dateOf(historyCutoff())){ historyAll = true; loadProductsOnline(); }
+  renderSales();
+});
 document.getElementById('salesTodayBtn').addEventListener('click', () => { document.getElementById('salesDate').value = today(); salesLimit = 100; renderSales(); });
 document.getElementById('salesAllDatesBtn').addEventListener('click', () => { document.getElementById('salesDate').value = ''; salesLimit = 100; renderSales(); });
 
@@ -4336,7 +4380,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
   const customer = toShowroomId ? branchName(toShowroomId) : String(f.get('customer') || '').trim();
   if(paid < t.total && !customer){ alert('Enter the customer name to sell on credit.'); return; }
   const saleDate = String(f.get('saleDate') || '').trim() || today();
-  if(saleDate > today()){ alert('Sale date cannot be in the future.'); return; }
+  if(!entryDateAllowed(saleDate, 'Sale date')) return;
 
   // Preview first (Afia, 2026-12-14): show the whole sale and save only
   // after Confirm in the preview modal.
@@ -4352,7 +4396,7 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
       </div>`;
     }).join('');
     document.getElementById('saleSavePreviewBody').innerHTML = `
-      <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(saleDate)}${String(f.get('memo') || '').trim() ? ' &nbsp; <strong>Memo No.:</strong> ' + esc(String(f.get('memo')).trim()) : ''}</p>
+      <p><strong>Branch:</strong> ${esc(branch())} &nbsp; <strong>Date:</strong> ${esc(saleDate)}${saleDate < today() ? ' <strong>(Back date entry)</strong>' : ''}${String(f.get('memo') || '').trim() ? ' &nbsp; <strong>Memo No.:</strong> ' + esc(String(f.get('memo')).trim()) : ''}</p>
       <p><strong>Customer:</strong> ${nm(customer || 'Walk-in')}${String(f.get('phone') || '').trim() ? ' &nbsp; <strong>Phone:</strong> ' + esc(String(f.get('phone')).trim()) : ''}</p>
       ${itemRows}
       <p><strong>Payment:</strong> ${nm(getSalePaymentMethod())}</p>
@@ -4428,25 +4472,16 @@ document.getElementById('saleForm').addEventListener('submit', async e => {
         alert('Sale saved, KINTU memo number save hoyni — memo_no column-er SQL chalano hoyeche kina dekhen.');
       }
     }
-    if(saleDate !== today()){
-      // Backdated entry: move the sale rows to the chosen date (midday
-      // Dhaka time so the calendar date never shifts). Reports read
-      // created_at, so the sale lands on that day everywhere.
-      if(invId){
-        try {
-          const { error: dateErr } = await sb.from('sales')
-            .update({ created_at: saleDate + 'T12:00:00+06:00' }).eq('invoice_id', invId);
-          if(dateErr) throw dateErr;
-        } catch(dateErr2){
-          alert('Sale saved, but its date could not be changed to ' + saleDate + ' — it is saved with today\'s date.');
-        }
-      } else {
-        alert('Sale saved, but its date could not be changed to ' + saleDate + ' — it is saved with today\'s date.');
-      }
-    }
     if(toShowroomId) await createShowroomReceipts(toShowroomId, br.id, invId, cart);
+    if(saleDate !== today()){
+      const moved = invId ? await moveInvoiceDate(invId, saleDate) : false;
+      if(!moved) alert('Sale saved, but its date could not be changed to ' + saleDate + ' — it is saved with today\'s date. Please tell Admin.');
+      if(!historyAll && historyCutoff() && saleDate < dateOf(historyCutoff())) historyAll = true;
+    }
     form.reset();
     document.getElementById('saleDate').value = today();
+    applyEntryDateLocks();
+    document.getElementById('salesDate').value = saleDate;
     cart = [];
     document.getElementById('saleSearch').value = '';
     await loadProductsOnline();
@@ -4526,6 +4561,7 @@ window.openPay = key => {
     `Total: ${money(d.total)} · Paid: ${money(d.paid)} · <span class="due">Due: ${money(d.due)}</span>`;
   const el = document.getElementById('payForm').elements;
   el.amount.value = d.due; el.amount.max = d.due; el.note.value = '';
+  { const pd = document.getElementById('payDate'); if(pd){ pd.dataset.min = d.date || ''; pd.value = today(); } applyEntryDateLocks(); }
   el.payment.value = 'Cash';
   document.getElementById('payBankAccountSel').selectedIndex = 0;
   document.getElementById('payCardAccountSel').selectedIndex = 0;
@@ -4549,6 +4585,9 @@ document.getElementById('payForm').addEventListener('submit', async e => {
   if(!Number.isFinite(amount) || amount <= 0 || amount > payTarget.due + 0.005){
     alert('Amount must be between 0 and ' + money(payTarget.due) + '.'); return;
   }
+  const payDate = String(document.getElementById('payDate')?.value || '').trim() || today();
+  if(!entryDateAllowed(payDate, 'Payment date')) return;
+  if(payTarget.date && payDate < payTarget.date){ alert('Payment date cannot be before the sale date (' + payTarget.date + ').'); return; }
   const br = currentBranchRow();
   if(!br){ alert('Branch ID not found.'); return; }
   const btn = form.querySelector('button[type=submit]');
@@ -4558,6 +4597,10 @@ document.getElementById('payForm').addEventListener('submit', async e => {
     : payMethod === 'Card' ? 'Card (' + document.getElementById('payCardAccountSel').value + ')'
     : payMethod;
   try {
+    const paySaleIds = payTarget.invoiceId
+      ? state.sales.filter(x => x.invoiceId === payTarget.invoiceId).map(x => x.id)
+      : (payTarget.saleId ? [payTarget.saleId] : []);
+    const oldPayIds = new Set((state.salePayments || []).filter(x => paySaleIds.includes(x.saleId)).map(x => x.id));
     await rpcData('collect_due', {
       p_branch_id: br.id,
       p_invoice_id: payTarget.invoiceId || null,
@@ -4566,6 +4609,19 @@ document.getElementById('payForm').addEventListener('submit', async e => {
       p_payment_method: payMethodFull,
       p_note: String(f.get('note') || '').trim() || null
     });
+    if(payDate !== today() && paySaleIds.length){
+      try {
+        const { data: newPays, error: npErr } = await sb.from('sale_payments').select('id').in('sale_id', paySaleIds);
+        if(npErr) throw npErr;
+        const fresh = (newPays || []).map(x => x.id).filter(id => !oldPayIds.has(id));
+        if(!fresh.length) throw new Error('new payment row not found');
+        const { error: pdErr } = await sb.from('sale_payments').update({ created_at: entryTs(payDate) }).in('id', fresh);
+        if(pdErr) throw pdErr;
+        if(!historyAll && historyCutoff() && payDate < dateOf(historyCutoff())) historyAll = true;
+      } catch(pdErr2){
+        alert('Payment received, but its date could not be changed to ' + payDate + ' — it is saved with today\'s date. Please tell Admin.');
+      }
+    }
     document.getElementById('payModal').classList.add('hidden');
     payTarget = null;
     await loadProductsOnline();
@@ -4868,6 +4924,8 @@ window.editSale = id => {
   editSaleId = id; esPayReady = false; esPrevPayable = null;
   const set = (el, v) => { document.getElementById(el).value = v; };
   set('esCustomer', s.customer || ''); set('esPhone', s.phone || ''); set('esDate', s.date);
+  { const ed = document.getElementById('esDate'); ed.max = today(); ed.min = isAdmin() ? '' : s.date; ed.disabled = !isAdmin();
+    const en = document.getElementById('esDateNote'); if(en) en.textContent = isAdmin() ? 'Admin back date allowed. Future date is not allowed.' : 'Back date entry is for Admin only. Sale date cannot be changed.'; }
   set('esProduct', s.name + (s.variant ? ' ' + s.variant : '') + (s.imei ? ' · ' + s.imei : ''));
   // Old sales saved Promo as a discount type (Afia, 2026-12-20): move it
   // into the Promo fields and clear the discount; Promo is deducted
@@ -4936,13 +4994,23 @@ document.getElementById('esSaveBtn').addEventListener('click', async () => {
   }
   if(payParts.some(x => /^installment \(\s*\)$/i.test(x.m))){ alert('Type the installment name.'); return; }
   const paymentMethod = payParts.length ? payParts.map(x => x.m + ' ৳' + x.a).join(' + ') : 'Cash';
-  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount: r2(discount), promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: paymentMethod, paid_amount: total, created_at: get('esDate') + 'T12:00:00+06:00' };
+  const esDateVal = isAdmin() ? (get('esDate') || s.date) : s.date;
+  if(isAdmin() && !entryDateAllowed(esDateVal, 'Sale date')) return;
+  if(!isAdmin() && get('esDate') && get('esDate') !== s.date){ alert('Back date entry is for Admin only. Sale date cannot be changed.'); return; }
+  const upd = { customer_name: get('esCustomer'), customer_phone: get('esPhone'), unit_price: price, discount: r2(discount), promo_amount: promo, promo_company: promo > 0 ? promoCompany : null, payment_method: paymentMethod, paid_amount: total, created_at: entryTs(esDateVal) };
   try {
     const { error } = await sb.from('sales').update(upd).eq('id', editSaleId);
     if(error) throw error;
     const dt = discount > 0 ? 'Reference (' + get('esReferenceName') + ')' : null;
     const { error: dtErr } = await sb.from('sales').update({ discount_type: dt }).eq('id', editSaleId);
     if(dtErr) alert('Sale updated, but discount type was not saved.');
+    if(esDateVal !== s.date){
+      let moved = true;
+      if(s.invoiceId) moved = await moveInvoiceDate(s.invoiceId, esDateVal);
+      else { try { await sb.from('sale_payments').update({ created_at: entryTs(esDateVal) }).eq('sale_id', editSaleId); } catch(e){} }
+      if(!moved) alert('Sale updated, but the full invoice date could not be changed to ' + esDateVal + '. Please tell Admin.');
+      if(!historyAll && historyCutoff() && esDateVal < dateOf(historyCutoff())) historyAll = true;
+    }
     document.getElementById('editSaleModal').classList.add('hidden');
     await loadProductsOnline();
     alert('Sale updated.');
@@ -5429,12 +5497,13 @@ window.receiveDelivery = async (deliveryId, btn) => {
   // this the purchase history would record the supplier as '—'.
   const supplierName = fromName === '—' ? 'Admin' : fromName;
   const me = (currentUser && (currentUser.full_name || currentUser.email)) || '';
+  const bizDate = rows[0].date && rows[0].date < today() ? rows[0].date : null;
   let step = 'claim';
   try {
     for(const row of rows){
       // Claim this row first (only unreceived rows can be claimed), so a retry
       // or a second session never processes the same row twice.
-      const now = new Date().toISOString();
+      const now = bizDate ? entryTs(bizDate) : new Date().toISOString();
       const { data: claimed, error: cErr } = await sb.from('showroom_receipts')
         .update({ received_at: now, received_by: me }).eq('id', row.id).is('received_at', null).select('id');
       if(cErr) throw cErr;
@@ -5451,7 +5520,7 @@ window.receiveDelivery = async (deliveryId, btn) => {
           // ourselves (same fields the RPC writes; Undo matches on them).
           const { error: qErr } = await sb.from('products').update({ quantity: row.qty }).eq('id', pid);
           if(qErr) throw qErr;
-          const { error: pErr } = await sb.from('purchases').insert([{ branch_id: br.id, product_id: pid, quantity: row.qty, unit_cost: row.unitPrice, supplier_name: supplierName }]);
+          const { error: pErr } = await sb.from('purchases').insert([{ branch_id: br.id, product_id: pid, quantity: row.qty, unit_cost: row.unitPrice, supplier_name: supplierName, ...(bizDate ? { created_at: entryTs(bizDate) } : {}) }]);
           // Purchase history is best-effort: a manager's direct insert can be
           // refused by row-level security (seen 2026-12-14) and must not
           // block the whole Receive — the stock quantity above is what
@@ -5459,6 +5528,13 @@ window.receiveDelivery = async (deliveryId, btn) => {
           if(pErr) console.warn('Purchase history row not written:', pErr.message || pErr);
         } else {
           await rpcData('record_purchase', { p_branch_id: br.id, p_product_id: pid, p_quantity: row.qty, p_unit_cost: row.unitPrice, p_supplier_name: supplierName });
+          if(bizDate){
+            try {
+              const { data: latest } = await sb.from('purchases').select('id').eq('branch_id', br.id).eq('product_id', pid)
+                .eq('quantity', row.qty).eq('unit_cost', row.unitPrice).order('created_at', { ascending: false }).limit(1);
+              if(latest && latest[0]) await sb.from('purchases').update({ created_at: entryTs(bizDate) }).eq('id', latest[0].id);
+            } catch(e){}
+          }
         }
       } catch(err){
         // Roll the claim back so the row shows up again and can be retried.
@@ -5913,6 +5989,10 @@ function sellToday(){
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+function chosenSellDate(){
+  const el = document.getElementById('sellDate');
+  return (el && el.value) || today();
+}
 
 function renderSellShowroom(){
   if(!isAdmin()) return;
@@ -6010,7 +6090,7 @@ function renderSellLines(){
     body.innerHTML = !sellToId ? '<div class="empty">Select a showroom to start.</div>'
       : `<div>From: <strong>${esc((currentBranchRow() || {}).name || '—')}</strong></div>`
       + `<div>To: <strong>${esc(branchName(sellToId))}</strong></div>`
-      + `<div>Date: <strong>${esc(sellToday())}</strong></div>`
+      + `<div>Date: <strong>${esc(chosenSellDate())}${chosenSellDate() < today() ? ' (Back date entry)' : ''}</strong></div>`
       + `<div>Products: <strong>${sellLines.length}</strong></div>`
       + `<div>Total quantity: <strong>${totalQty}</strong></div>`
       + `<div>Total amount: <strong>${money(total)}</strong></div>`
@@ -6030,12 +6110,13 @@ function sellPreviewHtml(){
   const totalQty = sellLines.reduce((a, l) => a + l.qty, 0);
   const total = r2(sellLines.reduce((a, l) => a + l.purchasePrice * l.qty, 0));
   const rows = sellLines.map((l, i) => `<tr><td>${i + 1}</td><td>${nm(l.name)}${l.variant ? ' ' + esc(l.variant) : ''}${l.color ? ' ' + esc(l.color) : ''}${l.brand ? '<div class="small">' + esc(l.brand) + '</div>' : ''}${l.imei ? '<div class="small">IMEI: ' + esc(l.imei) + '</div>' : ''}</td><td>${l.qty}</td><td>${money(l.purchasePrice)}</td><td>${money(l.salePrice)}</td><td>${money(r2(l.purchasePrice * l.qty))}</td></tr>`);
-  return `<p><strong>From:</strong> ${esc((currentBranchRow() || {}).name || '—')} &nbsp; <strong>To:</strong> ${esc(branchName(sellToId))} &nbsp; <strong>Date:</strong> ${esc(sellToday())}</p>`
+  return `<p><strong>From:</strong> ${esc((currentBranchRow() || {}).name || '—')} &nbsp; <strong>To:</strong> ${esc(branchName(sellToId))} &nbsp; <strong>Date:</strong> ${esc(chosenSellDate())}${chosenSellDate() < today() ? ' (Back date entry)' : ''}</p>`
     + table(rows, ['SL', 'Product', 'Qty', 'Purchase Price', 'Sale Price', 'Amount'])
     + `<p><strong>Total:</strong> ${totalQty} pcs &nbsp; <strong>Total amount:</strong> ${money(total)} &nbsp; <strong>Due:</strong> ${money(total)}</p>`
     + `<p class="small">Everything goes on credit — the full amount will remain due from the showroom.</p>`;
 }
 function openSellPreview(){
+  if(!entryDateAllowed(chosenSellDate(), 'Delivery date')) return;
   if(!sellToId){ alert('Select a showroom first.'); return; }
   if(!sellLines.length){ alert('Add at least one product.'); return; }
   if(sellLines.some(l => deliveryImeiBlock(l))){ alert(DELIVERY_IMEI_MSG); return; }
@@ -6530,6 +6611,8 @@ document.getElementById('sellSendBtn').addEventListener('click', async () => {
   if(!sellToId){ alert('Select a showroom first.'); return; }
   if(!sellLines.length){ alert('Add at least one product.'); return; }
   if(sellLines.some(l => deliveryImeiBlock(l))){ alert(DELIVERY_IMEI_MSG); return; }
+  const deliveryDate = chosenSellDate();
+  if(!entryDateAllowed(deliveryDate, 'Delivery date')) return;
   const br = currentBranchRow();
   if(!br){ alert('Branch ID not found.'); return; }
   const btn = document.getElementById('sellSendBtn');
@@ -6613,10 +6696,10 @@ document.getElementById('sellSendBtn').addEventListener('click', async () => {
       p_customer_phone: null
     });
     await createShowroomReceipts(sellToId, br.id, invId, merged);
-    const sellDateVal = (document.getElementById('sellDate') || {}).value;
-    if(sellDateVal && sellDateVal !== today()){
-      try { await sb.from('sales').update({ created_at: sellDateVal + 'T12:00:00+06:00' }).eq('invoice_id', invId); } catch(e){}
-      try { await sb.from('showroom_receipts').update({ created_at: sellDateVal + 'T12:00:00+06:00' }).eq('invoice_id', invId); } catch(e){}
+    if(deliveryDate !== today()){
+      const moved = invId ? await moveInvoiceDate(invId, deliveryDate) : false;
+      if(!moved) alert('Delivery sent, but its date could not be changed to ' + deliveryDate + ' — it is saved with today\'s date. Please tell Admin.');
+      if(!historyAll && historyCutoff() && deliveryDate < dateOf(historyCutoff())) historyAll = true;
     }
     const sentTo = branchName(sellToId);
     const sentLines = sellLines.map(l => ({ ...l }));
@@ -6628,7 +6711,7 @@ document.getElementById('sellSendBtn').addEventListener('click', async () => {
     lastSellChallan = {
       fromName: br.name,
       toName: sentTo,
-      date: (sale && sale.createdAt ? challanDateStr(sale.createdAt) : '') || sellToday(),
+      date: challanDateStr(entryTs(deliveryDate)),
       challanNo: sale && sale.invoiceNo ? invLabel(sale.invoiceNo, sale.invoiceId) : 'CH-' + String(invId || '').slice(0, 8).toUpperCase(),
       copy: 'Office Copy',
       lines: sentLines.map(l => ({ name: l.name, brand: l.brand, variant: l.variant, color: l.color, imei: l.imei, qty: l.qty, price: l.purchasePrice })),
@@ -6638,7 +6721,7 @@ document.getElementById('sellSendBtn').addEventListener('click', async () => {
     const rows = sentLines.map(l => `<tr><td>${nm(l.name)}${l.variant ? ' ' + esc(l.variant) : ''}${l.color ? ' ' + esc(l.color) : ''}${l.imei ? '<div class="small">IMEI: ' + esc(l.imei) + '</div>' : ''}<div class="small">${esc(l.brand || '')}</div></td><td>${l.qty}</td><td>${money(l.purchasePrice)}<div class="small">Sale: ${money(l.salePrice)}</div></td><td>${money(r2(l.purchasePrice * l.qty))}</td></tr>`).join('');
     document.getElementById('sellSuccessBody').innerHTML =
       `<div>To: <strong>${esc(sentTo)}</strong></div>`
-      + `<div>Date: <strong>${esc(sellToday())}</strong></div>`
+      + `<div>Date: <strong>${esc(chosenSellDate())}${chosenSellDate() < today() ? ' (Back date entry)' : ''}</strong></div>`
       + '<table class="bulk-table" style="margin-top:10px"><thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + `<div style="margin-top:8px">Total: <strong>${money(sentTotal)}</strong> · Due: <strong>${money(sentTotal)}</strong></div>`;
     syncSellLock();
@@ -6654,6 +6737,7 @@ document.getElementById('sellPrintBtn').addEventListener('click', () => {
   printChallanHtml(deliveryChallanHtml({ ...lastSellChallan, copy }));
 });
 document.getElementById('sellNewBtn').addEventListener('click', () => {
+  { const sd = document.getElementById('sellDate'); if(sd){ sd.value = today(); sd.max = today(); } }
   lastSellSaleId = null;
   lastSellChallan = null;
   sellToId = '';
@@ -6980,7 +7064,9 @@ async function loadCardReport(date, force){
   try {
     const y = new Date(date + 'T12:00:00'); y.setDate(y.getDate() - 1);
     const yesterday = dateFmt.format(y);
-    const start = new Date('2026-12-01T00:00:00+06:00');
+    const startD = new Date(date + 'T12:00:00'); startD.setDate(startD.getDate() - 370);
+    const startStr = dateFmt.format(startD) < '2026-12-01' ? dateFmt.format(startD) : '2026-12-01';
+    const start = new Date(startStr + 'T00:00:00+06:00');
     const end = new Date(new Date(date + 'T00:00:00+06:00').getTime() + 24 * 60 * 60 * 1000);
     await loadChargeRates();
     const [saleRows, transitRows] = await Promise.all([
@@ -7034,7 +7120,7 @@ async function loadCardReport(date, force){
       let chainParts = [];
       {
         const first = priorRows[0] || null;
-        let cursor = first ? first.transit_date : '2026-12-01';
+        let cursor = first ? first.transit_date : startStr;
         chainOpening = first ? Number(first.opening || 0) : 0;
         if(first && first.opening_breakdown) chainParts = parseBreakdownParts(first.opening_breakdown);
         while(cursor < date){
@@ -7247,6 +7333,7 @@ window.openSettlement = (branchId) => {
   ov.classList.remove('hidden');
 };
 window.confirmSettlement = async (branchId) => {
+  if(!entryDateAllowed(repDateVal(), 'Settlement date')) return;
   const r = (cardReportRows || []).find(x => x.branchId === branchId);
   if(!r) return;
   const parts = parseBreakdownParts(r.openingBreakdown || r.remarks || '');
@@ -7311,6 +7398,8 @@ window.saveCardTransit = async () => {
   if(!Number.isFinite(opening) || opening < 0 || !Number.isFinite(credit) || credit < 0 || !Number.isFinite(charge) || charge < 0){ alert('Enter valid opening, credit and charge amounts.'); return; }
   const breakdown = String(document.getElementById('cardOpeningBreakdown')?.value || '').trim();
   const creditDate = String(document.getElementById('cardCreditDate')?.value || '').trim() || null;
+  if(!entryDateAllowed(repDateVal(), 'Transit date')) return;
+  if(creditDate && !entryDateAllowed(creditDate, 'Credit date')) return;
   try {
     const { error } = await sb.from('card_transit').upsert(
       [{ branch_id: br.id, transit_date: repDateVal(), opening, opening_breakdown: breakdown, credit_amount: credit, credit_date: creditDate, charge }],
@@ -7560,7 +7649,7 @@ async function loadDailySheet(date, force){
       } catch(e){ dailyNote += ' Memo numbers are not shown yet — the memo_no column SQL has not been run.'; }
     }
     const rangeStartDate = new Date(date + 'T12:00:00');
-    rangeStartDate.setDate(rangeStartDate.getDate() - 62);
+    rangeStartDate.setDate(rangeStartDate.getDate() - 370); // back-date entries still join the opening chain
     const rangeStart = dateFmt.format(rangeStartDate);
     let expRows = [], cashRows = [];
     try {
@@ -7682,7 +7771,7 @@ function renderReport(){
   </div>
   <div class="sheet-paper">
     <div class="sheet-head sheet-brand-head">
-      <img class="sheet-logo" src="brandshop-icon.svg?v=4.66" alt="SeaWave Brandshop Cafe logo" width="64" height="64">
+      <img class="sheet-logo" src="brandshop-icon.svg?v=4.67" alt="SeaWave Brandshop Cafe logo" width="64" height="64">
       <div class="sheet-brand-text">
         <h3>${esc(branch())}</h3>
         <span class="sheet-title">SeaWave Brandshop Cafe Sales System</span>
@@ -8139,6 +8228,7 @@ window.syncExpParticular = () => {
   if(sel && inp) inp.style.display = sel.value === 'Other (type)' ? '' : 'none';
 };
 window.addDailyExpense = async () => {
+  if(!entryDateAllowed(repDateVal(), 'Expense date')) return;
   const br = currentBranchRow();
   if(!br){ alert('Branch ID not found.'); return; }
   const selVal = String(document.getElementById('expParticularSel')?.value || '').trim();
@@ -8154,6 +8244,7 @@ window.addDailyExpense = async () => {
   } catch(err){ alert('Expense could not be saved: ' + friendlyError(err) + ' — check whether the v1.31 expenses SQL has been run.'); }
 };
 window.deleteDailyExpense = async (id) => {
+  if(!entryDateAllowed(repDateVal(), 'Expense date')) return;
   if(!confirm('Delete this expense?')) return;
   try {
     const { error } = await sb.from('expenses').delete().eq('id', id);
@@ -8163,6 +8254,7 @@ window.deleteDailyExpense = async (id) => {
   } catch(err){ alert('Expense could not be deleted: ' + friendlyError(err)); }
 };
 window.saveDailyCash = async () => {
+  if(!entryDateAllowed(repDateVal(), 'Cash date')) return;
   const br = currentBranchRow();
   if(!br){ alert('Branch ID not found.'); return; }
   const opening = parseNum(document.getElementById('cashOpening')?.value);
@@ -8218,6 +8310,7 @@ document.querySelectorAll('.rep-card').forEach(btn => btn.addEventListener('clic
   if(t === 'tally') loadTallyExport();
 }));
 window.saveDailyTarget = async () => {
+  if(!entryDateAllowed(repDateVal(), 'Target date')) return;
   const qty = Number(document.getElementById('dtQty').value || 0);
   const value = Number(document.getElementById('dtValue').value || 0);
   localStorage.setItem('dailyTarget-' + branch() + '-' + repDateVal(), JSON.stringify({ qty, value }));
@@ -8854,7 +8947,7 @@ window.saveTallyMappings = async () => {
   await loadTallyExport();
 };
 
-// Day-End Send pilot (Afia approved, v4.66): Admin sends ONE showroom's
+// Day-End Send pilot (Afia approved, v4.67): Admin sends ONE showroom's
 // ONE day of sales vouchers (same tallyBuildVouchers data as Tally
 // Export: Sales at full MRP, Promo/Discount/EMI ledgers, Tally stock
 // names) to SeaWave Accounting Software. Rows go to apex_sync_vouchers in the
@@ -9097,7 +9190,7 @@ window.cafeDayEndSend = async () => {
 window.loadTallyExport = async () => {
   const box = document.getElementById('dailyTallyWrap');
   if(!box) return;
-  // v4.66 (Afia): Tally Export removed; only Send to SeaWave Accounting Software stays.
+  // v4.67 (Afia): Tally Export removed; only Send to SeaWave Accounting Software stays.
   if(!isAdmin()){ box.innerHTML = '<div class="empty">Send to SeaWave Accounting Software is for Admin only.</div>'; return; }
   box.innerHTML = cafeDayEndPanelHtml();
   return;
@@ -9358,7 +9451,7 @@ document.getElementById('shareReportBtn').addEventListener('click', async () => 
   } catch(e){ if(e && e.name !== 'AbortError') alert('Could not share picture.'); }
 });
 document.getElementById('repToday').addEventListener('click', () => { const el = repDateEl(); if(el){ el.value = today(); renderReport(); } });
-repDateEl().addEventListener('change', () => renderReport());
+repDateEl().addEventListener('change', () => { const v = repDateVal(); if(v && !historyAll && historyCutoff() && v < dateOf(historyCutoff())){ historyAll = true; loadProductsOnline(); } renderReport(); });
 
 
 // ========== STORAGE GUARD (Admin only, v4.28) ==========
@@ -10129,7 +10222,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.66';
+  var CURRENT_VERSION='4.67';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -10145,7 +10238,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   function setUpdateHrefs(){
     // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
     // even if the JS handler is dead; JS only improves it (cache clear).
-    var href=location.pathname+'?v='+(remoteVersion||'4.66')+'-'+Date.now();
+    var href=location.pathname+'?v='+(remoteVersion||'4.67')+'-'+Date.now();
     [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
   }
   var sideStatus=document.getElementById('updateStatusSide');
@@ -10234,7 +10327,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   }
 
   function fetchRemoteVersion(){
-    // v4.66 phone fix: read the tiny version.json first (a few bytes, fast
+    // v4.67 phone fix: read the tiny version.json first (a few bytes, fast
     // on mobile data) instead of downloading the whole page. The old
     // full-page check was slow on phones and often never finished before
     // the app was closed, so "New version available" never appeared.
@@ -10261,7 +10354,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 
   function checkForUpdate(manual){
     var now=Date.now();
-    if(!manual && now-lastCheck<60*1000) return Promise.resolve(false); // v4.66: 1-min throttle so phone foreground checks actually run
+    if(!manual && now-lastCheck<60*1000) return Promise.resolve(false); // v4.67: 1-min throttle so phone foreground checks actually run
     if(!manual && navigator.onLine===false) return Promise.resolve(false); // offline: no false block
     lastCheck=now;
     if(manual) setChecking(true);
@@ -10359,7 +10452,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.66').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.67').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
@@ -10377,7 +10470,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       });
       if(reg.update) reg.update().catch(function(){});
       // Silent check on open, then hourly and when the app comes back to front.
-      setTimeout(function(){ checkForUpdate(false); },3000); // v4.66: right after the 2s splash; version.json is tiny so entry is not slowed
+      setTimeout(function(){ checkForUpdate(false); },3000); // v4.67: right after the 2s splash; version.json is tiny so entry is not slowed
       setInterval(function(){ checkForUpdate(false); },15*60*1000);
       document.addEventListener('visibilitychange',function(){
         if(!document.hidden){ if(reg.update) reg.update().catch(function(){}); checkForUpdate(false); }
@@ -10386,7 +10479,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
       window.addEventListener('focus',function(){ checkForUpdate(false); });
     }).catch(function(){
       // No service worker (e.g. file://) — the button still checks the live version.
-      setTimeout(function(){ checkForUpdate(false); },3000); // v4.66: right after the 2s splash; version.json is tiny so entry is not slowed
+      setTimeout(function(){ checkForUpdate(false); },3000); // v4.67: right after the 2s splash; version.json is tiny so entry is not slowed
     });
   }
 })();
