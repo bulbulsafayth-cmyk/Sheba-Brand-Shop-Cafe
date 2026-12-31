@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#5b103f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest?v=4.70">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.70">
-<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.70">
-<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.70">
+<link rel="manifest" href="manifest.webmanifest?v=4.71">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.71">
+<link rel="icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.71">
+<link rel="shortcut icon" type="image/svg+xml" href="brandshop-icon.svg?v=4.71">
 <meta name="apple-mobile-web-app-title" content="SeaWave Cafe">
-<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.70">
+<link rel="apple-touch-icon" href="brandshop-icon.svg?v=4.71">
 <title>SeaWave Brandshop Cafe Sales System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -741,19 +741,28 @@ body.winter .tabs button.active{box-shadow:inset 0 4px 0 #ffffff,0 6px 16px rgba
 #winterBtn[aria-pressed="true"]{background:#ffedd5;border-color:#fdba74;color:#7c2d12;font-weight:800}
 @media print{#snowBurst,#winterBtn{display:none!important}body.winter header::before,body.winter .sidebar::before,body.winter .card::before,body.winter .panel::before,body.winter .login-card-new::before{display:none!important}}
 
-/* v4.67 splash: Tally Prime style white splash, big center SeaWave logo, exactly 2s on PC + mobile; print none */
-#seawaveSplash{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .45s ease}
+/* v4.71 splash: small white box, coffee-shell logo with the phone coming
+   out and going back in, name + credit, exactly 2s on PC + mobile; print none */
+#seawaveSplash{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:linear-gradient(150deg,#ffffff 0%,#fff7ed 55%,#fdf2f8 100%);transition:opacity .45s ease}
 #seawaveSplash.hide{opacity:0;pointer-events:none}
-#seawaveSplash .sp-card{text-align:center;padding:28px 34px;animation:spIn .55s cubic-bezier(.2,.9,.3,1.15) both}
-#seawaveSplash .sp-logo{width:min(52vw,230px);height:min(52vw,230px);border-radius:38px;background:#fff;padding:8px;box-sizing:border-box;box-shadow:0 14px 38px rgba(74,16,56,.14),0 0 0 1px rgba(234,88,12,.45)}
-#seawaveSplash .sp-name{margin-top:20px;color:#4a1038;font-size:clamp(20px,4.6vw,30px);font-weight:800;letter-spacing:.4px}
-#seawaveSplash .sp-sub{margin-top:5px;color:#c2410c;font-size:12px;font-weight:700;letter-spacing:3.2px;text-transform:uppercase}
-#seawaveSplash .sp-bar{width:168px;height:4px;margin:20px auto 0;border-radius:99px;background:rgba(74,16,56,.12);overflow:hidden}
-#seawaveSplash .sp-bar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,#c2410c,#701a4d);animation:spLoad 1.4s ease-in-out infinite}
-#seawaveSplash .sp-credit{margin-top:16px;color:#475569;font-size:12.5px;font-weight:600;letter-spacing:.3px}
+#seawaveSplash .sp-card{width:min(88vw,400px);box-sizing:border-box;text-align:center;background:#ffffff;border:1px solid rgba(234,88,12,.28);border-radius:28px;padding:24px 28px 22px;box-shadow:0 22px 55px rgba(74,16,56,.16),0 2px 10px rgba(194,65,12,.10);animation:spIn .45s cubic-bezier(.2,.9,.3,1.15) both}
+#seawaveSplash .sp-stage{display:block;width:min(46vw,168px);height:auto;margin:0 auto;overflow:visible}
+#seawaveSplash .sp-phone{transform-box:fill-box;transform-origin:50% 100%;animation:spPhone 2s ease-in-out both}
+#seawaveSplash .sp-shell-left{transform-box:fill-box;transform-origin:88% 92%;animation:spShellLeft 2s ease-in-out both}
+#seawaveSplash .sp-shell-front{transform-box:fill-box;transform-origin:12% 20%;animation:spShellFront 2s ease-in-out both}
+#seawaveSplash .sp-signal{transform-box:fill-box;transform-origin:0% 100%;animation:spSignal 2s ease-in-out both}
+#seawaveSplash .sp-name{margin-top:14px;color:#4a1038;font-size:clamp(19px,4.4vw,25px);font-weight:800;letter-spacing:.3px;line-height:1.25}
+#seawaveSplash .sp-sub{margin-top:5px;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:3.2px;text-transform:uppercase}
+#seawaveSplash .sp-bar{width:min(62vw,220px);height:5px;margin:18px auto 0;border-radius:99px;background:rgba(74,16,56,.12);overflow:hidden}
+#seawaveSplash .sp-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f97316,#c2410c,#701a4d);animation:spLoad 2s linear both}
+#seawaveSplash .sp-credit{margin-top:14px;color:#475569;font-size:12.5px;font-weight:600;letter-spacing:.3px}
 @keyframes spIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes spLoad{0%{transform:translateX(-110%)}100%{transform:translateX(410%)}}
-@media(prefers-reduced-motion:reduce){#seawaveSplash .sp-card,#seawaveSplash .sp-bar i{animation:none}}
+@keyframes spPhone{0%{transform:translateY(30px) scale(.94)}38%{transform:translateY(-18px) scale(1)}58%{transform:translateY(-22px) scale(1)}100%{transform:translateY(30px) scale(.94)}}
+@keyframes spShellLeft{0%{transform:rotate(0deg)}38%{transform:rotate(-13deg)}58%{transform:rotate(-15deg)}100%{transform:rotate(0deg)}}
+@keyframes spShellFront{0%{transform:rotate(0deg)}38%{transform:rotate(9deg)}58%{transform:rotate(11deg)}100%{transform:rotate(0deg)}}
+@keyframes spSignal{0%,18%{opacity:.25;transform:scale(.82)}42%,62%{opacity:1;transform:scale(1)}100%{opacity:.25;transform:scale(.82)}}
+@keyframes spLoad{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){#seawaveSplash .sp-card,#seawaveSplash .sp-bar i,#seawaveSplash .sp-phone,#seawaveSplash .sp-shell-left,#seawaveSplash .sp-shell-front,#seawaveSplash .sp-signal{animation:none}}
 @media print{#seawaveSplash{display:none!important}}
 /* v4.53 hang fix: nothing heavy renders under the opaque white splash,
    and a CSS fallback hides the splash even if JS timers are starved. */
@@ -857,7 +866,7 @@ select:focus,input:focus,textarea:focus{border-color:#c2410c!important;box-shado
 #seawaveSplash .sp-sub{color:#c2410c}
 #seawaveSplash .sp-bar{background:rgba(112,26,77,.14)}
 #seawaveSplash .sp-bar i{background:linear-gradient(90deg,#701a4d,#f97316)}
-#seawaveSplash .sp-logo,#forceUpdate .fu-logo{box-shadow:0 14px 38px rgba(74,16,56,.18),0 0 0 1px rgba(234,88,12,.45)}
+#forceUpdate .fu-logo{box-shadow:0 14px 38px rgba(74,16,56,.18),0 0 0 1px rgba(234,88,12,.45)}
 #forceUpdate .fu-name,#forceUpdate .fu-title{color:#5b103f}
 #forceUpdateNowBtn,#updateNowBtn{background:linear-gradient(90deg,#701a4d,#c2410c)!important}
 #updateBanner{background:#3d0a2e;border-color:rgba(249,115,22,.65)}
@@ -883,7 +892,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </style>
 </head>
 <body>
-<div id="seawaveSplash" role="status" aria-label="Loading SeaWave Brandshop Cafe Sales System"><div class="sp-card"><img class="sp-logo" src="sanguine-icon.svg?v=4.70" alt="SeaWave Brandshop Cafe logo"><div class="sp-name">SeaWave Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
+<div id="seawaveSplash" role="status" aria-label="Loading SeaWave Brandshop Cafe Sales System"><div class="sp-card"><svg class="sp-stage" viewBox="0 0 200 176" role="img" aria-label="SeaWave Brandshop Cafe logo"><defs><linearGradient id="spPlum" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#701a4d"/><stop offset="1" stop-color="#3d0a2e"/></linearGradient><linearGradient id="spOrange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient><linearGradient id="spPhoneGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><ellipse cx="100" cy="166" rx="52" ry="6" fill="rgba(74,16,56,.12)"/><path class="sp-shell-left" d="M102 34 C64 34 38 66 38 104 C38 140 66 162 102 162 C84 128 84 70 102 34 Z" fill="url(#spPlum)"/><path d="M126 42 C150 54 164 78 164 104 C164 132 148 152 124 160 C140 124 140 78 126 42 Z" fill="url(#spOrange)" opacity=".92"/><g class="sp-phone"><rect x="77" y="34" width="46" height="84" rx="11" fill="url(#spPhoneGrad)" stroke="#ffffff" stroke-width="3"/><rect x="85" y="47" width="30" height="54" rx="4" fill="#fff7ed"/><rect x="93" y="40" width="14" height="3.5" rx="1.75" fill="#9a3412"/><circle cx="100" cy="109" r="3.2" fill="#ffffff"/></g><path class="sp-shell-front" d="M40 116 C54 148 78 164 104 164 C134 164 156 146 162 114 C134 132 68 134 40 116 Z" fill="url(#spOrange)"/><g class="sp-signal" fill="none" stroke-linecap="round"><path d="M136 34 a20 20 0 0 1 14 14" stroke="#f97316" stroke-width="5"/><path d="M136 20 a34 34 0 0 1 24 24" stroke="#c2410c" stroke-width="5" opacity=".75"/><path d="M136 6 a48 48 0 0 1 34 34" stroke="#701a4d" stroke-width="5" opacity=".5"/></g><path d="M18 146 C30 146 40 140 46 130 L48 144 L34 140 C30 150 24 154 14 154 Z" fill="#0e7490"/></svg><div class="sp-name">SeaWave Brandshop Cafe</div><div class="sp-sub">Sales System</div><div class="sp-bar"><i></i></div><div class="sp-credit">Design by Safayth Hossen Bulbul</div></div></div>
 <script>(function(){var sp=document.getElementById('seawaveSplash');if(!sp)return;document.documentElement.classList.add('splashing');var done=false;var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var minMs=2000; /* v4.67: exactly 2 seconds, PC + mobile */var started=Date.now();function hide(){if(done)return;done=true;document.documentElement.classList.remove('splashing');sp.classList.add('hide');setTimeout(function(){sp.remove();},260);}function hideAfterMin(){var wait=Math.max(0,minMs-(Date.now()-started));setTimeout(hide,wait);}setTimeout(hideAfterMin,minMs);window.addEventListener('load',hideAfterMin);window.__pcLight=window.innerWidth>=901;setTimeout(hide,2000); /* v4.67 hard fallback, no hang */})();</script>
 <!-- Neon blue / red background art (drawn in code, scales to any screen) -->
 <svg id="bgArt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid slice">
@@ -1145,10 +1154,10 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <header>
  <div style="display:flex;align-items:center;gap:12px">
-  <img class="brandlogo" src="sanguine-icon.svg?v=4.70" alt="SeaWave Brandshop Cafe logo">
+  <img class="brandlogo" src="sanguine-icon.svg?v=4.71" alt="SeaWave Brandshop Cafe logo">
   <div>
   <h1>SeaWave Brandshop Cafe Sales System</h1>
-  <p>Brandshop Cafe Sales System · Version 4.70</p>
+  <p>Brandshop Cafe Sales System · Version 4.71</p>
   </div>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1165,20 +1174,20 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 </header>
 <div id="updateBanner" class="hidden" role="status" aria-live="polite">
  <div class="ub-text"><div class="ub-title" id="updateBannerTitle">New version available</div><div class="ub-sub" id="updateBannerSub">Tap Update Now to load it. Your saved data and login will stay.</div></div>
- <a id="updateNowBtn" href="./?v=4.70">Update Now</a>
+ <a id="updateNowBtn" href="./?v=4.71">Update Now</a>
  <button type="button" id="updateLaterBtn" class="secondary sm">Close</button>
 </div>
 <div id="forceUpdate" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="forceUpdateTitle">
  <div class="fu-card">
-  <img class="fu-logo" src="sanguine-icon.svg?v=4.70" alt="SeaWave Brandshop Cafe logo">
+  <img class="fu-logo" src="sanguine-icon.svg?v=4.71" alt="SeaWave Brandshop Cafe logo">
   <div class="fu-name">SeaWave Brandshop Cafe Sales System</div>
   <div class="fu-title" id="forceUpdateTitle">New version available</div>
   <div class="fu-sub" id="forceUpdateSub">Please update to continue using the app.</div>
   <div class="fu-warn hidden" id="forceUpdateWarn">You have an unsaved form open. Saved data and your login will stay safe, but anything typed and not saved yet will be lost when the app updates. Tap <b>Save my work first</b>, save the form, and this update screen will come back in 2 minutes.</div>
   <div class="fu-msg" id="forceUpdateMsg"></div>
   <div class="fu-actions">
-   <a id="forceUpdateNowBtn" href="./?v=4.70">Update Now</a>
-   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.70">Tap here if Update Now does not work</a>
+   <a id="forceUpdateNowBtn" href="./?v=4.71">Update Now</a>
+   <a id="forceUpdateFallback" class="fu-fallback" href="./?v=4.71">Tap here if Update Now does not work</a>
    <button type="button" id="forceSaveFirstBtn" class="hidden">Save my work first</button>
   </div>
   <div class="fu-credit">Design by Safayth Hossen Bulbul</div>
@@ -1194,7 +1203,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 <section id="authPanel">
  <div class="login-card-new">
   <div class="login-head">
-   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.70" alt="SeaWave Brandshop Cafe logo"></div>
+   <div class="login-logo"><img class="loginlogo" src="sanguine-icon.svg?v=4.71" alt="SeaWave Brandshop Cafe logo"></div>
    <h2>SeaWave Brandshop Cafe Sales System</h2>
    <p>CAFE SALES SYSTEM</p>
   </div>
@@ -1220,7 +1229,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <main id="appMain" class="hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.70" alt="SeaWave Brandshop Cafe logo"><div><div class="side-brand-name">SeaWave Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.70</div></div></div>
+  <div class="side-brand"><img class="sidelogo" src="sanguine-icon.svg?v=4.71" alt="SeaWave Brandshop Cafe logo"><div><div class="side-brand-name">SeaWave Brandshop Cafe</div><div class="side-brand-sub">Sales System</div><div class="side-brand-ver">Version 4.71</div></div></div>
   <div class="side-title">Menu</div>
   <nav class="tabs">
    <button class="active" data-tab="dashboard"><span class="ico">🏠</span>Dashboard</button>
@@ -1239,7 +1248,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
    <button class="secondary adminOnly hidden" id="addBranchBtn" style="width:100%;margin-top:8px">+ Add branch</button>
   </div>
   <div class="side-update">
-   <div class="su-ver">Version 4.70</div>
+   <div class="su-ver">Version 4.71</div>
    <button type="button" id="checkUpdateBtnSide" class="secondary sm" title="Check for a new version">↻ Check for Update</button>
    <p id="updateStatusSide" class="small" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -1942,7 +1951,7 @@ body.dark .sheet-paper,body.dark .target-card,body.dark .showroom-box{background
 
 <div id="invoiceArea"></div>
 
-<footer>SeaWave Brandshop Cafe Sales System · Version 4.70 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
+<footer>SeaWave Brandshop Cafe Sales System · Version 4.71 · Multi-User · Invoice · Transfer · Showroom Delivery</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -7841,7 +7850,7 @@ function renderReport(){
   </div>
   <div class="sheet-paper">
     <div class="sheet-head sheet-brand-head">
-      <img class="sheet-logo" src="brandshop-icon.svg?v=4.70" alt="SeaWave Brandshop Cafe logo" width="64" height="64">
+      <img class="sheet-logo" src="brandshop-icon.svg?v=4.71" alt="SeaWave Brandshop Cafe logo" width="64" height="64">
       <div class="sheet-brand-text">
         <h3>${esc(branch())}</h3>
         <span class="sheet-title">SeaWave Brandshop Cafe Sales System</span>
@@ -10292,7 +10301,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
 // session are not touched. An unsaved open form gets a warning and a
 // "Save my work first" grace of 2 minutes, then the block returns.
 (function(){
-  var CURRENT_VERSION='4.70';
+  var CURRENT_VERSION='4.71';
   var banner=document.getElementById('updateBanner');
   var bannerTitle=document.getElementById('updateBannerTitle');
   var bannerSub=document.getElementById('updateBannerSub');
@@ -10309,15 +10318,16 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
   var releaseNoteTitle=document.getElementById('releaseNoteTitle');
   var releaseNoteList=document.getElementById('releaseNoteList');
   var RELEASE_NOTES={
-    '4.70':[
-      'New Sale list now shows the brand logo with stock and price, including Realme.',
-      'Mobile, Accessories, Mobile (Live Demo) and Accessories (Live Demo) are all in the list.'
+    '4.71':[
+      'New loading screen: the phone comes out of the coffee shell and goes back in.',
+      'The loading screen now sits in a small white box with the SeaWave name.',
+      'Loading still takes only 2 seconds.'
     ]
   };
   function setUpdateHrefs(){
     // v4.55: Update Now is a real link (?v=<new>) so a phone tap works
     // even if the JS handler is dead; JS only improves it (cache clear).
-    var href=location.pathname+'?v='+(remoteVersion||'4.70')+'-'+Date.now();
+    var href=location.pathname+'?v='+(remoteVersion||'4.71')+'-'+Date.now();
     [updateNowBtn,forceNowBtn,forceFallback].forEach(function(a){ if(a) a.setAttribute('href',href); });
   }
   var sideStatus=document.getElementById('updateStatusSide');
@@ -10570,7 +10580,7 @@ document.querySelectorAll('[data-tab]').forEach(btn => {
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(reloading) location.replace(location.pathname+'?v='+(remoteVersion||CURRENT_VERSION)+'-'+Date.now());
     });
-    navigator.serviceWorker.register('sw.js?v=4.70').then(function(reg){
+    navigator.serviceWorker.register('sw.js?v=4.71').then(function(reg){
       swReg=reg;
       if(reg.waiting && navigator.serviceWorker.controller){
         waitingWorker=reg.waiting;
